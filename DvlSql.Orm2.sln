@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.11.35303.130
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm", "DvlSql.Orm\DvlSql.Orm.csproj", "{048C0D80-03D3-4326-B41B-2BF477B1EA23}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.Console", "DvlSql.Orm.Console\DvlSql.Orm.Console.csproj", "{F4A92DDC-711F-4CD9-8C9A-8A4BAF043E29}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{048C0D80-03D3-4326-B41B-2BF477B1EA23}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{048C0D80-03D3-4326-B41B-2BF477B1EA23}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{048C0D80-03D3-4326-B41B-2BF477B1EA23}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{048C0D80-03D3-4326-B41B-2BF477B1EA23}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F4A92DDC-711F-4CD9-8C9A-8A4BAF043E29}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4A92DDC-711F-4CD9-8C9A-8A4BAF043E29}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4A92DDC-711F-4CD9-8C9A-8A4BAF043E29}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4A92DDC-711F-4CD9-8C9A-8A4BAF043E29}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {88A92EA4-FD52-43B3-9485-16A4F3C28F14}
+	EndGlobalSection
+EndGlobal

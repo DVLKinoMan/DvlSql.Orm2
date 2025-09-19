@@ -1,0 +1,109 @@
+﻿using System.Exts;
+using DvlSql.Expressions;
+using DvlSql.Orm.Extensions;
+using static DvlSql.ExpressionHelpers;
+
+namespace DvlSql.Orm.Implementation;
+
+internal partial class DbSetCache<T> : DvlSqlDbSet<T>, IAliasResult<T>, IDisposable, IGroupingPrimitive<T>,
+    IIncludeGrouping<T>
+    where T : DvlSqlEntityBase
+{
+    protected readonly IFullSelectExpressionBuilder FullSelectExpressionBuilder;
+    protected readonly INameProvider NameProvider;
+    protected readonly DvlSqlDbContextOptions Options;
+    protected readonly IDtoMapper DtoMapper;
+    protected readonly DvlEntityWrapper<T> CurrentEntityWrapper;
+    protected readonly Dictionary<string, Include> Includes;
+
+    protected string? LastIncludedKey { get; set; }
+    protected bool ReverseOrdering { get; set; }
+
+    public DbSetCache(IDvlSql sql, INameProvider nameProvider, DvlSqlDbContextOptions options,
+        IDtoMapper dtoMapper,
+        IFullSelectExpressionBuilder? expressionBuilder = null,
+        DvlEntityWrapper<T>? entityWrapper = null,
+        Dictionary<string, Include>? includes = null,
+        string? lastIncludedKey = null) :
+        base(sql)
+    {
+        NameProvider = nameProvider;
+        FullSelectExpressionBuilder =
+            expressionBuilder ?? new FullSelectExpressionBuilder(NameProvider.GetTableName<T>(), nameProvider);
+        CurrentEntityWrapper = entityWrapper ?? DvlEntityWrapper<T>.Create(NameProvider);
+        Options = options;
+        DtoMapper = dtoMapper;
+        Includes = includes ?? [];
+        LastIncludedKey = lastIncludedKey;
+    }
+
+    public void Dispose()
+    {
+        throw new NotImplementedException();
+    }
+
+    public override IAliasResult<T> As(out DvlEntityWrapper<T> entity)
+    {
+        entity = CurrentEntityWrapper;
+        FullSelectExpressionBuilder.AddAliasToFrom(AsExp(NameProvider.GetName(entity)));
+        return this;
+    }
+
+    public override IIncludeExecutable<T> Add(T value) =>
+        new DbSetCacheAddable<T>(DvlSql, NameProvider, Options, DtoMapper).Add(value);
+
+    public override IIncludeExecutable<T> AddRange(IEnumerable<T> values) =>
+        new DbSetCacheAddable<T>(DvlSql, NameProvider, Options, DtoMapper).AddRange(values);
+
+    public override IIncludeExecutable<T> Add<TDto>(TDto value) =>
+        new DbSetCacheAddable<T>(DvlSql, NameProvider, Options, DtoMapper).Add(value);
+
+    public override IIncludeExecutable<T> AddRange<TDto>(IEnumerable<TDto> values) =>
+        new DbSetCacheAddable<T>(DvlSql, NameProvider, Options, DtoMapper).AddRange(values);
+
+    public override IIncludeExecutable<T> Remove(T value) =>
+        new DbSetCacheRemovable<T>(DvlSql, NameProvider, Options, this.As(out var t), t).Remove(value);
+
+    public override IIncludeExecutable<T> RemoveRange(IEnumerable<T> values) =>
+        new DbSetCacheRemovable<T>(DvlSql, NameProvider, Options, this.As(out var t), t).RemoveRange(values);
+
+    public override IIncludeExecutable<T> Remove(DvlSqlBinaryExpression binaryExpression) =>
+        new DbSetCacheRemovable<T>(DvlSql, NameProvider, Options, this.As(out var t), t)
+            .Remove(binaryExpression); //new DbSetCacheRemovable<T>((DvlSql, NameProvider, value, this, Options);
+
+    public override IIncludeExecutable<T> Remove<TDto>(TDto value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override IIncludeExecutable<T> RemoveRange<TDto>(IEnumerable<TDto> values)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override IUpdateIncludeExecutable<T> Update(T value) =>
+        new DbSetCacheUpdateable<T>(DvlSql, NameProvider, value.AsEnumerable(), this.As(out var t), t, Options, DtoMapper);
+
+    public override IUpdateIncludeExecutable<T> UpdateRange(IEnumerable<T> values) =>
+        new DbSetCacheUpdateable<T>(DvlSql, NameProvider, values, this.As(out var t), t, Options, DtoMapper);
+
+    public override IUpdateSettable<T> Update(DvlSqlBinaryExpression binaryExpression) =>
+        new DbSetCacheUpdateableSettable<T>(binaryExpression, DvlSql, NameProvider, Options, DtoMapper);
+
+    public override IUpdateIncludeExecutable<T> Update<TDto>(TDto value)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override IUpdateIncludeExecutable<T> UpdateRange<TDto>(IEnumerable<TDto> values)
+    {
+        throw new NotImplementedException();
+    }
+
+    public DvlEntityWrapper<T> GetCurrentEntityWrapper() => CurrentEntityWrapper;
+
+    public override string? ToString()
+    {
+        return FullSelectExpressionBuilder.GetFullSelect().GetExecutable(DvlSql).ToString();
+    }
+}

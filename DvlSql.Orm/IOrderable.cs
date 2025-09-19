@@ -1,0 +1,14 @@
+﻿using DvlSql.Expressions;
+
+namespace DvlSql.Orm;
+
+public interface IOrderable<T>
+{
+    ISkipTakable<T> OrderBy<TKey>(DvlSqlMemberExpression<TKey> memberExpression, bool nullValuesFirst = false);
+
+    ISkipTakable<T> OrderByDescending<TKey>(DvlSqlMemberExpression<TKey> memberExpression, bool nullValuesLast = true);
+    
+    ISkipTakable<T> OrderBy<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression, bool nullValuesFirst = false);
+
+    ISkipTakable<T> OrderByDescending<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression, bool nullValuesLast = true);
+}

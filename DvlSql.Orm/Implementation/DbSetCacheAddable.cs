@@ -1,0 +1,345 @@
+﻿using System.Collections;
+using System.Linq.Expressions;
+using System.Reflection;
+using DvlSql.Orm.Extensions;
+
+namespace DvlSql.Orm.Implementation;
+
+internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
+    where T : DvlSqlEntityBase
+{
+    protected readonly IDvlSql DvlSql;
+    protected readonly INameProvider NameProvider;
+    protected readonly DvlSqlDbContextOptions Options;
+    protected readonly IDtoMapper DtoMapper;
+    protected readonly IInsertExpressionBuilder<T> InsertExpressionBuilder;
+
+    protected readonly Dictionary<string, Include> Includes;
+
+    protected string? LastIncludedKey { get; set; }
+
+    public DbSetCacheAddable(IDvlSql sql, INameProvider nameProvider, DvlSqlDbContextOptions options,
+        IDtoMapper dtoMapper,
+        Dictionary<string, Include>? includes = null,
+        IInsertExpressionBuilder<T>? insertExpressionBuilder = null,
+        string? lastIncludedKey = null)
+    {
+        DvlSql = sql;
+        NameProvider = nameProvider;
+        Options = options;
+        DtoMapper = dtoMapper;
+        InsertExpressionBuilder = insertExpressionBuilder ??
+                                  IInsertExpressionBuilder<T>.CreateDefault(sql, nameProvider,
+                                      dtoMapper, options);
+        Includes = includes ?? [];
+        LastIncludedKey = lastIncludedKey;
+    }
+
+    public DbSetCacheAddable(IDvlSql sql, INameProvider nameProvider, DvlSqlDbContextOptions options,
+        IDtoMapper dtoMapper,
+        List<Include> includes,
+        IInsertExpressionBuilder<T>? insertExpressionBuilder = null,
+        string? lastIncludedKey = null) : this(sql, nameProvider, options, dtoMapper,
+        (Dictionary<string, Include>?)null,
+        insertExpressionBuilder, lastIncludedKey)
+    {
+        Includes = includes.ToDictionary(inc =>
+            GenerateIncludeKey(inc.PropertyInfo.Name)); // Inside includes will not be in this dictionary keys
+    }
+
+    public IIncludeExecutable<T> Add(T value)
+    {
+        InsertExpressionBuilder.VisitAdd(value);
+        return this;
+    }
+
+    public IIncludeExecutable<T> AddRange(IEnumerable<T> values)
+    {
+        InsertExpressionBuilder.VisitAddRange(values);
+        return this;
+    }
+
+    public IIncludeExecutable<T> Add<TDto>(TDto value) where TDto : DvlDtoBase<T>
+    {
+        InsertExpressionBuilder.VisitAdd(value);
+        return this;
+    }
+
+    public IIncludeExecutable<T> AddRange<TDto>(IEnumerable<TDto> values) where TDto : DvlDtoBase<T>
+    {
+        InsertExpressionBuilder.VisitAddRange(values);
+        return this;
+    }
+
+    public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = default,
+        CancellationToken cancellationToken = default)
+    {
+        var (connection, needToCommit) = dvlSqlConnection is null
+            ? (await DvlSql.BeginTransactionAsync(cancellationToken), true)
+            : (dvlSqlConnection, false);
+
+        List<object> result;
+
+        if (Includes.Count == 0)
+        {
+            result = await InsertExpressionBuilder.ExecuteAsync(connection, timeout, cancellationToken);
+        }
+        else
+        {
+            result = [];
+            foreach (var executable in GetExecutableCollection(
+                         EnumerableHelpers.ConvertToObjectList(InsertExpressionBuilder.Values),
+                         TypeHelpers.GetRealType(typeof(T)),
+                         Includes.Values.Where(inc => inc.IsRoot).ToList(),
+                         primaryKeyValues =>
+                         {
+                             var primaryKeyProp =
+                                 EntityRelationshipHelper.GetPrimaryKeyProperty<T>(Options.PrimaryKeyPattern) ??
+                                 throw new NotSupportedException(
+                                     "The Primary Key Property was not found");
+
+                             for (int i = 0; i < primaryKeyValues.Count; i++)
+                                 primaryKeyProp.SetValue(InsertExpressionBuilder.Values[i], primaryKeyValues[i]);
+                         }))
+                result.AddRange(await executable.ExecuteAsync(connection, timeout, cancellationToken));
+        }
+
+        if (needToCommit)
+            await connection.CommitAsync(cancellationToken);
+
+        return result;
+    }
+
+    private IEnumerable<IAddRemoveExecutable> GetExecutableCollection(List<object> objects, Type type,
+        List<Include>? includes = null,
+        Action<List<object>>? afterAction = null)
+    {
+        // var dictIncludes = includes?.ToDictionary(i => i.PropertyInfo) ?? [];
+
+        var (collectionIncludes, notCollectionIncludes) =
+            includes?.PartitionByPredicate(inc => inc.IsCollection) ?? default;
+
+        foreach (var (include, objsNeededToAdd) in notCollectionIncludes.Select(inc =>
+                 {
+                     var primaryKeyProp =
+                         EntityRelationshipHelper.GetPrimaryKeyProperty(
+                             PropertyHelpers.GetRealType(inc.PropertyInfo), Options.PrimaryKeyPattern);
+
+                     var needToAddObjects = objects
+                         .Select(obj =>
+                             inc.PropertyInfo.GetValue(obj) is { } notNullValue
+                                 ? (Object: obj, Value: notNullValue, PrimaryKey: primaryKeyProp.GetValue(notNullValue))
+                                 : (default, default, default))
+                         .Where(sel => sel.Value is not null && TypeHelpers.IsDefaultTypeValue(sel.PrimaryKey))
+                         .Select(sel => (sel.Value, sel.Object))
+                         .ToList();
+
+                     return (inc, needToAddObjects);
+                 }))
+            if (objsNeededToAdd.Count != 0)
+                foreach (var item in GetExecutableCollection(objsNeededToAdd.Select(o => o.Value).ToList(),
+                             PropertyHelpers.GetRealType(include.PropertyInfo),
+                             include.NextIncludes, primaryKeyValues =>
+                             {
+                                 var foreignKeyProp = EntityRelationshipHelper.GetForeignKeyProperty(
+                                                          type,
+                                                          PropertyHelpers.GetRealType(include.PropertyInfo),
+                                                          Options.ForeignKeyPattern,
+                                                          Options.ForeignKeyTypeReplacer) ??
+                                                      throw new NotSupportedException(
+                                                          "The Foreign Key Property was not found");
+
+                                 for (int i = 0; i < primaryKeyValues.Count; i++)
+                                     foreignKeyProp.SetValue(objsNeededToAdd[i].Object, primaryKeyValues[i]);
+                             }))
+                    yield return item;
+
+        // Actual add happening here
+        var ctorDict = typeof(DbSetCacheAddable<>).MakeGenericType(type)
+            .GetConstructors()
+            .FirstOrDefault(c => c.GetParameters()[4].ParameterType == typeof(Dictionary<string, Include>));
+        var cacheAddable = ctorDict!.Invoke([DvlSql, NameProvider, Options, DtoMapper, null, null, null]);
+        var instance = Activator.CreateInstance(typeof(AddRangeExecutor<>).MakeGenericType(type),
+            [objects.ConvertToConcreteList(type), cacheAddable, afterAction]);
+
+        yield return (instance as IAddRemoveExecutable)!;
+
+        foreach (var (include, objs) in collectionIncludes.Select(inc =>
+                 {
+                     var primaryKeyProp =
+                         EntityRelationshipHelper.GetPrimaryKeyProperty(
+                             PropertyHelpers.GetRealType(inc.PropertyInfo), Options.PrimaryKeyPattern);
+
+                     var needToAddObjects = objects
+                         .SelectMany(obj =>
+                             inc.PropertyInfo.GetValue(obj) is IEnumerable enumerable
+                                 ? EnumerableHelpers.ConvertToConcrete(enumerable,
+                                     en => (Value: (object?)en, PrimaryKey: primaryKeyProp.GetValue(en),
+                                         ForeignKey: primaryKeyProp.GetValue(obj)))
+                                 : [(null, null, null)])
+                         .Where(sel => sel.Value is not null && TypeHelpers.IsDefaultTypeValue(sel.PrimaryKey))
+                         .Select(sel => (sel.Value, sel.ForeignKey))
+                         .ToList();
+
+                     // Set foreign key
+                     var foreignKeyProp = EntityRelationshipHelper.GetForeignKeyProperty(
+                                              PropertyHelpers.GetRealType(inc.PropertyInfo),
+                                              type,
+                                              Options.ForeignKeyPattern,
+                                              Options.ForeignKeyTypeReplacer) ??
+                                          throw new NotSupportedException(
+                                              "The Foreign Key Property was not found");
+
+                     for (int i = 0; i < needToAddObjects.Count; i++)
+                         foreignKeyProp.SetValue(needToAddObjects[i].Value, needToAddObjects[i].ForeignKey);
+
+                     return (inc, needToAddObjects.Select(obj => obj.Value).ToList());
+                 }))
+            if (objs.Count != 0)
+                foreach (var item in GetExecutableCollection(objs, PropertyHelpers.GetRealType(include.PropertyInfo),
+                             include.NextIncludes))
+                    yield return item;
+    }
+
+    public IThenIncludeExecutable<T, TThen> Include<TThen>(Expression<Func<T, TThen>> propertyExpression)
+        where TThen : DvlSqlEntityBase
+    {
+        var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
+        string includeKey = GenerateIncludeKey(propInfo.Name);
+        var entityWrapper = Includes.TryGetValue(includeKey, out var include) ? include.Entity : null;
+        if (entityWrapper == null)
+        {
+            var genericEntityWrapper = DvlEntityWrapper<TThen>.Create(NameProvider);
+            entityWrapper = genericEntityWrapper.GetStruct();
+            AddInclude(propInfo, entityWrapper);
+        }
+        else LastIncludedKey = includeKey;
+
+        return new DbSetCacheAddableThenIncludable<T, TThen>(DvlSql, NameProvider, Options, DtoMapper, Includes,
+            LastIncludedKey!,
+            InsertExpressionBuilder);
+    }
+
+    private void AddInclude(PropertyInfo propertyInfo, DvlEntityWrapper entityWrapper)
+    {
+        var include = new Include(propertyInfo, entityWrapper);
+        Includes.TryAdd(propertyInfo.Name, include);
+        InsertExpressionBuilder.VisitIncludeMap(include);
+        LastIncludedKey = propertyInfo.Name;
+    }
+
+    public IThenIncludeExecutable<T, TThen> Include<TThen>(Expression<Func<T, IEnumerable<TThen>>> propertyExpression)
+        where TThen : DvlSqlEntityBase
+    {
+        var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
+        string includeKey = GenerateIncludeKey(propInfo.Name);
+        var entityWrapper = Includes.TryGetValue(includeKey, out var include) ? include.Entity : null;
+        if (entityWrapper == null)
+        {
+            var genericEntityWrapper = DvlEntityWrapper<TThen>.Create(NameProvider);
+            entityWrapper = genericEntityWrapper.GetStruct();
+            AddCollectionInclude(propInfo, entityWrapper);
+        }
+        else LastIncludedKey = includeKey;
+
+        return new DbSetCacheAddableThenIncludable<T, TThen>(DvlSql, NameProvider, Options, DtoMapper, Includes,
+            LastIncludedKey!,
+            InsertExpressionBuilder);
+    }
+
+    protected string GenerateIncludeKey(string propertyName) =>
+        $"{(LastIncludedKey == null ? string.Empty : $"{LastIncludedKey}/")}{propertyName}";
+
+    private void AddCollectionInclude(PropertyInfo propertyInfo, DvlEntityWrapper entityWrapper)
+    {
+        var include = new Include(propertyInfo, entityWrapper, true, 1, nameProvider: NameProvider.Copy());
+        Includes.TryAdd(propertyInfo.Name, include);
+        InsertExpressionBuilder.VisitIncludeMap(include);
+        LastIncludedKey = propertyInfo.Name;
+    }
+}
+
+internal class DbSetCacheAddableThenIncludable<T1, T2>(
+    IDvlSql sql,
+    INameProvider nameProvider,
+    DvlSqlDbContextOptions options,
+    IDtoMapper dtoMapper,
+    Dictionary<string, Include> includes,
+    string lastIncludedKey,
+    IInsertExpressionBuilder<T1> insertExpressionBuilder)
+    : DbSetCacheAddable<T1>(sql, nameProvider, options, dtoMapper, includes, insertExpressionBuilder, lastIncludedKey),
+        IThenIncludeExecutable<T1, T2>
+    where T1 : DvlSqlEntityBase
+    where T2 : DvlSqlEntityBase
+{
+    public IThenIncludeExecutable<T1, TThen> ThenInclude<TThen>(Expression<Func<T2, TThen>> propertyExpression)
+        where TThen : DvlSqlEntityBase
+    {
+        var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
+        string includeKey = GenerateIncludeKey(propInfo.Name);
+        var entityWrapper = Includes.TryGetValue(includeKey, out var include) ? include.Entity : null;
+        if (entityWrapper == null)
+        {
+            entityWrapper = DvlEntityWrapper<TThen>.Create(NameProvider).GetStruct();
+
+            //If this include is not happening after collection was involved in include chain
+            if (Includes[LastIncludedKey!].Depth == 0)
+            {
+                AddThenInclude(propInfo, entityWrapper, includeKey);
+            }
+            else
+            {
+                var lastInclude = Includes[LastIncludedKey!];
+                AddThenInclude(propInfo, entityWrapper, includeKey, lastInclude.FullSelectExpressionBuilder,
+                    lastInclude.NameProvider);
+            }
+        }
+        else LastIncludedKey = includeKey;
+
+        return new DbSetCacheAddableThenIncludable<T1, TThen>(DvlSql, NameProvider, Options, DtoMapper, Includes,
+            LastIncludedKey!,
+            InsertExpressionBuilder);
+    }
+
+    public IThenIncludeExecutable<T1, TThen> ThenInclude<TThen>(
+        Expression<Func<T2, IEnumerable<TThen>>> propertyExpression)
+        where TThen : DvlSqlEntityBase
+    {
+        var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
+        string includeKey = GenerateIncludeKey(propInfo.Name);
+        var entityWrapper = Includes.TryGetValue(includeKey, out var include) ? include.Entity : null;
+        if (entityWrapper == null)
+        {
+            entityWrapper = DvlEntityWrapper<TThen>.Create(NameProvider).GetStruct();
+            AddThenCollectionInclude(propInfo, entityWrapper, includeKey);
+        }
+        else LastIncludedKey = includeKey;
+
+        return new DbSetCacheAddableThenIncludable<T1, TThen>(DvlSql, NameProvider, Options, DtoMapper, Includes,
+            LastIncludedKey!,
+            InsertExpressionBuilder);
+    }
+
+    private void AddThenInclude(PropertyInfo propertyInfo, DvlEntityWrapper entityWrapper, string includeKey,
+        IFullSelectExpressionBuilder? fullSelectExpressionBuilder = null, INameProvider? nameProvider = null)
+    {
+        var lastInclude = Includes[LastIncludedKey!];
+        var inc = new Include(propertyInfo, entityWrapper, false, lastInclude.Depth, fullSelectExpressionBuilder,
+            nameProvider);
+        Includes.Add(includeKey, inc);
+        lastInclude.AddNextInclude(inc);
+        inc.PreviousInclude = lastInclude;
+        LastIncludedKey = includeKey;
+    }
+
+    private void AddThenCollectionInclude(PropertyInfo propertyInfo, DvlEntityWrapper entityWrapper, string includeKey)
+    {
+        var lastInclude = Includes[LastIncludedKey!];
+        var inc = new Include(propertyInfo, entityWrapper, true, lastInclude.Depth + 1,
+            nameProvider: NameProvider.Copy());
+        Includes.Add(includeKey, inc);
+        lastInclude.AddNextInclude(inc);
+        inc.PreviousInclude = lastInclude;
+        LastIncludedKey = includeKey;
+    }
+}

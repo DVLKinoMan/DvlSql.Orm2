@@ -1,0 +1,15 @@
+﻿using DvlSql.Orm.Console.Entities;
+
+namespace DvlSql.Orm.Console.Dtos;
+
+public class PersonDto : DvlDtoBase<Person>
+{
+    public string Name { get; set; }
+    public int Age { get; set; }
+    public AddressDto? Address { get; set; }
+    public CountryDto? Country { get; set; }
+
+    public List<PhoneNumberDto> PhoneNumbers { get; set; } = [];
+
+    public string? PhoneNumber => Entity.PhoneNumbers?.FirstOrDefault()?.Value;
+}

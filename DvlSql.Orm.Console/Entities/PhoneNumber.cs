@@ -1,0 +1,13 @@
+namespace DvlSql.Orm.Console.Entities;
+
+public class PhoneNumber : DvlSqlEntityBase<int>
+{
+    public string Value { get; set; }
+    public bool IsDefault { get; set; }
+    [Name("ForWork")]
+    public bool IsWorkPhone { get; set; }
+    [ForeignKey(typeof(Person))]
+    public int PersonId { get; set; }
+    
+    public Person Person { get; set; }
+}

@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="DvlSql" Version="4.1.17" />
+        <PackageReference Include="DvlSql.Extensions" Version="4.1.20" />
+        <PackageReference Include="Microsoft.Extensions.Options" Version="9.0.0"/>
+        <PackageReference Include="SystemNET.Exts" Version="3.3.1" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Expressions\" />
+    </ItemGroup>
+
+</Project>

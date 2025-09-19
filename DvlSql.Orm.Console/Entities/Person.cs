@@ -1,0 +1,19 @@
+﻿namespace DvlSql.Orm.Console.Entities;
+
+public class Person : DvlSqlEntityBase<int>
+{
+    // public int Id { get; set; }
+    // public int PersonId { get; set; }
+    public string Name { get; set; }
+    public int Age { get; set; }
+    [ForeignKey(typeof(Country))]
+    public int? CountryId { get; set; }
+    [ForeignKey(typeof(Address))]
+    public int? AddressId { get; set; }
+    public Country? Country { get; set; }
+    [RemoveCascade]
+    public Address? Address { get; set; }
+    
+    [RemoveCascade]
+    public List<PhoneNumber> PhoneNumbers { get; set; }
+}

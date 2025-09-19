@@ -1,0 +1,9 @@
+﻿using DvlSql.Orm.Console.Entities;
+
+namespace DvlSql.Orm.Console.Dtos;
+
+public class CountryDto : DvlDtoBase<Country>
+{
+    public string Name { get; set; }
+    public int Density { get; set; }
+}
