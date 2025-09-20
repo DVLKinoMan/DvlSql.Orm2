@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using System.Reflection;
 using DvlSql.Orm.Extensions;
+using static DvlSql.Orm.Extensions.PropertyHelpers;
 
 namespace DvlSql.Orm.Implementation;
 
@@ -9,13 +10,16 @@ internal class NameProviderInternal : INameProvider
     private readonly Dictionary<Type, string> _tableNames = [];
     private Dictionary<Guid, string> _namesCache = [];
     private HashSet<string> _namesUsed = [];
+    private readonly DvlSqlDbContextOptions _options;
 
-    public NameProviderInternal()
+    public NameProviderInternal(DvlSqlDbContextOptions options)
     {
+        _options = options;
     }
 
-    private NameProviderInternal(Dictionary<Type, string> tableNames)
+    private NameProviderInternal(DvlSqlDbContextOptions options, Dictionary<Type, string> tableNames)
     {
+        _options = options;
         _tableNames = tableNames;
     }
 
@@ -45,13 +49,13 @@ internal class NameProviderInternal : INameProvider
     public string GetName<T, TValue>(DvlEntityWrapper<T> entity, Expression<Func<T, TValue>> propertySelector)
         where T : DvlSqlEntityBase
     {
-        return $"{GetName(entity)}.{INameProvider.GetPrimitiveMemberName(propertySelector)}";
+        return $"{GetName(entity)}.{GetPrimitiveMemberName(propertySelector)}";
     }
 
     public string GetName<T>(DvlEntityWrapper<T> entity, PropertyInfo propertyInfo)
         where T : DvlSqlEntityBase
     {
-        return $"{GetName(entity)}.{INameProvider.GetPrimitiveMemberName(propertyInfo)}";
+        return $"{GetName(entity)}.{GetPrimitiveMemberName(propertyInfo)}";
     }
 
     public string GetName(DvlEntityWrapper entity, PropertyInfo propertyInfo)
@@ -59,7 +63,7 @@ internal class NameProviderInternal : INameProvider
         if (!typeof(DvlSqlEntityBase).IsAssignableFrom(entity.Type))
             throw new ArgumentException("Entity type is not derived from DvlSqlEntityBase");
 
-        return $"{GetName(entity.Type, entity.Identifier)}.{INameProvider.GetPrimitiveMemberName(propertyInfo)}";
+        return $"{GetName(entity.Type, entity.Identifier)}.{GetPrimitiveMemberName(propertyInfo)}";
     }
 
     public string GetName<T>(Guid identifier) where T : DvlSqlEntityBase => GetName(typeof(T), identifier);
@@ -87,10 +91,27 @@ internal class NameProviderInternal : INameProvider
     public void AddTableName(PropertyInfo property)
     {
         var attr = EntityRelationshipHelper.GetAttribute<NameAttribute>(property);
-        _tableNames.Add(property.PropertyType.GenericTypeArguments[0], attr?.Name ?? property.Name);
+        _tableNames.Add(property.PropertyType.GenericTypeArguments[0],
+            WrapInBracketsIfNeeded(attr?.Name ?? property.Name));
     }
 
-    public INameProvider Copy() => new NameProviderInternal(_tableNames);
+    public INameProvider Copy() => new NameProviderInternal(_options, _tableNames);
+
+    public string GetPrimitiveMemberName<T, TValue>(Expression<Func<T, TValue>> propertySelector,
+        bool? forceBrackets = null)
+    {
+        var propertyInfo = GetPropertyInfo(propertySelector);
+        return GetPrimitiveMemberName(propertyInfo, forceBrackets);
+    }
+
+    public string GetPrimitiveMemberName(PropertyInfo propertyInfo, bool? forceBrackets = null)
+    {
+        if (!propertyInfo.PropertyType.IsPrimitive())
+            throw new ArgumentException("The expression does not select a member with primitive type.");
+
+        return WrapInBracketsIfNeeded(propertyInfo.GetAttribute<NameAttribute>()?.Name ?? propertyInfo.Name,
+            forceBrackets);
+    }
 
     private string CreateName<T>(Guid identifier) => CreateName(typeof(T), identifier);
 
@@ -106,8 +127,16 @@ internal class NameProviderInternal : INameProvider
         while (!_namesUsed.Add(name))
             name = firstSymbol + ++i;
 
+        name = WrapInBracketsIfNeeded(name);
         _namesCache[identifier] = name;
 
         return name;
     }
+
+    private string WrapInBracketsIfNeeded(string name, bool? forceBrackets = null) =>
+        forceBrackets == false
+            ? name
+            : (forceBrackets ?? false) || _options.BracketsForNames
+                ? $"\"{name}\""
+                : name;
 }

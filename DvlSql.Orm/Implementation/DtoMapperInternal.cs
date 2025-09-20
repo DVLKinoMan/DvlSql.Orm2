@@ -4,7 +4,7 @@ using DvlSql.Orm.Extensions;
 
 namespace DvlSql.Orm.Implementation;
 
-public class DtoMapper : IDtoMapper
+internal class DtoMapperInternal : IDtoMapper
 {
     private readonly Dictionary<Type, Dictionary<string, PropertyInfo>> _dtoPropertiesDictionary = [];
     private readonly Dictionary<Type, Dictionary<string, PropertyInfo>> _entityPropertiesDictionary = [];

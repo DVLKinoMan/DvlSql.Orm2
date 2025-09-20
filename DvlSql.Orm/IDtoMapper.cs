@@ -18,5 +18,5 @@ public interface IDtoMapper
         bool selectIgnored = false)
         where T : DvlSqlEntityBase where TDto : DvlDtoBase<T>;
 
-    static IDtoMapper CreateDefault() => new DtoMapper();
+    static IDtoMapper CreateDefault() => new DtoMapperInternal();
 }

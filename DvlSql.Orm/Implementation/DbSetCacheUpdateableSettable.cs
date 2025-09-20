@@ -31,10 +31,10 @@ internal class DbSetCacheUpdateableSettable<T> : DbSetCacheUpdateableBase<T>, IU
         _dvlSqlBinaryExpression =
             primaryKeyProp.GetValue(value) switch
             {
-                string val => ConstantExpCol(INameProvider.GetPrimitiveMemberName(primaryKeyProp)) == val,
-                int val => ConstantExpCol(INameProvider.GetPrimitiveMemberName(primaryKeyProp)) == val,
-                long val => ConstantExpCol(INameProvider.GetPrimitiveMemberName(primaryKeyProp)) == val,
-                Guid val => ConstantExpCol(INameProvider.GetPrimitiveMemberName(primaryKeyProp)) == val,
+                string val => ConstantExpCol(NameProvider.GetPrimitiveMemberName(primaryKeyProp)) == val,
+                int val => ConstantExpCol(NameProvider.GetPrimitiveMemberName(primaryKeyProp)) == val,
+                long val => ConstantExpCol(NameProvider.GetPrimitiveMemberName(primaryKeyProp)) == val,
+                Guid val => ConstantExpCol(NameProvider.GetPrimitiveMemberName(primaryKeyProp)) == val,
                 _ => throw new InvalidOperationException(
                     $"The primary key property {primaryKeyProp.Name} is not supported.")
             };
@@ -42,13 +42,13 @@ internal class DbSetCacheUpdateableSettable<T> : DbSetCacheUpdateableBase<T>, IU
 
     public IUpdateSettable<T> Set<TVal>(Expression<Func<T, TVal>> selector, TVal value)
     {
-        _dvlSqlBinaryExpression.Parameters.Add(Param(INameProvider.GetPrimitiveMemberName(selector), value));
+        _dvlSqlBinaryExpression.Parameters.Add(Param(NameProvider.GetPrimitiveMemberName(selector), value));
         return this;
     }
 
     public void Set<TVal>(PropertyInfo prop, TVal value)
     {
-        _dvlSqlBinaryExpression.Parameters.Add(Param(INameProvider.GetPrimitiveMemberName(prop), value));
+        _dvlSqlBinaryExpression.Parameters.Add(Param(NameProvider.GetPrimitiveMemberName(prop), value));
     }
 
     public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = null,

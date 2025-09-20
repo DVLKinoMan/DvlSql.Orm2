@@ -1,14 +1,12 @@
 ﻿using System.Linq.Expressions;
 using System.Reflection;
-using DvlSql.Orm.Extensions;
 using DvlSql.Orm.Implementation;
-using static DvlSql.Orm.Extensions.PropertyHelpers;
 
 namespace DvlSql.Orm;
 
 public interface INameProvider : IDisposable
 {
-    static INameProvider CreateDefault() => new NameProviderInternal();
+    static INameProvider CreateDefault(DvlSqlDbContextOptions options) => new NameProviderInternal(options);
     
     string GetName<T>(DvlEntityWrapper<T> entity) where T : DvlSqlEntityBase;
 
@@ -42,17 +40,7 @@ public interface INameProvider : IDisposable
 
     INameProvider Copy();
 
-    static string GetPrimitiveMemberName<T, TValue>(Expression<Func<T, TValue>> propertySelector)
-    {
-        var propertyInfo = GetPropertyInfo(propertySelector);
-        return GetPrimitiveMemberName(propertyInfo);
-    }
+    string GetPrimitiveMemberName<T, TValue>(Expression<Func<T, TValue>> propertySelector, bool? forceBrackets = null);
 
-    static string GetPrimitiveMemberName(PropertyInfo propertyInfo)
-    {
-        if (!propertyInfo.PropertyType.IsPrimitive())
-            throw new ArgumentException("The expression does not select a member with primitive type.");
-
-        return propertyInfo.GetAttribute<NameAttribute>()?.Name ?? propertyInfo.Name;
-    }
+    string GetPrimitiveMemberName(PropertyInfo propertyInfo, bool? forceBrackets = null);
 }

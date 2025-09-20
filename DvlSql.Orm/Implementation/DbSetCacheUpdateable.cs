@@ -69,16 +69,16 @@ internal class DbSetCacheUpdateable<T> : DbSetCacheUpdateableBase<T>, IUpdateInc
             primaryKeyProp.PropertyType switch
             {
                 { } t when t == typeof(string) => InExp(
-                    $"{NameProvider.GetName(_entityWrapper)}.{INameProvider.GetPrimitiveMemberName(primaryKeyProp)}",
+                    $"{NameProvider.GetName(_entityWrapper)}.{NameProvider.GetPrimitiveMemberName(primaryKeyProp)}",
                     NewValues.Select(val => ConstantExp(primaryKeyProp.GetValue(val))).ToArray()),
                 { } t when t == typeof(int) => InExp(
-                    $"{NameProvider.GetName(_entityWrapper)}.{INameProvider.GetPrimitiveMemberName(primaryKeyProp)}",
+                    $"{NameProvider.GetName(_entityWrapper)}.{NameProvider.GetPrimitiveMemberName(primaryKeyProp)}",
                     NewValues.Select(val => ConstantExp(primaryKeyProp.GetValue(val))).ToArray()),
                 { } t when t == typeof(long) => InExp(
-                    $"{NameProvider.GetName(_entityWrapper)}.{INameProvider.GetPrimitiveMemberName(primaryKeyProp)}",
+                    $"{NameProvider.GetName(_entityWrapper)}.{NameProvider.GetPrimitiveMemberName(primaryKeyProp)}",
                     NewValues.Select(val => ConstantExp(primaryKeyProp.GetValue(val))).ToArray()),
                 { } t when t == typeof(Guid) => InExp(
-                    $"{NameProvider.GetName(_entityWrapper)}.{INameProvider.GetPrimitiveMemberName(primaryKeyProp)}",
+                    $"{NameProvider.GetName(_entityWrapper)}.{NameProvider.GetPrimitiveMemberName(primaryKeyProp)}",
                     NewValues.Select(val => ConstantExp(primaryKeyProp.GetValue(val))).ToArray()),
                 _ => throw new InvalidOperationException(
                     $"The primary key property {primaryKeyProp.Name} is not supported.")

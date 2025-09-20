@@ -85,6 +85,7 @@ string connString = useFirst
     ? "Server=localhost;User ID=sa;Password=xxxxxxxxxxx;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true"
     : "Server=xxxxxxxxxxxxxxx\\LOCALHOST;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true; Integrated Security=True;";
 
+var options = new DvlSqlDbContextOptions(connString);
 await AddWithDto();
 
 // await Delete();
@@ -93,7 +94,7 @@ async Task Select()
     Stopwatch st = new Stopwatch();
     st.Start();
     var sql = new DvlSql.SqlServer.DvlSqlMs(connString);
-    var nameProvider = INameProvider.CreateDefault();
+    var nameProvider = INameProvider.CreateDefault(options);
     var dtoMapper = IDtoMapper.CreateDefault();
     var context = new DbContext(new DvlSqlDbContextOptions(connString)
     {
@@ -117,7 +118,7 @@ async Task Add()
     Stopwatch st = new Stopwatch();
     st.Start();
     var sql = new DvlSql.SqlServer.DvlSqlMs(connString);
-    var nameProvider = INameProvider.CreateDefault();
+    var nameProvider = INameProvider.CreateDefault(options);
     var dtoMapper = IDtoMapper.CreateDefault();
     var context = new DbContext(new DvlSqlDbContextOptions(connString)
     {
@@ -170,7 +171,7 @@ async Task AddWithDto()
     Stopwatch st = new Stopwatch();
     st.Start();
     var sql = new DvlSql.SqlServer.DvlSqlMs(connString);
-    var nameProvider = INameProvider.CreateDefault();
+    var nameProvider = INameProvider.CreateDefault(options);
     var dtoMapper = IDtoMapper.CreateDefault();
     var context = new DbContext(new DvlSqlDbContextOptions(connString)
     {
@@ -219,7 +220,7 @@ async Task AddWithDto()
 async Task Delete()
 {
     var sql = new DvlSql.SqlServer.DvlSqlMs(connString);
-    var nameProvider = INameProvider.CreateDefault();
+    var nameProvider = INameProvider.CreateDefault(options);
     var dtoMapper = IDtoMapper.CreateDefault();
     var context = new DbContext(new DvlSqlDbContextOptions(connString)
     {
@@ -240,7 +241,7 @@ async Task Delete()
 async Task Update()
 {
     var sql = new DvlSql.SqlServer.DvlSqlMs(connString);
-    var nameProvider = INameProvider.CreateDefault();
+    var nameProvider = INameProvider.CreateDefault(options);
     var dtoMapper = IDtoMapper.CreateDefault();
     var context = new DbContext(new DvlSqlDbContextOptions(connString)
     {
