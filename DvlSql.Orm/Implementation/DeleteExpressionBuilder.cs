@@ -24,8 +24,8 @@ internal class DeleteExpressionBuilder<T>(
     private readonly string _primaryKeyPropName =
         EntityRelationshipHelper.GetPrimaryKeyProperty<T>(dbContextOptions.PrimaryKeyPattern) is { } primProp
             ? entityWrapper is not null
-                ? $"{nameProvider.GetName(entityWrapper)}.{PropertyHelpers.GetPropertyName(primProp) ?? primProp.Name}"
-                : PropertyHelpers.GetPropertyName(primProp) ?? primProp.Name
+                ? $"{nameProvider.GetName(entityWrapper)}.{nameProvider.GetPrimitiveMemberName(primProp)}"
+                : nameProvider.GetPrimitiveMemberName(primProp)
             : throw new InvalidOperationException("Primary key property not found");
 
     public List<T> Values { get; private set; } = [];
@@ -69,7 +69,7 @@ internal class DeleteExpressionBuilder<T>(
         var keysExp = keys.Select(v => ConstantExp(v)).ToArray<DvlSqlExpression>();
         if (keysExp.Length == 0)
             return;
-        WhereExpression &= InExp(PropertyHelpers.GetPropertyName(prop) ?? prop.Name, keysExp);
+        WhereExpression &= InExp(_nameProvider.GetPrimitiveMemberName(prop), keysExp);
     }
 
     public void SetValues(List<T> values)
@@ -93,7 +93,7 @@ internal class DeleteExpressionBuilder<T>(
 
         return await _dvlSql.SetConnection(connection)
             .DeleteFrom(_nameProvider.GetTableName<T>())
-            .Output(AsList(r => r[_primaryKeyPropName]), $"deleted.{_primaryKeyPropName}")
+            .Output(AsList(r => r[_primaryKeyPropName]), $"{_nameProvider.DeletedName}{_primaryKeyPropName}")
             .Where(WhereExpression, WhereExpression.Parameters)
             .ExecuteAsync(timeout, cancellationToken);
     }

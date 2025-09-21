@@ -86,7 +86,7 @@ internal class InsertExpressionBuilder<T>(
         if (_propertyInfos == null || _propertyInfos.Count == 0)
             throw new InvalidOperationException("_propertyInfos is null or empty.");
 
-        var colNames = _propertyInfos.Select(prop => PropertyHelpers.GetPropertyName(prop) ?? prop.Name).ToArray();
+        var colNames = _propertyInfos.Select(prop => _nameProvider.GetPrimitiveMemberName(prop)).ToArray();
         var valuesList = EnumerableHelpers.ConvertToObjectList(Values);
         var output = new List<object>();
         int chunks = MaximumParametersAllowed / (colNames.Length + 1) - 1;
@@ -135,10 +135,11 @@ internal class InsertExpressionBuilder<T>(
         var from = GetValuesExp(array, array.GetType().GetElementType()!, @as, indexCol, colNames!,
             typeof(int).GetDefaultDvlSqlType(indexCol)
                 .Concat(dvlSqlTypes).ToArray());
+        string primaryKeyPropName = _nameProvider.GetPrimitiveMemberName(_primaryKeyProp);
 
         return await _dvlSql.SetConnection(connection)
             .InsertInto<TTuple>(_nameProvider.GetTableName<T>(), dvlSqlTypes)
-            .Output(AsList(r => r[_primaryKeyProp.Name]), $"inserted.{_primaryKeyProp.Name}")
+            .Output(AsList(r => r[primaryKeyPropName]), $"{_nameProvider.InsertedName}{primaryKeyPropName}")
             .Select(FullSelectExp(SelectExp(colNames.Select(col => $"{@as}.{col}").ToArray()),
                 from,
                 orderBy: OrderByExp(($"{@as}.{indexCol}", Ordering.ASC))))

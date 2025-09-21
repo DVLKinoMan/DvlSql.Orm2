@@ -1,13 +1,10 @@
 ﻿using System.Linq.Expressions;
 using System.Reflection;
-using DvlSql.Orm.Implementation;
 
 namespace DvlSql.Orm;
 
 public interface INameProvider : IDisposable
 {
-    static INameProvider CreateDefault(DvlSqlDbContextOptions options) => new NameProviderInternal(options);
-    
     string GetName<T>(DvlEntityWrapper<T> entity) where T : DvlSqlEntityBase;
 
     string GetName(DvlEntityWrapper entity);
@@ -43,4 +40,7 @@ public interface INameProvider : IDisposable
     string GetPrimitiveMemberName<T, TValue>(Expression<Func<T, TValue>> propertySelector, bool? forceBrackets = null);
 
     string GetPrimitiveMemberName(PropertyInfo propertyInfo, bool? forceBrackets = null);
+
+    string InsertedName { get; }
+    string DeletedName { get; }
 }

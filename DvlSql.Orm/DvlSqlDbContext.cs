@@ -6,10 +6,6 @@ public class DvlSqlDbContext
 {
     private readonly DvlSqlDbContextOptions? _options;
 
-    public DvlSqlDbContext()
-    {
-    }
-
     public DvlSqlDbContext(DvlSqlDbContextOptions options, IDvlSql dvlSql, INameProvider nameProvider, IDtoMapper dtoMapper)
     {
         _options = options;

@@ -5,7 +5,10 @@ using DvlSql.Orm.Console.Dtos;
 using DvlSql.Orm.Console.Entities;
 using DvlSql.Orm.Extensions;
 using DvlSql.Orm.Implementation;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using static DvlSql.ExpressionHelpers;
+using DvlSql.Orm.SqlServer;
 
 // string connString =
 //     "Server=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx;User ID=xxxxxxx;Password=xxxxxxxx;Database=xxxxxxxx;TrustServerCertificate=True;MultipleActiveResultSets=true";
@@ -80,203 +83,24 @@ using static DvlSql.ExpressionHelpers;
 //     .Include(us => us.Cards).ThenInclude(c => c.User).ThenInclude(c => c.Cards)
 //     .ExecuteAsync();
 
-bool useFirst = true;
+bool useFirst = false;
 string connString = useFirst
     ? "Server=localhost;User ID=sa;Password=xxxxxxxxxxx;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true"
     : "Server=xxxxxxxxxxxxxxx\\LOCALHOST;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true; Integrated Security=True;";
 
-var options = new DvlSqlDbContextOptions(connString);
-await AddWithDto();
-
-// await Delete();
-async Task Select()
-{
-    Stopwatch st = new Stopwatch();
-    st.Start();
-    var sql = new DvlSql.SqlServer.DvlSqlMs(connString);
-    var nameProvider = INameProvider.CreateDefault(options);
-    var dtoMapper = IDtoMapper.CreateDefault();
-    var context = new DbContext(new DvlSqlDbContextOptions(connString)
+// Build a generic host for DI + configuration
+using IHost host = Host.CreateDefaultBuilder(args)
+    .ConfigureServices((context, services) =>
     {
-        PrimaryKeyPattern = ""
-    }, sql, nameProvider, dtoMapper);
+        // Add DbContext (scoped by default)
+        services.AddDvlSqlMS<DbContext>(new DvlSqlDbContextOptions(connString));
 
-    var list = await context.Persons.As(out var k)
-        .Include(p => p.Country)
-        .Include(p => p.Address)
-        // .Where(k.IsTrueExp(d => d.Age == 5))
-        // .OrderBy(o => o.Age)
-        .ToListAsync();
+        // Register app service
+        services.AddScoped<App>();
+    })
+    .Build();
 
-    Console.WriteLine("end time in milliseconds: " + st.Elapsed.Milliseconds);
-    // await context.Countries.Add(new Country() { Name = "Nikaragua", Density = 500_000})
-    //     .ExecuteAsync();
-}
-
-async Task Add()
-{
-    Stopwatch st = new Stopwatch();
-    st.Start();
-    var sql = new DvlSql.SqlServer.DvlSqlMs(connString);
-    var nameProvider = INameProvider.CreateDefault(options);
-    var dtoMapper = IDtoMapper.CreateDefault();
-    var context = new DbContext(new DvlSqlDbContextOptions(connString)
-    {
-        PrimaryKeyPattern = ""
-    }, sql, nameProvider, dtoMapper);
-
-    await context.Persons.AddRange(
-            //     Enumerable.Range(0, 10_000).Select(i => new Person()
-            // {
-            //     Name = Guid.NewGuid().ToString(), Age = i % 100,
-            //     Country = new Country() { Name = "Country" + i, Density = i }
-            // }))
-            [
-                new()
-                {
-                    Name = "David", Age = 22, Country = new Country() { Name = "Georgia", Density = 22_000_000 },
-                    Address = new() { Street = "varketili", City = "Tbilisi" },
-                    PhoneNumbers =
-                    [
-                        new() { IsDefault = true, IsWorkPhone = false, Value = "123123123" },
-                        new() { IsDefault = false, IsWorkPhone = true, Value = "3444444" },
-                    ]
-                },
-                new()
-                {
-                    Name = "Lasha", Age = 25, Country = new Country() { Name = "France", Density = 21_000_000 },
-                    PhoneNumbers =
-                    [
-                        new() { IsDefault = true, IsWorkPhone = true, Value = "1111111" },
-                    ]
-                },
-                new()
-                {
-                    Name = "George", Age = 32, Country = new Country() { Name = "Germany", Density = 23_000_000 },
-                    Address = new() { Street = "garku", City = "Berlin" }
-                },
-            ])
-        .Include(p => p.Country)
-        .Include(p => p.Address)
-        .Include(p => p.PhoneNumbers)
-        .ExecuteAsync();
-
-    Console.WriteLine("end time in milliseconds: " + st.Elapsed.Milliseconds);
-    // await context.Countries.Add(new Country() { Name = "Nikaragua", Density = 500_000})
-    //     .ExecuteAsync();
-}
-
-async Task AddWithDto()
-{
-    Stopwatch st = new Stopwatch();
-    st.Start();
-    var sql = new DvlSql.SqlServer.DvlSqlMs(connString);
-    var nameProvider = INameProvider.CreateDefault(options);
-    var dtoMapper = IDtoMapper.CreateDefault();
-    var context = new DbContext(new DvlSqlDbContextOptions(connString)
-    {
-        PrimaryKeyPattern = ""
-    }, sql, nameProvider, dtoMapper);
-
-    await context.Persons.AddRange(
-            //     Enumerable.Range(0, 10_000).Select(i => new Person()
-            // {
-            //     Name = Guid.NewGuid().ToString(), Age = i % 100,
-            //     Country = new Country() { Name = "Country" + i, Density = i }
-            // }))
-            [
-                new PersonDto()
-                {
-                    Name = "David", Age = 22,
-                    Address = new() { Street = "varketili", City = "Tbilisi" },
-                    Country = new() { Name = "somenewname", Density = 212323131 },
-                    PhoneNumbers =
-                    [
-                        new PhoneNumberDto() { IsDefault = true, Value = "123123123", ForWork = false },
-                        new PhoneNumberDto() { IsDefault = true, Value = "444444", ForWork = false }
-                    ]
-                },
-                new()
-                {
-                    Name = "Lasha", Age = 25,
-                },
-                new()
-                {
-                    Name = "George", Age = 32,
-                    Address = new() { Street = "garku", City = "Berlin" }
-                },
-            ])
-        .Include(p => p.Country)
-        .Include(p => p.PhoneNumbers)
-        // .Include(p => p.Address)
-        // .Include(p => p.PhoneNumbers)
-        .ExecuteAsync();
-
-    Console.WriteLine("end time in milliseconds: " + st.Elapsed.Milliseconds);
-    // await context.Countries.Add(new Country() { Name = "Nikaragua", Density = 500_000})
-    //     .ExecuteAsync();
-}
-
-async Task Delete()
-{
-    var sql = new DvlSql.SqlServer.DvlSqlMs(connString);
-    var nameProvider = INameProvider.CreateDefault(options);
-    var dtoMapper = IDtoMapper.CreateDefault();
-    var context = new DbContext(new DvlSqlDbContextOptions(connString)
-    {
-        PrimaryKeyPattern = ""
-    }, sql, nameProvider, dtoMapper);
-
-    await context.Persons.RemoveRange([
-            new() { Id = 36 }
-        ])
-        .Include(p => p.Country)
-        .Include(p => p.Address)
-        .ExecuteAsync();
-
-    // await context.Countries.Add(new Country() { Name = "Nikaragua", Density = 500_000})
-    //     .ExecuteAsync();
-}
-
-async Task Update()
-{
-    var sql = new DvlSql.SqlServer.DvlSqlMs(connString);
-    var nameProvider = INameProvider.CreateDefault(options);
-    var dtoMapper = IDtoMapper.CreateDefault();
-    var context = new DbContext(new DvlSqlDbContextOptions(connString)
-    {
-        PrimaryKeyPattern = ""
-    }, sql, nameProvider, dtoMapper);
-
-    await context.Persons.UpdateRange([
-            new()
-            {
-                Id = 63, Name = "david3", Age = 22, CountryId = 125,
-                Country = new Country() { Id = 125, Name = "NewGeorgia", Density = 22_000_000 },
-                PhoneNumbers =
-                    [new() { Id = 10, IsDefault = true, PersonId = 63, IsWorkPhone = false, Value = "123123123" }]
-            },
-            new()
-            {
-                Id = 64, Name = "Lasha", Age = -3, CountryId = 123,
-                Country = new Country() { Id = 123, Name = "UpdatedFrance", Density = 21_000_000 }
-            },
-            new()
-            {
-                Id = 65, Name = "GeorgeWithRemovedCountry", Age = 32, AddressId = 40,
-                Address = new Address() { Id = 40, City = "Berlin", Street = "streetdavid", Zip = "suzana" },
-                PhoneNumbers =
-                [
-                    new() { Id = 11, PersonId = 65, IsDefault = true, IsWorkPhone = true, Value = "123123123" },
-                    new() { Id = 12, IsDefault = false, PersonId = 65, IsWorkPhone = false, Value = "222222" }
-                ]
-            },
-        ])
-        .Include(p => p.Country)
-        .Include(p => p.Address)
-        .Include(p => p.PhoneNumbers)
-        .ExecuteAsync();
-
-    // await context.Countries.Add(new Country() { Name = "Nikaragua", Density = 500_000})
-    //     .ExecuteAsync();
-}
+// Run the app
+using var scope = host.Services.CreateScope();
+var app = scope.ServiceProvider.GetRequiredService<App>();
+await app.RunAsync();

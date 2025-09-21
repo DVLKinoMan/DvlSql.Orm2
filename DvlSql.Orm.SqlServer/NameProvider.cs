@@ -3,23 +3,20 @@ using System.Reflection;
 using DvlSql.Orm.Extensions;
 using static DvlSql.Orm.Extensions.PropertyHelpers;
 
-namespace DvlSql.Orm.Implementation;
+namespace DvlSql.Orm.SqlServer;
 
-internal class NameProviderInternal : INameProvider
+internal class NameProvider : INameProvider
 {
     private readonly Dictionary<Type, string> _tableNames = [];
     private Dictionary<Guid, string> _namesCache = [];
     private HashSet<string> _namesUsed = [];
-    private readonly DvlSqlDbContextOptions _options;
 
-    public NameProviderInternal(DvlSqlDbContextOptions options)
+    public NameProvider()
     {
-        _options = options;
     }
 
-    private NameProviderInternal(DvlSqlDbContextOptions options, Dictionary<Type, string> tableNames)
+    private NameProvider(Dictionary<Type, string> tableNames)
     {
-        _options = options;
         _tableNames = tableNames;
     }
 
@@ -90,12 +87,11 @@ internal class NameProviderInternal : INameProvider
 
     public void AddTableName(PropertyInfo property)
     {
-        var attr = EntityRelationshipHelper.GetAttribute<NameAttribute>(property);
         _tableNames.Add(property.PropertyType.GenericTypeArguments[0],
-            WrapInBracketsIfNeeded(attr?.Name ?? property.Name));
+            PropertyHelpers.GetPropertyName(property) ?? property.Name);
     }
 
-    public INameProvider Copy() => new NameProviderInternal(_options, _tableNames);
+    public INameProvider Copy() => new NameProvider(_tableNames);
 
     public string GetPrimitiveMemberName<T, TValue>(Expression<Func<T, TValue>> propertySelector,
         bool? forceBrackets = null)
@@ -109,9 +105,11 @@ internal class NameProviderInternal : INameProvider
         if (!propertyInfo.PropertyType.IsPrimitive())
             throw new ArgumentException("The expression does not select a member with primitive type.");
 
-        return WrapInBracketsIfNeeded(propertyInfo.GetAttribute<NameAttribute>()?.Name ?? propertyInfo.Name,
-            forceBrackets);
+        return PropertyHelpers.GetPropertyName(propertyInfo) ?? propertyInfo.Name;
     }
+
+    public string InsertedName => "inserted.";
+    public string DeletedName => "deleted.";
 
     private string CreateName<T>(Guid identifier) => CreateName(typeof(T), identifier);
 
@@ -127,16 +125,8 @@ internal class NameProviderInternal : INameProvider
         while (!_namesUsed.Add(name))
             name = firstSymbol + ++i;
 
-        name = WrapInBracketsIfNeeded(name);
         _namesCache[identifier] = name;
 
         return name;
     }
-
-    private string WrapInBracketsIfNeeded(string name, bool? forceBrackets = null) =>
-        forceBrackets == false
-            ? name
-            : (forceBrackets ?? false) || _options.BracketsForNames
-                ? $"\"{name}\""
-                : name;
 }

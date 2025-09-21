@@ -9,11 +9,13 @@
 
     <ItemGroup>
         <PackageReference Include="DvlSql.Extensions" Version="4.1.20" />
-        <PackageReference Include="DvlSql.SqlServer" Version="4.1.25" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0-rc.1.25451.107" />
+        <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0-rc.1.25451.107" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\DvlSql.Orm\DvlSql.Orm.csproj"/>
+        <ProjectReference Include="..\DvlSql.Orm.PostgreSql\DvlSql.Orm.PostgreSql.csproj" />
+        <ProjectReference Include="..\DvlSql.Orm.SqlServer\DvlSql.Orm.SqlServer.csproj" />
     </ItemGroup>
 
 </Project>

@@ -2,12 +2,8 @@
 
 namespace DvlSql.Orm.Console;
 
-internal class DbContext : DvlSqlDbContext
+public class DbContext : DvlSqlDbContext
 {
-    public DbContext()
-    {
-    }
-
     public DbContext(DvlSqlDbContextOptions options, IDvlSql dvlSql, INameProvider provider, IDtoMapper dtoMapper) :
         base(options, dvlSql,
             provider, dtoMapper)

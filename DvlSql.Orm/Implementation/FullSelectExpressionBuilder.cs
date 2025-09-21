@@ -84,7 +84,7 @@ internal class FullSelectExpressionBuilder(
         }
 
         foreach (var propertyInfo in PropertyHelpers.GetPrimitiveProperties<T>())
-            yield return $"{exp.MemberName}.{nameProvider.GetPrimitiveMemberName(propertyInfo)}";
+            yield return $"{exp.MemberName}.{_nameProvider.GetPrimitiveMemberName(propertyInfo)}";
     }
 
     private IEnumerable<string> GetMemberNames<T>(DvlSqlGroupBySelectableExpression<T> exp)
@@ -97,7 +97,7 @@ internal class FullSelectExpressionBuilder(
 
         foreach (var propertyInfo in PropertyHelpers.GetPrimitiveProperties<T>())
             yield return GetExpFunc(exp)
-                .Invoke($"{exp.MemberName}.{nameProvider.GetPrimitiveMemberName(propertyInfo)}");
+                .Invoke($"{exp.MemberName}.{_nameProvider.GetPrimitiveMemberName(propertyInfo)}");
 
         static Func<string, string> GetExpFunc(DvlSqlGroupBySelectableExpression<T> exp) =>
             exp switch

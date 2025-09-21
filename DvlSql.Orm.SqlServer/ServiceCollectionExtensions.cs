@@ -9,7 +9,7 @@ public static class ServiceCollectionExtensions
         where T : DvlSqlDbContext
     {
         services.AddSingleton(options);
-        services.AddSingleton(INameProvider.CreateDefault(options));
+        services.AddSingleton<INameProvider, NameProvider>();
         services.AddSingleton(IDtoMapper.CreateDefault());
         services.AddDvlSqlMS(new DvlSqlOptions { ConnectionString = options.ConnectionString });
         services.AddScoped<T>();
