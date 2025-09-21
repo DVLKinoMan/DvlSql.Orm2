@@ -1,4 +1,5 @@
-﻿using System.Linq.Expressions;
+﻿using System.Collections.Concurrent;
+using System.Linq.Expressions;
 using System.Reflection;
 using DvlSql.Orm.Extensions;
 using static DvlSql.Orm.Extensions.PropertyHelpers;
@@ -7,7 +8,7 @@ namespace DvlSql.Orm.SqlServer;
 
 internal class NameProvider : INameProvider
 {
-    private readonly Dictionary<Type, string> _tableNames = [];
+    private readonly ConcurrentDictionary<Type, string> _tableNames = [];
     private Dictionary<Guid, string> _namesCache = [];
     private HashSet<string> _namesUsed = [];
 
@@ -15,7 +16,7 @@ internal class NameProvider : INameProvider
     {
     }
 
-    private NameProvider(Dictionary<Type, string> tableNames)
+    private NameProvider(ConcurrentDictionary<Type, string> tableNames)
     {
         _tableNames = tableNames;
     }
@@ -87,7 +88,7 @@ internal class NameProvider : INameProvider
 
     public void AddTableName(PropertyInfo property)
     {
-        _tableNames.Add(property.PropertyType.GenericTypeArguments[0],
+        _tableNames.TryAdd(property.PropertyType.GenericTypeArguments[0],
             PropertyHelpers.GetPropertyName(property) ?? property.Name);
     }
 

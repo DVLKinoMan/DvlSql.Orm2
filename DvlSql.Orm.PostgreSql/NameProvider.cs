@@ -1,4 +1,5 @@
-﻿using System.Linq.Expressions;
+﻿using System.Collections.Concurrent;
+using System.Linq.Expressions;
 using System.Reflection;
 using DvlSql.Orm.Extensions;
 using static DvlSql.Orm.Extensions.PropertyHelpers;
@@ -7,7 +8,7 @@ namespace DvlSql.Orm.PostgreSql;
 
 internal class NameProvider : INameProvider
 {
-    private readonly Dictionary<Type, string> _tableNames = [];
+    private readonly ConcurrentDictionary<Type, string> _tableNames = [];
     private Dictionary<Guid, string> _namesCache = [];
     private HashSet<string> _namesUsed = [];
     private readonly DvlSqlDbContextOptions _options;
@@ -17,7 +18,7 @@ internal class NameProvider : INameProvider
         _options = options;
     }
 
-    private NameProvider(DvlSqlDbContextOptions options, Dictionary<Type, string> tableNames)
+    private NameProvider(DvlSqlDbContextOptions options, ConcurrentDictionary<Type, string> tableNames)
     {
         _options = options;
         _tableNames = tableNames;
@@ -90,7 +91,7 @@ internal class NameProvider : INameProvider
 
     public void AddTableName(PropertyInfo property)
     {
-        _tableNames.Add(property.PropertyType.GenericTypeArguments[0],
+        _tableNames.TryAdd(property.PropertyType.GenericTypeArguments[0],
             WrapInBracketsIfNeeded(PropertyHelpers.GetPropertyName(property) ?? property.Name));
     }
 
