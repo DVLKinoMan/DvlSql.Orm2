@@ -19,7 +19,8 @@ internal partial class DbSetCache<T>
     {
         innerEntity = DvlEntityWrapper<TInner>.Create(NameProvider);
         AddAutomaticJoin(CurrentEntityWrapper, innerEntity);
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntity,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder, innerEntity,
             Includes);
     }
 
@@ -28,17 +29,19 @@ internal partial class DbSetCache<T>
         out DvlEntityWrapper<TInner> innerEntityWrapper)
     {
         innerEntityWrapper = DvlEntityWrapper<TInner>.Create(NameProvider);
-        FullSelectExpressionBuilder.AddJoin(NameProvider.GetTableName<TInner>(),
+        FullSelectExpressionBuilder.AddJoin(DvlSqlCache.GetTableName<TInner>(),
             NameProvider.GetName(innerEntityWrapper),
             func(innerEntityWrapper));
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntityWrapper,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder, innerEntityWrapper,
             Includes);
     }
 
     public override IDvlQueryableWithoutAlias<TInner> ThenJoin<TInner>(IAliasResult<TInner> innerDbSet)
     {
         AddAutomaticJoin(CurrentEntityWrapper, innerDbSet.GetCurrentEntityWrapper());
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder,
             innerDbSet.GetCurrentEntityWrapper());
     }
 
@@ -47,7 +50,8 @@ internal partial class DbSetCache<T>
     {
         innerEntityWrapper = DvlEntityWrapper<TInner>.Create(NameProvider);
         AddAutomaticJoin(firstEntityWrapper, innerEntityWrapper);
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntityWrapper,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder, innerEntityWrapper,
             Includes);
     }
 
@@ -55,6 +59,7 @@ internal partial class DbSetCache<T>
         DvlEntityWrapper outer,
         DvlEntityWrapper inner,
         IFullSelectExpressionBuilder fullSelectExpressionBuilder,
+        IDvlSqlCache dvlSqlCache,
         INameProvider nameProvider,
         DvlSqlDbContextOptions options,
         JoinType joinType = JoinType.Inner)
@@ -77,7 +82,7 @@ internal partial class DbSetCache<T>
 
         var outerRealType = TypeHelpers.GetRealType(propOuter.PropertyType);
         var innerRealType = TypeHelpers.GetRealType(propInner.PropertyType);
-        
+
         if (outerRealType != innerRealType)
             throw new ApplicationException("Incompatible relationship types");
 
@@ -106,17 +111,17 @@ internal partial class DbSetCache<T>
             switch (joinType)
             {
                 case JoinType.Inner:
-                    fullSelectExpressionBuilder.AddJoin(nameProvider.GetTableName(inner.Type),
+                    fullSelectExpressionBuilder.AddJoin(dvlSqlCache.GetTableName(inner.Type),
                         nameProvider.GetName(inner),
                         MemberExp<TKey>(leftMember) == MemberExp<TKey>(rightMember));
                     break;
                 case JoinType.Left:
-                    fullSelectExpressionBuilder.AddLeftJoin(nameProvider.GetTableName(inner.Type),
+                    fullSelectExpressionBuilder.AddLeftJoin(dvlSqlCache.GetTableName(inner.Type),
                         nameProvider.GetName(inner),
                         MemberExp<TKey>(leftMember) == MemberExp<TKey>(rightMember));
                     break;
                 case JoinType.Right:
-                    fullSelectExpressionBuilder.AddRightJoin(nameProvider.GetTableName(inner.Type),
+                    fullSelectExpressionBuilder.AddRightJoin(dvlSqlCache.GetTableName(inner.Type),
                         nameProvider.GetName(inner),
                         MemberExp<TKey>(leftMember) == MemberExp<TKey>(rightMember));
                     break;
@@ -173,17 +178,17 @@ internal partial class DbSetCache<T>
             switch (joinType)
             {
                 case JoinType.Inner:
-                    FullSelectExpressionBuilder.AddJoin(NameProvider.GetTableName<TInner>(),
+                    FullSelectExpressionBuilder.AddJoin(DvlSqlCache.GetTableName<TInner>(),
                         NameProvider.GetName(inner),
                         MemberExp<TKey>(leftMember) == MemberExp<TKey>(rightMember));
                     break;
                 case JoinType.Left:
-                    FullSelectExpressionBuilder.AddLeftJoin(NameProvider.GetTableName<TInner>(),
+                    FullSelectExpressionBuilder.AddLeftJoin(DvlSqlCache.GetTableName<TInner>(),
                         NameProvider.GetName(inner),
                         MemberExp<TKey>(leftMember) == MemberExp<TKey>(rightMember));
                     break;
                 case JoinType.Right:
-                    FullSelectExpressionBuilder.AddRightJoin(NameProvider.GetTableName<TInner>(),
+                    FullSelectExpressionBuilder.AddRightJoin(DvlSqlCache.GetTableName<TInner>(),
                         NameProvider.GetName(inner),
                         MemberExp<TKey>(leftMember) == MemberExp<TKey>(rightMember));
                     break;
@@ -200,10 +205,11 @@ internal partial class DbSetCache<T>
         out DvlEntityWrapper<TInner> innerEntityWrapper)
     {
         innerEntityWrapper = DvlEntityWrapper<TInner>.Create(NameProvider);
-        FullSelectExpressionBuilder.AddJoin(NameProvider.GetTableName<TInner>(),
+        FullSelectExpressionBuilder.AddJoin(DvlSqlCache.GetTableName<TInner>(),
             NameProvider.GetName(innerEntityWrapper),
             func(outerEntityWrapper, innerEntityWrapper));
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntityWrapper,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder, innerEntityWrapper,
             Includes);
     }
 
@@ -215,10 +221,11 @@ internal partial class DbSetCache<T>
         out DvlEntityWrapper<TInner> innerEntityWrapper)
     {
         innerEntityWrapper = DvlEntityWrapper<TInner>.Create(NameProvider);
-        FullSelectExpressionBuilder.AddJoin(NameProvider.GetTableName<TInner>(),
+        FullSelectExpressionBuilder.AddJoin(DvlSqlCache.GetTableName<TInner>(),
             NameProvider.GetName(innerEntityWrapper),
             outerSelector(outerEntityWrapper) == innerSelector(innerEntityWrapper));
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntityWrapper,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder, innerEntityWrapper,
             Includes);
     }
 
@@ -227,7 +234,9 @@ internal partial class DbSetCache<T>
     {
         innerEntity = DvlEntityWrapper<TInner>.Create(NameProvider);
         AddAutomaticJoin(CurrentEntityWrapper, innerEntity, JoinType.Left);
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntity,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder,
+            innerEntity,
             Includes);
     }
 
@@ -236,17 +245,20 @@ internal partial class DbSetCache<T>
         out DvlEntityWrapper<TInner> innerEntityWrapper)
     {
         innerEntityWrapper = DvlEntityWrapper<TInner>.Create(NameProvider);
-        FullSelectExpressionBuilder.AddLeftJoin(NameProvider.GetTableName<TInner>(),
+        FullSelectExpressionBuilder.AddLeftJoin(DvlSqlCache.GetTableName<TInner>(),
             NameProvider.GetName(innerEntityWrapper),
             func(innerEntityWrapper));
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntityWrapper,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder,
+            innerEntityWrapper,
             Includes);
     }
 
     public override IDvlQueryableWithoutAlias<TInner> ThenLeftJoin<TInner>(IAliasResult<TInner> innerDbSet)
     {
         AddAutomaticJoin(CurrentEntityWrapper, innerDbSet.GetCurrentEntityWrapper(), JoinType.Left);
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder,
             innerDbSet.GetCurrentEntityWrapper(), Includes);
     }
 
@@ -256,7 +268,9 @@ internal partial class DbSetCache<T>
     {
         innerEntityWrapper = DvlEntityWrapper<TInner>.Create(NameProvider);
         AddAutomaticJoin(firstEntityWrapper, innerEntityWrapper, JoinType.Left);
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntityWrapper,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder,
+            innerEntityWrapper,
             Includes);
     }
 
@@ -267,10 +281,12 @@ internal partial class DbSetCache<T>
         out DvlEntityWrapper<TInner> innerEntityWrapper)
     {
         innerEntityWrapper = DvlEntityWrapper<TInner>.Create(NameProvider);
-        FullSelectExpressionBuilder.AddLeftJoin(NameProvider.GetTableName<TInner>(),
+        FullSelectExpressionBuilder.AddLeftJoin(DvlSqlCache.GetTableName<TInner>(),
             NameProvider.GetName(innerEntityWrapper),
             func(outerEntityWrapper, innerEntityWrapper));
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntityWrapper,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder,
+            innerEntityWrapper,
             Includes);
     }
 
@@ -282,10 +298,12 @@ internal partial class DbSetCache<T>
         out DvlEntityWrapper<TInner> innerEntityWrapper)
     {
         innerEntityWrapper = DvlEntityWrapper<TInner>.Create(NameProvider);
-        FullSelectExpressionBuilder.AddLeftJoin(NameProvider.GetTableName<TInner>(),
+        FullSelectExpressionBuilder.AddLeftJoin(DvlSqlCache.GetTableName<TInner>(),
             NameProvider.GetName(innerEntityWrapper),
             outerSelector(outerEntityWrapper) == innerSelector(innerEntityWrapper));
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntityWrapper,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder,
+            innerEntityWrapper,
             Includes);
     }
 
@@ -294,7 +312,9 @@ internal partial class DbSetCache<T>
     {
         innerEntity = DvlEntityWrapper<TInner>.Create(NameProvider);
         AddAutomaticJoin(CurrentEntityWrapper, innerEntity, JoinType.Right);
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntity,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder,
+            innerEntity,
             Includes);
     }
 
@@ -303,17 +323,20 @@ internal partial class DbSetCache<T>
         out DvlEntityWrapper<TInner> innerEntityWrapper)
     {
         innerEntityWrapper = DvlEntityWrapper<TInner>.Create(NameProvider);
-        FullSelectExpressionBuilder.AddRightJoin(NameProvider.GetTableName<TInner>(),
+        FullSelectExpressionBuilder.AddRightJoin(DvlSqlCache.GetTableName<TInner>(),
             NameProvider.GetName(innerEntityWrapper),
             func(innerEntityWrapper));
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntityWrapper,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder,
+            innerEntityWrapper,
             Includes);
     }
 
     public override IDvlQueryableWithoutAlias<TInner> ThenRightJoin<TInner>(IAliasResult<TInner> innerDbSet)
     {
         AddAutomaticJoin(CurrentEntityWrapper, innerDbSet.GetCurrentEntityWrapper(), JoinType.Right);
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder,
             innerDbSet.GetCurrentEntityWrapper(), Includes);
     }
 
@@ -323,7 +346,9 @@ internal partial class DbSetCache<T>
     {
         innerEntityWrapper = DvlEntityWrapper<TInner>.Create(NameProvider);
         AddAutomaticJoin(firstEntityWrapper, innerEntityWrapper, JoinType.Right);
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntityWrapper,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder,
+            innerEntityWrapper,
             Includes);
     }
 
@@ -334,10 +359,12 @@ internal partial class DbSetCache<T>
         out DvlEntityWrapper<TInner> innerEntityWrapper)
     {
         innerEntityWrapper = DvlEntityWrapper<TInner>.Create(NameProvider);
-        FullSelectExpressionBuilder.AddRightJoin(NameProvider.GetTableName<TInner>(),
+        FullSelectExpressionBuilder.AddRightJoin(DvlSqlCache.GetTableName<TInner>(),
             NameProvider.GetName(innerEntityWrapper),
             func(outerEntityWrapper, innerEntityWrapper));
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntityWrapper,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder,
+            innerEntityWrapper,
             Includes);
     }
 
@@ -349,10 +376,12 @@ internal partial class DbSetCache<T>
         out DvlEntityWrapper<TInner> innerEntityWrapper)
     {
         innerEntityWrapper = DvlEntityWrapper<TInner>.Create(NameProvider);
-        FullSelectExpressionBuilder.AddRightJoin(NameProvider.GetTableName<TInner>(),
+        FullSelectExpressionBuilder.AddRightJoin(DvlSqlCache.GetTableName<TInner>(),
             NameProvider.GetName(innerEntityWrapper),
             outerSelector(outerEntityWrapper) == innerSelector(innerEntityWrapper));
-        return new DbSetCache<TInner>(DvlSql, NameProvider, Options, DtoMapper, FullSelectExpressionBuilder, innerEntityWrapper,
+        return new DbSetCache<TInner>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            FullSelectExpressionBuilder,
+            innerEntityWrapper,
             Includes);
     }
 }

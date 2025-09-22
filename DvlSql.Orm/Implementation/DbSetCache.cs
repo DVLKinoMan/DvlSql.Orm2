@@ -10,6 +10,7 @@ internal partial class DbSetCache<T> : DvlSqlDbSet<T>, IAliasResult<T>, IDisposa
     where T : DvlSqlEntityBase
 {
     protected readonly IFullSelectExpressionBuilder FullSelectExpressionBuilder;
+    protected readonly IDvlSqlCache DvlSqlCache;
     protected readonly INameProvider NameProvider;
     protected readonly DvlSqlDbContextOptions Options;
     protected readonly IDtoMapper DtoMapper;
@@ -19,7 +20,7 @@ internal partial class DbSetCache<T> : DvlSqlDbSet<T>, IAliasResult<T>, IDisposa
     protected string? LastIncludedKey { get; set; }
     protected bool ReverseOrdering { get; set; }
 
-    public DbSetCache(IDvlSql sql, INameProvider nameProvider, DvlSqlDbContextOptions options,
+    public DbSetCache(IDvlSql sql, IDvlSqlCache cache, INameProvider nameProvider, DvlSqlDbContextOptions options,
         IDtoMapper dtoMapper,
         IFullSelectExpressionBuilder? expressionBuilder = null,
         DvlEntityWrapper<T>? entityWrapper = null,
@@ -27,9 +28,10 @@ internal partial class DbSetCache<T> : DvlSqlDbSet<T>, IAliasResult<T>, IDisposa
         string? lastIncludedKey = null) :
         base(sql)
     {
+        DvlSqlCache = cache;
         NameProvider = nameProvider;
         FullSelectExpressionBuilder =
-            expressionBuilder ?? new FullSelectExpressionBuilder(NameProvider.GetTableName<T>(), nameProvider);
+            expressionBuilder ?? new FullSelectExpressionBuilder(DvlSqlCache.GetTableName<T>(), nameProvider);
         CurrentEntityWrapper = entityWrapper ?? DvlEntityWrapper<T>.Create(NameProvider);
         Options = options;
         DtoMapper = dtoMapper;
@@ -50,25 +52,26 @@ internal partial class DbSetCache<T> : DvlSqlDbSet<T>, IAliasResult<T>, IDisposa
     }
 
     public override IIncludeExecutable<T> Add(T value) =>
-        new DbSetCacheAddable<T>(DvlSql, NameProvider, Options, DtoMapper).Add(value);
+        new DbSetCacheAddable<T>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper).Add(value);
 
     public override IIncludeExecutable<T> AddRange(IEnumerable<T> values) =>
-        new DbSetCacheAddable<T>(DvlSql, NameProvider, Options, DtoMapper).AddRange(values);
+        new DbSetCacheAddable<T>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper).AddRange(values);
 
     public override IIncludeExecutable<T> Add<TDto>(TDto value) =>
-        new DbSetCacheAddable<T>(DvlSql, NameProvider, Options, DtoMapper).Add(value);
+        new DbSetCacheAddable<T>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper).Add(value);
 
     public override IIncludeExecutable<T> AddRange<TDto>(IEnumerable<TDto> values) =>
-        new DbSetCacheAddable<T>(DvlSql, NameProvider, Options, DtoMapper).AddRange(values);
+        new DbSetCacheAddable<T>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper).AddRange(values);
 
     public override IIncludeExecutable<T> Remove(T value) =>
-        new DbSetCacheRemovable<T>(DvlSql, NameProvider, Options, this.As(out var t), t).Remove(value);
+        new DbSetCacheRemovable<T>(DvlSql, DvlSqlCache, NameProvider, Options, this.As(out var t), t).Remove(value);
 
     public override IIncludeExecutable<T> RemoveRange(IEnumerable<T> values) =>
-        new DbSetCacheRemovable<T>(DvlSql, NameProvider, Options, this.As(out var t), t).RemoveRange(values);
+        new DbSetCacheRemovable<T>(DvlSql, DvlSqlCache, NameProvider, Options, this.As(out var t), t)
+            .RemoveRange(values);
 
     public override IIncludeExecutable<T> Remove(DvlSqlBinaryExpression binaryExpression) =>
-        new DbSetCacheRemovable<T>(DvlSql, NameProvider, Options, this.As(out var t), t)
+        new DbSetCacheRemovable<T>(DvlSql, DvlSqlCache, NameProvider, Options, this.As(out var t), t)
             .Remove(binaryExpression); //new DbSetCacheRemovable<T>((DvlSql, NameProvider, value, this, Options);
 
     public override IIncludeExecutable<T> Remove<TDto>(TDto value)
@@ -82,13 +85,15 @@ internal partial class DbSetCache<T> : DvlSqlDbSet<T>, IAliasResult<T>, IDisposa
     }
 
     public override IUpdateIncludeExecutable<T> Update(T value) =>
-        new DbSetCacheUpdateable<T>(DvlSql, NameProvider, value.AsEnumerable(), this.As(out var t), t, Options, DtoMapper);
+        new DbSetCacheUpdateable<T>(DvlSql, DvlSqlCache, NameProvider, value.AsEnumerable(), this.As(out var t), t,
+            Options, DtoMapper);
 
     public override IUpdateIncludeExecutable<T> UpdateRange(IEnumerable<T> values) =>
-        new DbSetCacheUpdateable<T>(DvlSql, NameProvider, values, this.As(out var t), t, Options, DtoMapper);
+        new DbSetCacheUpdateable<T>(DvlSql, DvlSqlCache, NameProvider, values, this.As(out var t), t, Options,
+            DtoMapper);
 
     public override IUpdateSettable<T> Update(DvlSqlBinaryExpression binaryExpression) =>
-        new DbSetCacheUpdateableSettable<T>(binaryExpression, DvlSql, NameProvider, Options, DtoMapper);
+        new DbSetCacheUpdateableSettable<T>(binaryExpression, DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper);
 
     public override IUpdateIncludeExecutable<T> Update<TDto>(TDto value)
     {

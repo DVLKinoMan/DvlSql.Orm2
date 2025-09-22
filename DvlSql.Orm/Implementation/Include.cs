@@ -9,10 +9,11 @@ public class Include(
     bool isRoot = true,
     int depth = 0,
     IFullSelectExpressionBuilder? fullSelectExpressionBuilder = null,
+    IDvlSqlCache? cache = null,
     INameProvider? nameProvider = null)
 {
     public readonly IFullSelectExpressionBuilder? FullSelectExpressionBuilder = fullSelectExpressionBuilder ??
-        (nameProvider == null ? null : IFullSelectExpressionBuilder.CreateDefault(entityWrapper.Type, nameProvider));
+        (nameProvider == null || cache == null ? null : IFullSelectExpressionBuilder.GetDefaultImpl(entityWrapper.Type, cache, nameProvider));
 
     public readonly INameProvider? NameProvider = nameProvider;
 

@@ -2,11 +2,12 @@
 
 internal class DbSetCacheUpdateableWithIncludes<T>(
     IDvlSql dvlSql,
+    IDvlSqlCache dvlSqlCache,
     INameProvider nameProvider,
     List<Include> includes,
     DvlSqlDbContextOptions options,
     IDtoMapper dtoMapper)
-    : DbSetCacheUpdateableBase<T>(dvlSql, nameProvider, options, dtoMapper), IUpdateWithIncludable<T>,
+    : DbSetCacheUpdateableBase<T>(dvlSql, dvlSqlCache, nameProvider, options, dtoMapper), IUpdateWithIncludable<T>,
         IAddRemoveExecutable //, IUpdateSettable<T>
     where T : DvlSqlEntityBase
 {

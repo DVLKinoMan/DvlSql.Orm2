@@ -12,6 +12,7 @@ namespace DvlSql.Orm.Implementation;
 
 internal class InsertExpressionBuilder<T>(
     IDvlSql dvlSql,
+    IDvlSqlCache dvlSqlCache,
     INameProvider nameProvider,
     IDtoMapper dtoMapper,
     DvlSqlDbContextOptions dbContextOptions)
@@ -21,6 +22,7 @@ internal class InsertExpressionBuilder<T>(
     public List<T> Values { get; private set; } = [];
     public List<object> DtoValues { get; private set; } = [];
     private readonly IDvlSql _dvlSql = dvlSql;
+    private readonly IDvlSqlCache _dvlSqlCache = dvlSqlCache;
     private readonly INameProvider _nameProvider = nameProvider;
     private readonly IDtoMapper _dtoMapper = dtoMapper;
 
@@ -138,7 +140,7 @@ internal class InsertExpressionBuilder<T>(
         string primaryKeyPropName = _nameProvider.GetPrimitiveMemberName(_primaryKeyProp);
 
         return await _dvlSql.SetConnection(connection)
-            .InsertInto<TTuple>(_nameProvider.GetTableName<T>(), dvlSqlTypes)
+            .InsertInto<TTuple>(_dvlSqlCache.GetTableName<T>(), dvlSqlTypes)
             .Output(AsList(r => r[primaryKeyPropName]), $"{_nameProvider.InsertedName}{primaryKeyPropName}")
             .Select(FullSelectExp(SelectExp(colNames.Select(col => $"{@as}.{col}").ToArray()),
                 from,

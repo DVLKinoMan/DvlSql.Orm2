@@ -14,18 +14,20 @@ internal class DbSetCacheUpdateableSettable<T> : DbSetCacheUpdateableBase<T>, IU
 
     public DbSetCacheUpdateableSettable(DvlSqlBinaryExpression dvlSqlBinaryExpression,
         IDvlSql dvlSql,
+        IDvlSqlCache dvlSqlCache,
         INameProvider nameProvider,
         DvlSqlDbContextOptions options,
-        IDtoMapper dtoMapper) : base(dvlSql, nameProvider, options, dtoMapper)
+        IDtoMapper dtoMapper) : base(dvlSql, dvlSqlCache, nameProvider, options, dtoMapper)
     {
         _dvlSqlBinaryExpression = dvlSqlBinaryExpression;
     }
 
     public DbSetCacheUpdateableSettable(T value,
         IDvlSql dvlSql,
+        IDvlSqlCache dvlSqlCache,
         INameProvider nameProvider,
         DvlSqlDbContextOptions options,
-        IDtoMapper dtoMapper) : base(dvlSql, nameProvider, options, dtoMapper)
+        IDtoMapper dtoMapper) : base(dvlSql, dvlSqlCache, nameProvider, options, dtoMapper)
     {
         var primaryKeyProp = EntityRelationshipHelper.GetPrimaryKeyProperty<T>(Options.PrimaryKeyPattern);
         _dvlSqlBinaryExpression =
@@ -63,7 +65,7 @@ internal class DbSetCacheUpdateableSettable<T> : DbSetCacheUpdateableBase<T>, IU
 
         try
         {
-            var updateSettable = DvlSql.Update(NameProvider.GetTableName(typeof(T)));
+            var updateSettable = DvlSql.Update(DvlSqlCache.GetTableName(typeof(T)));
             var updateable = (IUpdateable)_dvlSqlBinaryExpression
                 .Parameters
                 .Skip(1)

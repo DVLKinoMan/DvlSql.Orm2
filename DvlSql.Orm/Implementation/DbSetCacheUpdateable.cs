@@ -9,17 +9,20 @@ internal class DbSetCacheUpdateable<T> : DbSetCacheUpdateableBase<T>, IUpdateInc
     where T : DvlSqlEntityBase
 {
     protected readonly IEnumerable<T> NewValues;
+
     private readonly IIncludable<T> _includable;
+
     // private readonly List<IAddRemoveExecutable> _addRemoveExecutables = [];
     private readonly DvlEntityWrapper<T> _entityWrapper;
 
     public DbSetCacheUpdateable(IDvlSql dvlSql,
+        IDvlSqlCache dvlSqlCache,
         INameProvider nameProvider,
         IEnumerable<T> newValues,
         IIncludable<T> includable,
         DvlEntityWrapper<T> dvlEntityWrapper,
         DvlSqlDbContextOptions options,
-        IDtoMapper dtoMapper) : base(dvlSql, nameProvider, options, dtoMapper)
+        IDtoMapper dtoMapper) : base(dvlSql, dvlSqlCache, nameProvider, options, dtoMapper)
     {
         NewValues = newValues;
         _includable = includable;
@@ -89,7 +92,8 @@ internal class DbSetCacheUpdateable<T> : DbSetCacheUpdateableBase<T>, IUpdateInc
         where TThen : DvlSqlEntityBase
     {
         var include = _includable.Include(propertyExpression);
-        return new UpdateThenIncludeExecutable<T, TThen>(DvlSql, NameProvider, NewValues, include, _entityWrapper,
+        return new UpdateThenIncludeExecutable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, NewValues, include,
+            _entityWrapper,
             Options, DtoMapper);
     }
 
@@ -103,7 +107,8 @@ internal class DbSetCacheUpdateable<T> : DbSetCacheUpdateableBase<T>, IUpdateInc
         Expression<Func<T, IEnumerable<TThen>>> propertyExpression) where TThen : DvlSqlEntityBase
     {
         var include = _includable.Include(propertyExpression);
-        return new UpdateThenIncludeExecutable<T, TThen>(DvlSql, NameProvider, NewValues, include, _entityWrapper,
+        return new UpdateThenIncludeExecutable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, NewValues, include,
+            _entityWrapper,
             Options, DtoMapper);
     }
 
@@ -117,13 +122,15 @@ internal class DbSetCacheUpdateable<T> : DbSetCacheUpdateableBase<T>, IUpdateInc
 
 internal class UpdateThenIncludeExecutable<T1, T2>(
     IDvlSql dvlSql,
+    IDvlSqlCache dvlSqlCache,
     INameProvider nameProvider,
     IEnumerable<T1> newValues,
     IThenIncludable<T1, T2> thenIncludable,
     DvlEntityWrapper<T1> dvlEntityWrapper,
     DvlSqlDbContextOptions options,
     IDtoMapper dtoMapper
-) : DbSetCacheUpdateable<T1>(dvlSql, nameProvider, newValues, thenIncludable, dvlEntityWrapper, options, dtoMapper),
+) : DbSetCacheUpdateable<T1>(dvlSql, dvlSqlCache, nameProvider, newValues, thenIncludable, dvlEntityWrapper, options,
+        dtoMapper),
     IUpdateThenIncludeExecutable<T1, T2>
     where T1 : DvlSqlEntityBase
     where T2 : DvlSqlEntityBase
@@ -132,7 +139,7 @@ internal class UpdateThenIncludeExecutable<T1, T2>(
         where TThen : DvlSqlEntityBase
     {
         var thenInclude = thenIncludable.ThenInclude(propertyExpression);
-        return new UpdateThenIncludeExecutable<T1, TThen>(DvlSql, NameProvider, NewValues, thenInclude,
+        return new UpdateThenIncludeExecutable<T1, TThen>(DvlSql, DvlSqlCache, NameProvider, NewValues, thenInclude,
             dvlEntityWrapper, Options, DtoMapper);
     }
 
@@ -146,7 +153,7 @@ internal class UpdateThenIncludeExecutable<T1, T2>(
         Expression<Func<T2, IEnumerable<TThen>>> propertyExpression) where TThen : DvlSqlEntityBase
     {
         var thenInclude = thenIncludable.ThenInclude(propertyExpression);
-        return new UpdateThenIncludeExecutable<T1, TThen>(DvlSql, NameProvider, NewValues, thenInclude,
+        return new UpdateThenIncludeExecutable<T1, TThen>(DvlSql, DvlSqlCache, NameProvider, NewValues, thenInclude,
             dvlEntityWrapper, Options, DtoMapper);
     }
 

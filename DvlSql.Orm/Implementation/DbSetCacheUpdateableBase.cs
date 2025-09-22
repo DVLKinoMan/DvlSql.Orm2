@@ -6,12 +6,14 @@ namespace DvlSql.Orm.Implementation;
 
 internal abstract class DbSetCacheUpdateableBase<T>(
     IDvlSql dvlSql,
+    IDvlSqlCache dvlSqlCache,
     INameProvider nameProvider,
     DvlSqlDbContextOptions options,
     IDtoMapper dtoMapper)
     where T : DvlSqlEntityBase
 {
     protected readonly IDvlSql DvlSql = dvlSql;
+    protected readonly IDvlSqlCache DvlSqlCache = dvlSqlCache;
     protected readonly INameProvider NameProvider = nameProvider;
     protected readonly DvlSqlDbContextOptions Options = options;
     protected readonly IDtoMapper DtoMapper = dtoMapper;
@@ -28,7 +30,7 @@ internal abstract class DbSetCacheUpdateableBase<T>(
 
         if (newValuesToAdd.Count > 0)
         {
-            var cacheAddable = new DbSetCacheAddable<T>(DvlSql, NameProvider, Options, DtoMapper, includes);
+            var cacheAddable = new DbSetCacheAddable<T>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, includes);
             yield return new AddRangeExecutor<T>(newValuesToAdd.Select(v => v.Value), cacheAddable);
         }
 
@@ -78,7 +80,7 @@ internal abstract class DbSetCacheUpdateableBase<T>(
             DbSetCacheUpdateableSettable<T> GetUpdateSettable(T value)
             {
                 _updateableSettablesDict.TryAdd(value,
-                    new DbSetCacheUpdateableSettable<T>(value, DvlSql, NameProvider, Options, DtoMapper));
+                    new DbSetCacheUpdateableSettable<T>(value, DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper));
                 return _updateableSettablesDict[value];
             }
         }
@@ -93,19 +95,19 @@ internal abstract class DbSetCacheUpdateableBase<T>(
             var cacheRemovable = Activator.CreateInstance(
                 typeof(DbSetCacheRemovable<>).MakeGenericType(propRealType),
                 [
-                    DvlSql, NameProvider, Options, null, null, null
+                    DvlSql, DvlSqlCache, NameProvider, Options, null, null, null
                 ]);
 
             var closedType = typeof(DbSetCacheAddable<>).MakeGenericType(propRealType);
             var ctorDict = closedType
                 .GetConstructors()
                 .FirstOrDefault(c => c.GetParameters()[4].ParameterType == typeof(List<Include>));
-            var cacheAddable = ctorDict!.Invoke([DvlSql, NameProvider, Options, DtoMapper, nextIncludes, null, null]);
+            var cacheAddable = ctorDict!.Invoke([DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, nextIncludes, null, null]);
 
             var cacheUpdatable = Activator.CreateInstance(
                 typeof(DbSetCacheUpdateableWithIncludes<>).MakeGenericType(propRealType),
                 [
-                    DvlSql, NameProvider, nextIncludes, Options
+                    DvlSql, DvlSqlCache, NameProvider, nextIncludes, Options
                 ]);
 
             var removeRangeObjects = new List<object>();
@@ -194,19 +196,19 @@ internal abstract class DbSetCacheUpdateableBase<T>(
             var cacheRemovable = Activator.CreateInstance(
                 typeof(DbSetCacheRemovable<>).MakeGenericType(propRealType),
                 [
-                    DvlSql, NameProvider, Options, null, null, null
+                    DvlSql, DvlSqlCache, NameProvider, Options, null, null, null
                 ]);
 
             var closedType = typeof(DbSetCacheAddable<>).MakeGenericType(propRealType);
             var ctorDict = closedType
                 .GetConstructors()
                 .FirstOrDefault(c => c.GetParameters()[4].ParameterType == typeof(List<Include>));
-            var cacheAddable = ctorDict!.Invoke([DvlSql, NameProvider, Options, DtoMapper, nextIncludes, null, null]);
+            var cacheAddable = ctorDict!.Invoke([DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, nextIncludes, null, null]);
 
             var cacheUpdatable = Activator.CreateInstance(
                 typeof(DbSetCacheUpdateableWithIncludes<>).MakeGenericType(propRealType),
                 [
-                    DvlSql, NameProvider, nextIncludes, Options
+                    DvlSql, DvlSqlCache, NameProvider, nextIncludes, Options
                 ]);
 
             var removeRangeObjects = new List<object>();

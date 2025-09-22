@@ -9,6 +9,7 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
     where T : DvlSqlEntityBase
 {
     protected readonly IDvlSql DvlSql;
+    protected readonly IDvlSqlCache DvlSqlCache;
     protected readonly INameProvider NameProvider;
     protected readonly DvlSqlDbContextOptions Options;
     protected readonly IDtoMapper DtoMapper;
@@ -18,28 +19,29 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
 
     protected string? LastIncludedKey { get; set; }
 
-    public DbSetCacheAddable(IDvlSql sql, INameProvider nameProvider, DvlSqlDbContextOptions options,
+    public DbSetCacheAddable(IDvlSql sql, IDvlSqlCache cache, INameProvider nameProvider, DvlSqlDbContextOptions options,
         IDtoMapper dtoMapper,
         Dictionary<string, Include>? includes = null,
         IInsertExpressionBuilder<T>? insertExpressionBuilder = null,
         string? lastIncludedKey = null)
     {
         DvlSql = sql;
+        DvlSqlCache =  cache;
         NameProvider = nameProvider;
         Options = options;
         DtoMapper = dtoMapper;
         InsertExpressionBuilder = insertExpressionBuilder ??
-                                  IInsertExpressionBuilder<T>.CreateDefault(sql, nameProvider,
+                                  IInsertExpressionBuilder<T>.CreateDefault(sql, DvlSqlCache, nameProvider,
                                       dtoMapper, options);
         Includes = includes ?? [];
         LastIncludedKey = lastIncludedKey;
     }
 
-    public DbSetCacheAddable(IDvlSql sql, INameProvider nameProvider, DvlSqlDbContextOptions options,
+    public DbSetCacheAddable(IDvlSql sql, IDvlSqlCache cache, INameProvider nameProvider, DvlSqlDbContextOptions options,
         IDtoMapper dtoMapper,
         List<Include> includes,
         IInsertExpressionBuilder<T>? insertExpressionBuilder = null,
-        string? lastIncludedKey = null) : this(sql, nameProvider, options, dtoMapper,
+        string? lastIncludedKey = null) : this(sql, cache, nameProvider, options, dtoMapper,
         (Dictionary<string, Include>?)null,
         insertExpressionBuilder, lastIncludedKey)
     {
@@ -215,7 +217,7 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
         }
         else LastIncludedKey = includeKey;
 
-        return new DbSetCacheAddableThenIncludable<T, TThen>(DvlSql, NameProvider, Options, DtoMapper, Includes,
+        return new DbSetCacheAddableThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, Includes,
             LastIncludedKey!,
             InsertExpressionBuilder);
     }
@@ -242,7 +244,7 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
         }
         else LastIncludedKey = includeKey;
 
-        return new DbSetCacheAddableThenIncludable<T, TThen>(DvlSql, NameProvider, Options, DtoMapper, Includes,
+        return new DbSetCacheAddableThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, Includes,
             LastIncludedKey!,
             InsertExpressionBuilder);
     }
@@ -252,7 +254,7 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
 
     private void AddCollectionInclude(PropertyInfo propertyInfo, DvlEntityWrapper entityWrapper)
     {
-        var include = new Include(propertyInfo, entityWrapper, true, 1, nameProvider: NameProvider.Copy());
+        var include = new Include(propertyInfo, entityWrapper, true, 1, cache: DvlSqlCache, nameProvider: NameProvider.GetNew());
         Includes.TryAdd(propertyInfo.Name, include);
         InsertExpressionBuilder.VisitIncludeMap(include);
         LastIncludedKey = propertyInfo.Name;
@@ -261,13 +263,14 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
 
 internal class DbSetCacheAddableThenIncludable<T1, T2>(
     IDvlSql sql,
+    IDvlSqlCache cache,
     INameProvider nameProvider,
     DvlSqlDbContextOptions options,
     IDtoMapper dtoMapper,
     Dictionary<string, Include> includes,
     string lastIncludedKey,
     IInsertExpressionBuilder<T1> insertExpressionBuilder)
-    : DbSetCacheAddable<T1>(sql, nameProvider, options, dtoMapper, includes, insertExpressionBuilder, lastIncludedKey),
+    : DbSetCacheAddable<T1>(sql, cache, nameProvider, options, dtoMapper, includes, insertExpressionBuilder, lastIncludedKey),
         IThenIncludeExecutable<T1, T2>
     where T1 : DvlSqlEntityBase
     where T2 : DvlSqlEntityBase
@@ -296,7 +299,7 @@ internal class DbSetCacheAddableThenIncludable<T1, T2>(
         }
         else LastIncludedKey = includeKey;
 
-        return new DbSetCacheAddableThenIncludable<T1, TThen>(DvlSql, NameProvider, Options, DtoMapper, Includes,
+        return new DbSetCacheAddableThenIncludable<T1, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, Includes,
             LastIncludedKey!,
             InsertExpressionBuilder);
     }
@@ -315,7 +318,7 @@ internal class DbSetCacheAddableThenIncludable<T1, T2>(
         }
         else LastIncludedKey = includeKey;
 
-        return new DbSetCacheAddableThenIncludable<T1, TThen>(DvlSql, NameProvider, Options, DtoMapper, Includes,
+        return new DbSetCacheAddableThenIncludable<T1, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, Includes,
             LastIncludedKey!,
             InsertExpressionBuilder);
     }
@@ -325,6 +328,7 @@ internal class DbSetCacheAddableThenIncludable<T1, T2>(
     {
         var lastInclude = Includes[LastIncludedKey!];
         var inc = new Include(propertyInfo, entityWrapper, false, lastInclude.Depth, fullSelectExpressionBuilder,
+            DvlSqlCache,
             nameProvider);
         Includes.Add(includeKey, inc);
         lastInclude.AddNextInclude(inc);
@@ -336,7 +340,8 @@ internal class DbSetCacheAddableThenIncludable<T1, T2>(
     {
         var lastInclude = Includes[LastIncludedKey!];
         var inc = new Include(propertyInfo, entityWrapper, true, lastInclude.Depth + 1,
-            nameProvider: NameProvider.Copy());
+            cache: DvlSqlCache,
+            nameProvider: NameProvider.GetNew());
         Includes.Add(includeKey, inc);
         lastInclude.AddNextInclude(inc);
         inc.PreviousInclude = lastInclude;

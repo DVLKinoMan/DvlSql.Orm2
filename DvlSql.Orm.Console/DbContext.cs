@@ -4,8 +4,8 @@ namespace DvlSql.Orm.Console;
 
 public class DbContext : DvlSqlDbContext
 {
-    public DbContext(DvlSqlDbContextOptions options, IDvlSql dvlSql, INameProvider provider, IDtoMapper dtoMapper) :
-        base(options, dvlSql,
+    public DbContext(DvlSqlDbContextOptions options, IDvlSql dvlSql, IDvlSqlCache cache, INameProvider provider, IDtoMapper dtoMapper) :
+        base(options, dvlSql, cache,
             provider, dtoMapper)
     {
     }

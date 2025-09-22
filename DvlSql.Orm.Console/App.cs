@@ -12,18 +12,23 @@ public class App
 
     public async Task RunAsync()
     {
-        await Select();
+        var persons = await Select();
+
+        foreach (var p in persons)
+        {
+            System.Console.WriteLine(p.Name);
+        }
 
         // await Delete();
-        async Task Select()
+        async Task<List<Person>> Select()
         {
-            var list = await context.Persons.As(out var k)
+            return await context.Persons.As(out var k)
                 .Include(p => p.Country)
-                .Include(p => p.Address)
+                // .Include(p => p.Address)
                 // .Where(k.IsTrueExp(d => d.Age == 5))
                 // .OrderBy(o => o.Age)
                 .ToListAsync();
-
+            
             // Console.WriteLine("end time in milliseconds: " + st.Elapsed.Milliseconds);
             // await context.Countries.Add(new Country() { Name = "Nikaragua", Density = 500_000})
             //     .ExecuteAsync();

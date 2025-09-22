@@ -21,21 +21,7 @@ public interface INameProvider : IDisposable
 
     string GetName(Type type, Guid identifier);
 
-    string GetTableName<T>() where T : DvlSqlEntityBase;
-
-    string GetTableName(Type type);
-
-    // string GetTableName(Type type);
-
-    // string? GetForeignKeyName<T1, T2>(DvlEntityWrapper<T1> entity1, DvlEntityWrapper<T2> entity2)
-    //     where T1 : DvlSqlEntityBase
-    //     where T2 : DvlSqlEntityBase;
-    //
-    // string GetForeignKeyName<T1, T2>() where T1 : DvlSqlEntityBase where T2 : DvlSqlEntityBase;
-
-    void AddTableName(PropertyInfo property);
-
-    INameProvider Copy();
+    INameProvider GetNew();
 
     string GetPrimitiveMemberName<T, TValue>(Expression<Func<T, TValue>> propertySelector, bool? forceBrackets = null);
 

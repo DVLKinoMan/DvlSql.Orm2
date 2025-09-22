@@ -10,9 +10,9 @@ public interface IDeleteExpressionBuilder<T> where T : DvlSqlEntityBase
     List<T> Values { get; }
     DvlSqlBinaryExpression WhereExpression { get; }
 
-    static IDeleteExpressionBuilder<T> CreateDefault(IDvlSql dvlSql, INameProvider nameProvider,
+    static IDeleteExpressionBuilder<T> CreateDefault(IDvlSql dvlSql, IDvlSqlCache dvlSqlCache, INameProvider nameProvider,
         DvlSqlDbContextOptions dbContextOptions, DvlEntityWrapper<T>? entityWrapper = null) =>
-        new DeleteExpressionBuilder<T>(dvlSql, nameProvider, dbContextOptions, entityWrapper);
+        new DeleteExpressionBuilder<T>(dvlSql, dvlSqlCache, nameProvider, dbContextOptions, entityWrapper);
 
     void VisitWhere(DvlSqlBinaryExpression binaryExpression);
     void VisitDelete(T value);

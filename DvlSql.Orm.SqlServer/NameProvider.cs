@@ -1,5 +1,4 @@
-﻿using System.Collections.Concurrent;
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using System.Reflection;
 using DvlSql.Orm.Extensions;
 using static DvlSql.Orm.Extensions.PropertyHelpers;
@@ -8,19 +7,9 @@ namespace DvlSql.Orm.SqlServer;
 
 internal class NameProvider : INameProvider
 {
-    private readonly ConcurrentDictionary<Type, string> _tableNames = [];
     private Dictionary<Guid, string> _namesCache = [];
     private HashSet<string> _namesUsed = [];
-
-    public NameProvider()
-    {
-    }
-
-    private NameProvider(ConcurrentDictionary<Type, string> tableNames)
-    {
-        _tableNames = tableNames;
-    }
-
+    
     public void Dispose()
     {
         _namesCache = [];
@@ -74,25 +63,7 @@ internal class NameProvider : INameProvider
         return _namesCache.TryGetValue(identifier, out var name) ? name : CreateName(type, identifier);
     }
 
-    public string GetTableName<T>() where T : DvlSqlEntityBase => GetTableName(typeof(T));
-
-    public string GetTableName(Type type)
-    {
-        if (!typeof(DvlSqlEntityBase).IsAssignableFrom(type))
-            throw new ArgumentException("Type must be derived from DvlSqlEntityBase");
-
-        return _tableNames.TryGetValue(type, out var tableName)
-            ? tableName
-            : throw new ArgumentException("Table name was not found");
-    }
-
-    public void AddTableName(PropertyInfo property)
-    {
-        _tableNames.TryAdd(property.PropertyType.GenericTypeArguments[0],
-            PropertyHelpers.GetPropertyName(property) ?? property.Name);
-    }
-
-    public INameProvider Copy() => new NameProvider(_tableNames);
+    public INameProvider GetNew() => new NameProvider();
 
     public string GetPrimitiveMemberName<T, TValue>(Expression<Func<T, TValue>> propertySelector,
         bool? forceBrackets = null)

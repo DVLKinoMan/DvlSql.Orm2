@@ -6,10 +6,10 @@ public interface IInsertExpressionBuilder<T> where T : DvlSqlEntityBase
 {
     List<T> Values { get; }
 
-    static IInsertExpressionBuilder<T> CreateDefault(IDvlSql dvlSql, INameProvider nameProvider,
+    static IInsertExpressionBuilder<T> CreateDefault(IDvlSql dvlSql, IDvlSqlCache dvlSqlCache, INameProvider nameProvider,
         IDtoMapper dtoMapper,
         DvlSqlDbContextOptions dbContextOptions) =>
-        new InsertExpressionBuilder<T>(dvlSql, nameProvider, dtoMapper, dbContextOptions);
+        new InsertExpressionBuilder<T>(dvlSql, dvlSqlCache, nameProvider, dtoMapper, dbContextOptions);
 
     void VisitAdd(T value);
     void VisitAddRange(IEnumerable<T> values);

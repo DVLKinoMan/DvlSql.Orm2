@@ -6,7 +6,8 @@ public class DvlSqlDbContext
 {
     private readonly DvlSqlDbContextOptions? _options;
 
-    public DvlSqlDbContext(DvlSqlDbContextOptions options, IDvlSql dvlSql, INameProvider nameProvider, IDtoMapper dtoMapper)
+    public DvlSqlDbContext(DvlSqlDbContextOptions options, IDvlSql dvlSql, IDvlSqlCache dvlSqlCache,
+        INameProvider nameProvider, IDtoMapper dtoMapper)
     {
         _options = options;
         foreach (var prop in this.GetType().GetProperties())
@@ -16,9 +17,10 @@ public class DvlSqlDbContext
 
             var tp = typeof(DbSetCache<>);
             var type = prop.PropertyType.GenericTypeArguments[0];
-            nameProvider.AddTableName(prop);
+            dvlSqlCache.AddTableName(prop);
             var generic = tp.MakeGenericType(type);
-            var cache = Activator.CreateInstance(generic, dvlSql, nameProvider, options, dtoMapper, null, null, null, null);
+            var cache = Activator.CreateInstance(generic, dvlSql, dvlSqlCache, nameProvider, options, dtoMapper, null,
+                null, null, null);
             prop.SetValue(this, cache);
         }
     }

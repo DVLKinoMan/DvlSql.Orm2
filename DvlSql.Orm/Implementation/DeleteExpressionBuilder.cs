@@ -9,6 +9,7 @@ namespace DvlSql.Orm.Implementation;
 
 internal class DeleteExpressionBuilder<T>(
     IDvlSql dvlSql,
+    IDvlSqlCache dvlSqlCache,
     INameProvider nameProvider,
     DvlSqlDbContextOptions dbContextOptions,
     DvlEntityWrapper<T>? entityWrapper = null)
@@ -16,6 +17,7 @@ internal class DeleteExpressionBuilder<T>(
     where T : DvlSqlEntityBase
 {
     private readonly IDvlSql _dvlSql = dvlSql;
+    private readonly IDvlSqlCache _dvlSqlCache = dvlSqlCache;
     private readonly INameProvider _nameProvider = nameProvider;
 
     private readonly PropertyInfo _primaryKeyProp =
@@ -92,7 +94,7 @@ internal class DeleteExpressionBuilder<T>(
             return [];
 
         return await _dvlSql.SetConnection(connection)
-            .DeleteFrom(_nameProvider.GetTableName<T>())
+            .DeleteFrom(_dvlSqlCache.GetTableName<T>())
             .Output(AsList(r => r[_primaryKeyPropName]), $"{_nameProvider.DeletedName}{_primaryKeyPropName}")
             .Where(WhereExpression, WhereExpression.Parameters)
             .ExecuteAsync(timeout, cancellationToken);
