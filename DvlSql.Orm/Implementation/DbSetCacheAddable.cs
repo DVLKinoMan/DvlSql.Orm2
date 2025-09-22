@@ -159,8 +159,8 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
         // Actual add happening here
         var ctorDict = typeof(DbSetCacheAddable<>).MakeGenericType(type)
             .GetConstructors()
-            .FirstOrDefault(c => c.GetParameters()[4].ParameterType == typeof(Dictionary<string, Include>));
-        var cacheAddable = ctorDict!.Invoke([DvlSql, NameProvider, Options, DtoMapper, null, null, null]);
+            .FirstOrDefault(c => c.GetParameters()[5].ParameterType == typeof(Dictionary<string, Include>));
+        var cacheAddable = ctorDict!.Invoke([DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, null, null, null]);
         var instance = Activator.CreateInstance(typeof(AddRangeExecutor<>).MakeGenericType(type),
             [objects.ConvertToConcreteList(type), cacheAddable, afterAction]);
 

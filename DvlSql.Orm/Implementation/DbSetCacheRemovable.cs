@@ -167,7 +167,7 @@ internal class DbSetCacheRemovable<T> : IIncludeExecutable<T>, IRemovable<T>
         var cacheRemovable = Activator.CreateInstance(
             typeof(DbSetCacheRemovable<>).MakeGenericType(type),
             [
-                DvlSql, NameProvider, Options, null, null, null
+                DvlSql, DvlSqlCache, NameProvider, Options, null, null, null
             ]);
         var instance = Activator.CreateInstance(typeof(RemoveRangeExecutor<>).MakeGenericType(type),
             [EnumerableHelpers.ConvertToConcreteList(objects, type), cacheRemovable, afterAction]);

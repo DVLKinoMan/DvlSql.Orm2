@@ -12,12 +12,12 @@ public class App
 
     public async Task RunAsync()
     {
-        var persons = await Select();
+        await AddWithDto();
 
-        foreach (var p in persons)
-        {
-            System.Console.WriteLine(p.Name);
-        }
+        // foreach (var p in persons)
+        // {
+        //     System.Console.WriteLine(p.Name);
+        // }
 
         // await Delete();
         async Task<List<Person>> Select()
