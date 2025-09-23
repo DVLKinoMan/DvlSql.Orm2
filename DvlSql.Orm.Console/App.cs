@@ -28,7 +28,7 @@ public class App
                 // .Where(k.IsTrueExp(d => d.Age == 5))
                 // .OrderBy(o => o.Age)
                 .ToListAsync();
-            
+
             // Console.WriteLine("end time in milliseconds: " + st.Elapsed.Milliseconds);
             // await context.Countries.Add(new Country() { Name = "Nikaragua", Density = 500_000})
             //     .ExecuteAsync();
@@ -94,7 +94,11 @@ public class App
                         {
                             Name = "David", Age = 22,
                             Address = new() { Street = "varketili", City = "Tbilisi" },
-                            Country = new() { Name = "somenewname", Density = 212323131 },
+                            Country = new()
+                            {
+                                Name = "somenewname", Density = 212323131,
+                                Address = new AddressDto() { City = "newCity", Street = "david Street" }
+                            },
                             PhoneNumbers =
                             [
                                 new PhoneNumberDto() { IsDefault = true, Value = "123123123", ForWork = false },
@@ -111,7 +115,8 @@ public class App
                             Address = new() { Street = "garku", City = "Berlin" }
                         },
                     ])
-                .Include(p => p.Country)
+                .Include(p => p.Country).ThenInclude(c => c.Address)
+                .Include(p => p.Address)
                 .Include(p => p.PhoneNumbers)
                 // .Include(p => p.Address)
                 // .Include(p => p.PhoneNumbers)

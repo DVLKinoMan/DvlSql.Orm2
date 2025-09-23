@@ -334,6 +334,8 @@ internal class DbSetCacheAddableThenIncludable<T1, T2>(
         lastInclude.AddNextInclude(inc);
         inc.PreviousInclude = lastInclude;
         LastIncludedKey = includeKey;
+        
+        InsertExpressionBuilder.VisitIncludeMap(inc);
     }
 
     private void AddThenCollectionInclude(PropertyInfo propertyInfo, DvlEntityWrapper entityWrapper, string includeKey)
@@ -346,5 +348,7 @@ internal class DbSetCacheAddableThenIncludable<T1, T2>(
         lastInclude.AddNextInclude(inc);
         inc.PreviousInclude = lastInclude;
         LastIncludedKey = includeKey;
+        
+        InsertExpressionBuilder.VisitIncludeMap(inc);
     }
 }

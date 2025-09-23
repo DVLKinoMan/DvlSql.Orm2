@@ -6,4 +6,6 @@ public class CountryDto : DvlDtoBase<Country>
 {
     public string Name { get; set; }
     public int Density { get; set; }
+    
+    public AddressDto? Address { get; set; }
 }
