@@ -8,4 +8,5 @@ public class PhoneNumberDto : DvlDtoBase<PhoneNumber>
     public bool IsDefault { get; set; }
     [Name("IsWorkPhone")]
     public bool ForWork { get; set; }
+    public AddressDto? Address { get; set; }
 }

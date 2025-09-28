@@ -8,6 +8,9 @@ public class PhoneNumber : DvlSqlEntityBase<int>
     public bool IsWorkPhone { get; set; }
     [ForeignKey(typeof(Person))]
     public int PersonId { get; set; }
+    [ForeignKey(typeof(Address))]
+    public int? AddressId { get; set; }
     
     public Person Person { get; set; }
+    public Address? Address { get; set; }
 }

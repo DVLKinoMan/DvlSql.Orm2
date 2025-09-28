@@ -68,12 +68,22 @@ public class App
                         {
                             Name = "George", Age = 32,
                             Country = new Country() { Name = "Germany", Density = 23_000_000 },
-                            Address = new() { Street = "garku", City = "Berlin" }
+                            Address = new() { Street = "garku", City = "Berlin" },
+                            PhoneNumbers =
+                            [
+                                new()
+                                {
+                                    IsDefault = true, IsWorkPhone = true, Value = "123123123", Address = new()
+                                    {
+                                        Street = "Varektili for inner"
+                                    }
+                                },
+                            ]
                         },
                     ])
                 .Include(p => p.Country)
                 .Include(p => p.Address)
-                .Include(p => p.PhoneNumbers)
+                .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
                 .ExecuteAsync();
 
             // Console.WriteLine("end time in milliseconds: " + st.Elapsed.Milliseconds);
@@ -101,7 +111,11 @@ public class App
                             },
                             PhoneNumbers =
                             [
-                                new PhoneNumberDto() { IsDefault = true, Value = "123123123", ForWork = false },
+                                new PhoneNumberDto()
+                                {
+                                    IsDefault = true, Value = "123123123", ForWork = false,
+                                    Address = new() { Street = "phonenumberstreet" }
+                                },
                                 new PhoneNumberDto() { IsDefault = true, Value = "444444", ForWork = false }
                             ]
                         },
@@ -117,7 +131,7 @@ public class App
                     ])
                 .Include(p => p.Country).ThenInclude(c => c.Address)
                 .Include(p => p.Address)
-                .Include(p => p.PhoneNumbers)
+                .Include(p => p.PhoneNumbers).ThenInclude(c => c.Address)
                 // .Include(p => p.Address)
                 // .Include(p => p.PhoneNumbers)
                 .ExecuteAsync();

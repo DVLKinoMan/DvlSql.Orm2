@@ -5,6 +5,7 @@ namespace DvlSql.Orm;
 public interface IInsertExpressionBuilder<T> where T : DvlSqlEntityBase
 {
     List<T> Values { get; }
+    List<object> DtoValues { get; }
 
     static IInsertExpressionBuilder<T> CreateDefault(IDvlSql dvlSql, IDvlSqlCache dvlSqlCache, INameProvider nameProvider,
         IDtoMapper dtoMapper,
