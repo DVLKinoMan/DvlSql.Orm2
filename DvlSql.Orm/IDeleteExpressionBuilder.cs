@@ -1,5 +1,4 @@
-﻿using System.Linq.Expressions;
-using System.Reflection;
+﻿using System.Reflection;
 using DvlSql.Expressions;
 using DvlSql.Orm.Implementation;
 
@@ -10,13 +9,16 @@ public interface IDeleteExpressionBuilder<T> where T : DvlSqlEntityBase
     List<T> Values { get; }
     DvlSqlBinaryExpression WhereExpression { get; }
 
-    static IDeleteExpressionBuilder<T> CreateDefault(IDvlSql dvlSql, IDvlSqlCache dvlSqlCache, INameProvider nameProvider,
+    static IDeleteExpressionBuilder<T> CreateDefault(IDvlSql dvlSql, IDvlSqlCache dvlSqlCache,
+        INameProvider nameProvider, IDtoMapper dtoMapper,
         DvlSqlDbContextOptions dbContextOptions, DvlEntityWrapper<T>? entityWrapper = null) =>
-        new DeleteExpressionBuilder<T>(dvlSql, dvlSqlCache, nameProvider, dbContextOptions, entityWrapper);
+        new DeleteExpressionBuilder<T>(dvlSql, dvlSqlCache, nameProvider, dtoMapper, dbContextOptions, entityWrapper);
 
     void VisitWhere(DvlSqlBinaryExpression binaryExpression);
     void VisitDelete(T value);
     void VisitDeleteRange(IEnumerable<T> values);
+    void VisitDelete<TDto>(TDto value) where TDto : DvlDtoBase<T>;
+    void VisitDeleteRange<TDto>(IEnumerable<TDto> values) where TDto : DvlDtoBase<T>;
     void VisitWhere(IEnumerable<object> keys);
     void VisitWhere(PropertyInfo prop, IEnumerable<object> keys);
     void SetValues(List<T> values);

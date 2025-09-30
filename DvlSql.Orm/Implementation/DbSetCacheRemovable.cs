@@ -11,12 +11,14 @@ internal class DbSetCacheRemovable<T> : IIncludeExecutable<T>, IRemovable<T>
     protected readonly IDvlSql DvlSql;
     protected readonly IDvlSqlCache DvlSqlCache;
     protected readonly INameProvider NameProvider;
+    protected readonly IDtoMapper DtoMapper;
     protected readonly DvlSqlDbContextOptions Options;
     protected readonly IDeleteExpressionBuilder<T> DeleteExpressionBuilder;
 
     private readonly IIncludable<T>? _includable;
 
     public DbSetCacheRemovable(IDvlSql sql, IDvlSqlCache dvlSqlCache, INameProvider nameProvider,
+        IDtoMapper dtoMapper,
         DvlSqlDbContextOptions options,
         IIncludable<T>? includable,
         DvlEntityWrapper<T>? dvlEntityWrapper = null,
@@ -25,9 +27,11 @@ internal class DbSetCacheRemovable<T> : IIncludeExecutable<T>, IRemovable<T>
         DvlSql = sql;
         DvlSqlCache = dvlSqlCache;
         NameProvider = nameProvider;
+        DtoMapper = dtoMapper;
         Options = options;
         DeleteExpressionBuilder = deleteExpressionBuilder ??
-                                  IDeleteExpressionBuilder<T>.CreateDefault(sql, dvlSqlCache, nameProvider, options,
+                                  IDeleteExpressionBuilder<T>.CreateDefault(sql, dvlSqlCache, nameProvider, dtoMapper,
+                                      options,
                                       dvlEntityWrapper);
         _includable = includable;
     }
@@ -52,12 +56,14 @@ internal class DbSetCacheRemovable<T> : IIncludeExecutable<T>, IRemovable<T>
 
     public IIncludeExecutable<T> Remove<TDto>(TDto value) where TDto : DvlDtoBase<T>
     {
-        throw new NotImplementedException();
+        DeleteExpressionBuilder.VisitDelete(value);
+        return this;
     }
 
     public IIncludeExecutable<T> RemoveRange<TDto>(IEnumerable<TDto> values) where TDto : DvlDtoBase<T>
     {
-        throw new NotImplementedException();
+        DeleteExpressionBuilder.VisitDeleteRange(values);
+        return this;
     }
 
     public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = null,
@@ -167,7 +173,7 @@ internal class DbSetCacheRemovable<T> : IIncludeExecutable<T>, IRemovable<T>
         var cacheRemovable = Activator.CreateInstance(
             typeof(DbSetCacheRemovable<>).MakeGenericType(type),
             [
-                DvlSql, DvlSqlCache, NameProvider, Options, null, null, null
+                DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options, null, null, null
             ]);
         var instance = Activator.CreateInstance(typeof(RemoveRangeExecutor<>).MakeGenericType(type),
             [EnumerableHelpers.ConvertToConcreteList(objects, type), cacheRemovable, afterAction]);
@@ -202,7 +208,8 @@ internal class DbSetCacheRemovable<T> : IIncludeExecutable<T>, IRemovable<T>
         where TThen : DvlSqlEntityBase
     {
         var include = _includable!.Include(propertyExpression);
-        return new DbSetCacheRemovableThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, include,
+        return new DbSetCacheRemovableThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options,
+            include,
             DeleteExpressionBuilder);
     }
 
@@ -210,7 +217,8 @@ internal class DbSetCacheRemovable<T> : IIncludeExecutable<T>, IRemovable<T>
         where TThen : DvlSqlEntityBase
     {
         var include = _includable!.Include(propertyExpression);
-        return new DbSetCacheRemovableThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, include,
+        return new DbSetCacheRemovableThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options,
+            include,
             DeleteExpressionBuilder);
     }
 }
@@ -219,10 +227,12 @@ internal class DbSetCacheRemovableThenIncludable<T1, T2>(
     IDvlSql sql,
     IDvlSqlCache dvlSqlCache,
     INameProvider nameProvider,
+    IDtoMapper dtoMapper,
     DvlSqlDbContextOptions options,
     IThenIncludable<T1, T2> thenIncludable,
     IDeleteExpressionBuilder<T1> insertExpressionBuilder)
-    : DbSetCacheRemovable<T1>(sql, dvlSqlCache, nameProvider, options, thenIncludable, null, insertExpressionBuilder),
+    : DbSetCacheRemovable<T1>(sql, dvlSqlCache, nameProvider, dtoMapper, options, thenIncludable, null,
+            insertExpressionBuilder),
         IThenIncludeExecutable<T1, T2>
     where T1 : DvlSqlEntityBase
     where T2 : DvlSqlEntityBase
@@ -231,7 +241,8 @@ internal class DbSetCacheRemovableThenIncludable<T1, T2>(
         where TThen : DvlSqlEntityBase
     {
         var thenInclude = thenIncludable.ThenInclude(propertyExpression);
-        return new DbSetCacheRemovableThenIncludable<T1, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, thenInclude,
+        return new DbSetCacheRemovableThenIncludable<T1, TThen>(DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options,
+            thenInclude,
             DeleteExpressionBuilder);
     }
 
@@ -240,7 +251,8 @@ internal class DbSetCacheRemovableThenIncludable<T1, T2>(
         where TThen : DvlSqlEntityBase
     {
         var thenInclude = thenIncludable.ThenInclude(propertyExpression);
-        return new DbSetCacheRemovableThenIncludable<T1, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, thenInclude,
+        return new DbSetCacheRemovableThenIncludable<T1, TThen>(DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options,
+            thenInclude,
             DeleteExpressionBuilder);
     }
 }

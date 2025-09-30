@@ -11,6 +11,7 @@ internal class DeleteExpressionBuilder<T>(
     IDvlSql dvlSql,
     IDvlSqlCache dvlSqlCache,
     INameProvider nameProvider,
+    IDtoMapper dtoMapper,
     DvlSqlDbContextOptions dbContextOptions,
     DvlEntityWrapper<T>? entityWrapper = null)
     : IDeleteExpressionBuilder<T>
@@ -19,6 +20,7 @@ internal class DeleteExpressionBuilder<T>(
     private readonly IDvlSql _dvlSql = dvlSql;
     private readonly IDvlSqlCache _dvlSqlCache = dvlSqlCache;
     private readonly INameProvider _nameProvider = nameProvider;
+    private readonly IDtoMapper _dtoMapper = dtoMapper;
 
     private readonly PropertyInfo _primaryKeyProp =
         EntityRelationshipHelper.GetPrimaryKeyProperty<T>(dbContextOptions.PrimaryKeyPattern);
@@ -50,6 +52,26 @@ internal class DeleteExpressionBuilder<T>(
     public void VisitDeleteRange(IEnumerable<T> values)
     {
         Values = values.ToList();
+        var vals = Values
+            .Select(v => ConstantExp(_primaryKeyProp.GetValue(v)))
+            .ToArray<DvlSqlExpression>();
+        if (vals.Length == 0)
+            return;
+        WhereExpression &= InExp(_primaryKeyPropName, vals);
+    }
+
+    public void VisitDelete<TDto>(TDto value) where TDto : DvlDtoBase<T>
+    {
+        Values = [_dtoMapper.Map<TDto, T>(value)];
+        WhereExpression &= InExp(_primaryKeyPropName,
+            value.AsEnumerable()
+                .Select(v => ConstantExp(_primaryKeyProp.GetValue(v)))
+                .ToArray<DvlSqlExpression>());
+    }
+
+    public void VisitDeleteRange<TDto>(IEnumerable<TDto> values) where TDto : DvlDtoBase<T>
+    {
+        Values = values.Select(v => _dtoMapper.Map<TDto, T>(v)).ToList();
         var vals = Values
             .Select(v => ConstantExp(_primaryKeyProp.GetValue(v)))
             .ToArray<DvlSqlExpression>();

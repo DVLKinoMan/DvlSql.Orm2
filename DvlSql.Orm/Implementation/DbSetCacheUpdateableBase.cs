@@ -95,7 +95,7 @@ internal abstract class DbSetCacheUpdateableBase<T>(
             var cacheRemovable = Activator.CreateInstance(
                 typeof(DbSetCacheRemovable<>).MakeGenericType(propRealType),
                 [
-                    DvlSql, DvlSqlCache, NameProvider, Options, null, null, null
+                    DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options, null, null, null
                 ]);
 
             var closedType = typeof(DbSetCacheAddable<>).MakeGenericType(propRealType);
@@ -196,7 +196,7 @@ internal abstract class DbSetCacheUpdateableBase<T>(
             var cacheRemovable = Activator.CreateInstance(
                 typeof(DbSetCacheRemovable<>).MakeGenericType(propRealType),
                 [
-                    DvlSql, DvlSqlCache, NameProvider, Options, null, null, null
+                    DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options, null, null, null
                 ]);
 
             var closedType = typeof(DbSetCacheAddable<>).MakeGenericType(propRealType);
