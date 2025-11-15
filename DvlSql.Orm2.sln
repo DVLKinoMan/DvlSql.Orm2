@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.11.35303.130
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.11201.2 d18.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm", "DvlSql.Orm\DvlSql.Orm.csproj", "{048C0D80-03D3-4326-B41B-2BF477B1EA23}"
 EndProject
@@ -10,6 +10,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.SqlServer", "DvlSql.Orm.SqlServer\DvlSql.Orm.SqlServer.csproj", "{DA2566A7-88AB-450A-80A3-2EDD0DFD3D8C}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.PostgreSql", "DvlSql.Orm.PostgreSql\DvlSql.Orm.PostgreSql.csproj", "{BF290578-335E-447D-85CE-A1DD8A420E7B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Domain", "DvlSql.Domain\DvlSql.Domain.csproj", "{AD7F203E-01B9-497C-939D-BD3AA594893A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -33,6 +35,10 @@ Global
 		{BF290578-335E-447D-85CE-A1DD8A420E7B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BF290578-335E-447D-85CE-A1DD8A420E7B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BF290578-335E-447D-85CE-A1DD8A420E7B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AD7F203E-01B9-497C-939D-BD3AA594893A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AD7F203E-01B9-497C-939D-BD3AA594893A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AD7F203E-01B9-497C-939D-BD3AA594893A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AD7F203E-01B9-497C-939D-BD3AA594893A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

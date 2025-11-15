@@ -1,4 +1,4 @@
-﻿namespace DvlSql.Orm;
+﻿namespace DvlSql.Domain;
 
 [AttributeUsage(AttributeTargets.Property)]
 public class DbSetAttribute(string tableName) : Attribute

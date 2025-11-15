@@ -1,4 +1,4 @@
-﻿namespace DvlSql.Orm;
+﻿namespace DvlSql.Domain;
 
 public abstract class DvlSqlEntityBase
 {
