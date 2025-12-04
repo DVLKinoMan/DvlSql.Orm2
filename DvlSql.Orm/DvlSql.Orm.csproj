@@ -18,4 +18,8 @@
       <Folder Include="Expressions\" />
     </ItemGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\DvlSql.Domain\DvlSql.Domain.csproj" />
+    </ItemGroup>
+
 </Project>

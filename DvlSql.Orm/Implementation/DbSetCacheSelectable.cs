@@ -30,7 +30,7 @@ internal partial class DbSetCache<T>
 
         var resultIncludes = AddSelectsWithIncludes(result, includes).ToArray();
         var collectionIncludes = otherIncludes.Where(inc => inc is { IsRoot: true, Depth: > 0 }).ToArray();
-            // .GetEntityIncludes<TResult>().ToArray();
+        // .GetEntityIncludes<TResult>().ToArray();
         //todo maybe remove not needed joins
 
         return new DbSetCacheExecutable<TResult>(DvlSql, FullSelectExpressionBuilder, resultIncludes,
@@ -48,7 +48,7 @@ internal partial class DbSetCache<T>
             // .GetEntityIncludes(
             //         typeof(TResult1),
             //         typeof(TResult2))
-                .ToArray();
+            .ToArray();
 
         return new DbSetCacheExecutable<(TResult1, TResult2)>(DvlSql, FullSelectExpressionBuilder, resultIncludes,
             collectionIncludes);
@@ -67,7 +67,7 @@ internal partial class DbSetCache<T>
             //         typeof(TResult1),
             //         typeof(TResult2),
             //         typeof(TResult3))
-                .ToArray();
+            .ToArray();
 
         return new DbSetCacheExecutable<(TResult1, TResult2, TResult3)>(DvlSql,
             FullSelectExpressionBuilder, resultIncludes, collectionIncludes);
@@ -90,13 +90,14 @@ internal partial class DbSetCache<T>
             //         typeof(TResult2),
             //         typeof(TResult3),
             //         typeof(TResult4))
-                .ToArray();
+            .ToArray();
 
         return new DbSetCacheExecutable<(TResult1, TResult2, TResult3, TResult4)>(DvlSql,
             FullSelectExpressionBuilder, resultIncludes, collectionIncludes);
     }
 
-    public override ISkipTakable<(TResult1, TResult2, TResult3, TResult4, TResult5)> Select<TResult1, TResult2, TResult3,
+    public override ISkipTakable<(TResult1, TResult2, TResult3, TResult4, TResult5)> Select<TResult1, TResult2,
+        TResult3,
         TResult4, TResult5>(DvlSqlMemberExpression<TResult1> result1,
         DvlSqlMemberExpression<TResult2> result2, DvlSqlMemberExpression<TResult3> result3,
         DvlSqlMemberExpression<TResult4> result4,
@@ -116,33 +117,35 @@ internal partial class DbSetCache<T>
             //         typeof(TResult3),
             //         typeof(TResult4),
             //         typeof(TResult5))
-                .ToArray();
+            .ToArray();
 
         return new DbSetCacheExecutable<(TResult1, TResult2, TResult3, TResult4, TResult5)>(DvlSql,
             FullSelectExpressionBuilder, resultIncludes, collectionIncludes);
     }
 
-    public override ISkipTakable<T> OrderBy<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
+    public override IEntitySkipTakable<T> OrderBy<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
         bool nullValuesFirst = false)
     {
         FullSelectExpressionBuilder.AddOrderBy(memberExpression, nullValuesFirst);
         return this;
     }
 
-    public override ISkipTakable<T> OrderByDescending<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
+    public override IEntitySkipTakable<T> OrderByDescending<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
         bool nullValuesLast = true)
     {
         FullSelectExpressionBuilder.AddOrderByDescending(memberExpression, nullValuesLast);
         return this;
     }
 
-    public override ISkipTakable<T> OrderBy<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression, bool nullValuesFirst = false)
+    public override IEntitySkipTakable<T> OrderBy<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression,
+        bool nullValuesFirst = false)
     {
         FullSelectExpressionBuilder.AddOrderBy(memberExpression, nullValuesFirst);
         return this;
     }
 
-    public override ISkipTakable<T> OrderByDescending<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression, bool nullValuesLast = true)
+    public override IEntitySkipTakable<T> OrderByDescending<TKey>(
+        DvlSqlGroupBySelectableExpression<TKey> memberExpression, bool nullValuesLast = true)
     {
         FullSelectExpressionBuilder.AddOrderByDescending(memberExpression, nullValuesLast);
         return this;

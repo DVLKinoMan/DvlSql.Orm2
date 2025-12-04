@@ -37,13 +37,7 @@ internal partial class DbSetCache<T>
         return result;
     }
 
-    public override IExecutable<T> Take(int count)
-    {
-        FullSelectExpressionBuilder.AddTake(count);
-        return this;
-    }
-
-    public override IExecutable<T> Take(Range range)
+    public override IEntityExecutable<T> Take(Range range)
     {
         var (offsetRows, nextFetchRows, reverseOrdering) = (range.Start.Value, range.Start.IsFromEnd,
                 range.End.Value, range.End.IsFromEnd) switch
@@ -55,18 +49,24 @@ internal partial class DbSetCache<T>
                 (var stValue, true, var endValue, true) => (endValue, stValue - endValue, true),
                 _ => throw new InvalidOperationException("Range is not valid.")
             };
-
+        
         if (reverseOrdering)
             FullSelectExpressionBuilder.ReverseOrdering("Range is not valid, because OrderBy was not applied.");
-
+        
         FullSelectExpressionBuilder.AddSkip(offsetRows, nextFetchRows);
-
+        
         ReverseOrdering = reverseOrdering;
-
+        
         return this;
     }
 
-    public override ITakeable<T> Skip(int offsetRows, int? nextFetchRows = null)
+    public override IEntityExecutable<T> Take(int count)
+    {
+        FullSelectExpressionBuilder.AddTake(count);
+        return this;
+    }
+
+    public override IEntityTakeable<T> Skip(int offsetRows, int? nextFetchRows = null)
     {
         FullSelectExpressionBuilder.AddSkip(offsetRows, nextFetchRows);
         return this;

@@ -2,7 +2,7 @@
 
 namespace DvlSql.Orm;
 
-public interface ISelectable<T> : IGroupable<T>, ISkipTakable<T>//, ISkipTakableDto<T>
+public interface ISelectable<T> : IGroupable<T>, IEntitySkipTakable<T>
     where T : DvlSqlEntityBase
 {
     ISkipTakable<TResult> Select<TResult>(DvlSqlMemberExpression<TResult> result);

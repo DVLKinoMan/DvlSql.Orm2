@@ -1,4 +1,5 @@
-﻿using System.Exts;
+﻿using System.Data;
+using System.Exts;
 using DvlSql.Expressions;
 using DvlSql.Orm.Extensions;
 using static DvlSql.ExpressionHelpers;
@@ -94,15 +95,15 @@ internal partial class DbSetCache<T> : DvlSqlDbSet<T>, IAliasResult<T>, IDisposa
     public override IUpdateSettable<T> Update(DvlSqlBinaryExpression binaryExpression) =>
         new DbSetCacheUpdateableSettable<T>(binaryExpression, DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper);
 
-    public override IUpdateIncludeExecutable<T> Update<TDto>(TDto value)
-    {
+    public override IUpdateIncludeExecutable<T> Update<TDto>(TDto value) =>
         throw new NotImplementedException();
-    }
+    // new DbSetCacheUpdateable<T>(DvlSql, DvlSqlCache, NameProvider, value.AsEnumerable(), this.As(out var t), t,
+    // Options, DtoMapper);
 
-    public override IUpdateIncludeExecutable<T> UpdateRange<TDto>(IEnumerable<TDto> values)
-    {
+    public override IUpdateIncludeExecutable<T> UpdateRange<TDto>(IEnumerable<TDto> values) =>
         throw new NotImplementedException();
-    }
+    // new DbSetCacheUpdateable<T>(DvlSql, DvlSqlCache, NameProvider, values, this.As(out var t), t, Options,
+    // DtoMapper);
 
     public DvlEntityWrapper<T> GetCurrentEntityWrapper() => CurrentEntityWrapper;
 

@@ -91,6 +91,8 @@ internal class DbSetCacheUpdateable<T> : DbSetCacheUpdateableBase<T>, IUpdateInc
     public IUpdateThenIncludeExecutable<T, TThen> Include<TThen>(Expression<Func<T, TThen>> propertyExpression)
         where TThen : DvlSqlEntityBase
     {
+        DateTime? dat = new DateTime();
+        DateTime k = dat.Value;
         var include = _includable.Include(propertyExpression);
         return new UpdateThenIncludeExecutable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, NewValues, include,
             _entityWrapper,

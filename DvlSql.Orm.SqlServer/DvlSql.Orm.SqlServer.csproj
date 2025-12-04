@@ -13,6 +13,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\DvlSql.Domain\DvlSql.Domain.csproj" />
       <ProjectReference Include="..\DvlSql.Orm\DvlSql.Orm.csproj" />
     </ItemGroup>
 

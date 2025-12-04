@@ -20,14 +20,16 @@ public class App
         // }
 
         // await Delete();
-        async Task<List<Person>> Select()
+        async Task<List<PersonDto?>> Select()
         {
-            return await context.Persons.As(out var k)
-                .Include(p => p.Country)
-                // .Include(p => p.Address)
-                // .Where(k.IsTrueExp(d => d.Age == 5))
-                // .OrderBy(o => o.Age)
-                .ToListAsync();
+            return await context.Persons
+                .As(out var k)
+                .Include(p => p.Country).ThenInclude(p => p.Address)
+                .Include(p => p.Address)
+                .Where(k.IsTrueExp(d => d.Age == 5))
+                .OrderBy(k.MemberExp(o => o.Age))
+                .Skip(1).Take(3)
+                .ToListAsync<PersonDto>();
 
             // Console.WriteLine("end time in milliseconds: " + st.Elapsed.Milliseconds);
             // await context.Countries.Add(new Country() { Name = "Nikaragua", Density = 500_000})

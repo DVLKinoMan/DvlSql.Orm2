@@ -107,11 +107,21 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
 
     public abstract IAliasResult<T> As(out DvlEntityWrapper<T> entity);
 
-    public abstract IExecutable<T> Take(int count);
+    public abstract IEntityExecutable<T> Take(Range range);
 
-    public abstract IExecutable<T> Take(Range range);
+    public abstract IEntityExecutable<T> Take(int count);
 
-    public abstract ITakeable<T> Skip(int offsetRows, int? nextFetchRows = null);
+    public abstract Task<List<TDto?>> ToListAsync<TDto>(int? timeout = null,
+        CommandBehavior behavior = CommandBehavior.Default,
+        CancellationToken token = default) where TDto : DvlDtoBase<T>;
+
+    public abstract Task<TDto?> FirstOrDefaultAsync<TDto>(int? timeout = null, CancellationToken token = default)
+        where TDto : DvlDtoBase<T>;
+
+    public abstract Task<TDto> FirstAsync<TDto>(int? timeout = null, CancellationToken token = default)
+        where TDto : DvlDtoBase<T>;
+
+    public abstract IEntityTakeable<T> Skip(int offsetRows, int? nextFetchRows = null);
 
     public abstract Task<int> CountAsync(CancellationToken token = default);
 
@@ -122,13 +132,6 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
     public abstract Task<List<T?>> ToListAsync(int? timeout = null,
         CommandBehavior behavior = CommandBehavior.Default,
         CancellationToken token = default);
-
-    // public abstract Task<TDto?> FirstOrDefaultAsync<TDto>(int? timeout = null, CancellationToken token = default) where TDto : DvlSqlDtoBase<T>;
-    // public abstract Task<TDto> FirstAsync<TDto>(int? timeout = null, CancellationToken token = default) where TDto : DvlSqlDtoBase<T>;
-
-    // public abstract Task<List<TDto?>> ToListAsync<TDto>(int? timeout = null,
-    //     CommandBehavior behavior = CommandBehavior.Default,
-    //     CancellationToken token = default) where TDto : DvlSqlDtoBase<T>;
 
     public abstract ISkipTakable<TResult> Select<TResult>(DvlSqlMemberExpression<TResult> result);
 
@@ -153,37 +156,18 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
         DvlSqlMemberExpression<TResult4> result4,
         DvlSqlMemberExpression<TResult5> result5);
 
-    public abstract ISkipTakable<T> OrderBy<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
-        bool nullValuesFirst = false);
-
-    // ISkipTakableDto<T> IOrderableDto<T>.OrderByDescending<TKey>(DvlSqlMemberExpression<TKey> memberExpression, bool nullValuesLast)
-    // {
-    //     throw new NotImplementedException();
-    // }
-    //
-    // ISkipTakableDto<T> IOrderableDto<T>.OrderBy<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression, bool nullValuesFirst)
-    // {
-    //     throw new NotImplementedException();
-    // }
-    //
-    // ISkipTakableDto<T> IOrderableDto<T>.OrderByDescending<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression, bool nullValuesLast)
-    // {
-    //     throw new NotImplementedException();
-    // }
-    //
-    // ISkipTakableDto<T> IOrderableDto<T>.OrderBy<TKey>(DvlSqlMemberExpression<TKey> memberExpression, bool nullValuesFirst)
-    // {
-    //     throw new NotImplementedException();
-    // }
-
-    public abstract ISkipTakable<T> OrderByDescending<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
+    public abstract IEntitySkipTakable<T> OrderByDescending<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
         bool nullValuesLast = true);
 
-    public abstract ISkipTakable<T> OrderBy<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression,
-        bool nullValuesFirst = false);
+    public abstract IEntitySkipTakable<T> OrderBy<TKey>(
+        DvlSqlGroupBySelectableExpression<TKey> memberExpression, bool nullValuesFirst = false);
 
-    public abstract ISkipTakable<T> OrderByDescending<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression,
+    public abstract IEntitySkipTakable<T> OrderByDescending<TKey>(
+        DvlSqlGroupBySelectableExpression<TKey> memberExpression,
         bool nullValuesLast = true);
+
+    public abstract IEntitySkipTakable<T> OrderBy<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
+        bool nullValuesFirst = false);
 
     public abstract IThenIncludable<T, TThen> Include<TThen>(Expression<Func<T, TThen>> propertyExpression)
         where TThen : DvlSqlEntityBase;
@@ -247,19 +231,4 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
     public abstract IUpdateSettable<T> Update(DvlSqlBinaryExpression binaryExpression);
     public abstract IUpdateIncludeExecutable<T> Update<TDto>(TDto value) where TDto : DvlDtoBase<T>;
     public abstract IUpdateIncludeExecutable<T> UpdateRange<TDto>(IEnumerable<TDto> values) where TDto : DvlDtoBase<T>;
-
-    // public IExecutableDto<T> Take<TDto>(int count)
-    // {
-    //     throw new NotImplementedException();
-    // }
-    //
-    // public IExecutableDto<T> Take<TDto>(Range range)
-    // {
-    //     throw new NotImplementedException();
-    // }
-    //
-    // ITakeableDto<T> ISkipTakableDto<T>.Skip(int offsetRows, int? nextFetchRows)
-    // {
-    //     throw new NotImplementedException();
-    // }
 }
