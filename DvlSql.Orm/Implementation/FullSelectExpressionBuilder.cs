@@ -7,7 +7,8 @@ namespace DvlSql.Orm.Implementation;
 
 internal class FullSelectExpressionBuilder(
         string tableName,
-        INameProvider nameProvider)
+        INameProvider nameProvider,
+        IDtoMapper mapper)
     // Dictionary<PropertyInfo, Include>? includes = null)
     : IFullSelectExpressionBuilder
 {
@@ -85,6 +86,21 @@ internal class FullSelectExpressionBuilder(
 
         foreach (var propertyInfo in PropertyHelpers.GetPrimitiveProperties<T>())
             yield return $"{exp.MemberName}.{_nameProvider.GetPrimitiveMemberName(propertyInfo)}";
+    }
+
+    private IEnumerable<string> GetMemberNames<T, TDto>(DvlSqlMemberExpression<T> exp)
+        where T : DvlSqlEntityBase
+        where TDto : DvlDtoBase<T>
+    {
+        if (!typeof(DvlSqlEntityBase).IsAssignableFrom(typeof(T)))
+        {
+            yield return exp.MemberName;
+            yield break;
+        }
+
+        foreach (var dtoPropertyInfo in PropertyHelpers.GetPrimitiveProperties<TDto>())
+            if (mapper.TryGetEntityProperty<TDto>(dtoPropertyInfo, out var entityPropertyInfo))
+                yield return $"{exp.MemberName}.{_nameProvider.GetPrimitiveMemberName(entityPropertyInfo)}";
     }
 
     private IEnumerable<string> GetMemberNames<T>(DvlSqlGroupBySelectableExpression<T> exp)
@@ -263,10 +279,18 @@ internal class FullSelectExpressionBuilder(
         _fullSelect.Select.AddRange(includes.SelectMany(inc => GetMemberNames(inc).ToArray()));
     }
 
-    public void InitiateBeforeExecuting<T>(DvlSqlMemberExpression<T> exp)
+    public void InitiateBeforeExecuting<T>(DvlSqlMemberExpression<T> exp) where T : DvlSqlEntityBase
     {
         if (_fullSelect.Select.ParameterNames.Count == 0)
             _fullSelect.Select.AddRange(GetMemberNames(exp));
+    }
+
+    public void InitiateBeforeExecuting<T, TDto>(DvlSqlMemberExpression<T> exp)
+        where T : DvlSqlEntityBase
+        where TDto : DvlDtoBase<T>
+    {
+        if (_fullSelect.Select.ParameterNames.Count == 0)
+            _fullSelect.Select.AddRange(GetMemberNames<T, TDto>(exp));
     }
 
     public void RemoveSelect()

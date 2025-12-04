@@ -1,14 +1,42 @@
 ﻿using System.Data;
+using DvlSql.Orm.Extensions;
+using static DvlSql.Orm.Extensions.DataReaders;
 
 namespace DvlSql.Orm.Implementation;
 
 internal partial class DbSetCache<T>
 {
-    public override Task<List<TDto>> ToListAsync<TDto>(int? timeout = null,
+    public override async Task<List<TDto>> ToListAsync<TDto>(int? timeout = null,
         CommandBehavior behavior = CommandBehavior.Default,
         CancellationToken token = default)
     {
-        throw new NotImplementedException();
+        //Add selects for current entity because select was not called manually
+        //It will only add such selects that are from TDto
+        FullSelectExpressionBuilder.InitiateBeforeExecuting<T, TDto>(CurrentEntityWrapper);
+
+        //Add selects for Includes which are in joins in first select
+        var (includes, otherIncludes) = Includes.Values.PartitionByPredicate(v => v is { IsRoot: true, Depth: 0 });
+        if (includes.Count != 0)
+            FullSelectExpressionBuilder.AddSelect(includes);
+
+        var result = await FullSelectExpressionBuilder.GetFullSelect().ExecuteAsync(DvlSql,
+            executable =>
+                executable.ToListAsync(
+                    RecordReaderFunc<T>(IncludeHelpers.GetOrderedIncludedPropertiesForRecord(includes.ToArray())
+                        .ToList()),
+                    timeout, CommandBehavior.Default, token));
+
+        var collectionIncludes = otherIncludes.Where(inc => inc is { IsRoot: true, Depth: > 0 });
+        // .GetEntityIncludes<T>();
+
+        if (ReverseOrdering)
+            result.Reverse();
+
+        await collectionIncludes.SetSecondaryIncludeResults(result, DvlSql, timeout, token);
+
+        var dtos = DtoMapper.MapToDtos<T, TDto>(result).ToList();
+        
+        return dtos;
     }
 
     public override Task<TDto> FirstOrDefaultAsync<TDto>(int? timeout = null, CancellationToken token = default)

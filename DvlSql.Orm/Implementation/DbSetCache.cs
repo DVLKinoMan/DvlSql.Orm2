@@ -32,7 +32,7 @@ internal partial class DbSetCache<T> : DvlSqlDbSet<T>, IAliasResult<T>, IDisposa
         DvlSqlCache = cache;
         NameProvider = nameProvider;
         FullSelectExpressionBuilder =
-            expressionBuilder ?? new FullSelectExpressionBuilder(DvlSqlCache.GetTableName<T>(), nameProvider);
+            expressionBuilder ?? new FullSelectExpressionBuilder(DvlSqlCache.GetTableName<T>(), nameProvider, dtoMapper);
         CurrentEntityWrapper = entityWrapper ?? DvlEntityWrapper<T>.Create(NameProvider);
         Options = options;
         DtoMapper = dtoMapper;

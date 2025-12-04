@@ -20,7 +20,8 @@ internal partial class DbSetCache<T>
         }
         else LastIncludedKey = includeKey;
 
-        return new DbSetCacheThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, entityWrapper, Includes,
+        return new DbSetCacheThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            entityWrapper, Includes,
             LastIncludedKey!,
             FullSelectExpressionBuilder,
             CurrentEntityWrapper);
@@ -39,14 +40,15 @@ internal partial class DbSetCache<T>
         }
         else LastIncludedKey = includeKey;
 
-        return new DbSetCacheThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, entityWrapper, Includes,
+        return new DbSetCacheThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            entityWrapper, Includes,
             LastIncludedKey!,
             FullSelectExpressionBuilder,
             CurrentEntityWrapper);
     }
 
     public override List<Include> GetRootIncludes() =>
-        Includes.Values.Where(v => v is { IsRoot: true, Depth: 0 or 1}).ToList();
+        Includes.Values.Where(v => v is { IsRoot: true, Depth: 0 or 1 }).ToList();
 
     private void AddInclude(PropertyInfo propertyInfo, DvlEntityWrapper entityWrapper)
     {
@@ -57,7 +59,8 @@ internal partial class DbSetCache<T>
     private void AddCollectionInclude(PropertyInfo propertyInfo, DvlEntityWrapper entityWrapper)
     {
         Includes.TryAdd(propertyInfo.Name,
-            new Include(propertyInfo, entityWrapper, true, 1, nameProvider: NameProvider.GetNew()));
+            new Include(propertyInfo, entityWrapper, true, 1, nameProvider: NameProvider.GetNew(),
+                dtoMapper: DtoMapper));
         LastIncludedKey = propertyInfo.Name;
     }
 
@@ -82,7 +85,8 @@ internal class DbSetCacheThenIncludable<T1, T2>(
     string lastIncludedKey,
     IFullSelectExpressionBuilder? expressionBuilder = null,
     DvlEntityWrapper<T1>? entityWrapper = null)
-    : DbSetCache<T1>(sql, cache, nameProvider, options, dtoMapper, expressionBuilder, entityWrapper, includes, lastIncludedKey),
+    : DbSetCache<T1>(sql, cache, nameProvider, options, dtoMapper, expressionBuilder, entityWrapper, includes,
+            lastIncludedKey),
         IThenIncludable<T1, T2>
     where T1 : DvlSqlEntityBase
     where T2 : DvlSqlEntityBase
@@ -104,7 +108,8 @@ internal class DbSetCacheThenIncludable<T1, T2>(
             //If this include is not happening after collection was involved in include chain
             if (Includes[LastIncludedKey!].Depth == 0)
             {
-                AddAutomaticJoin(_includeEntityWrapper, entityWrapper, FullSelectExpressionBuilder, DvlSqlCache, NameProvider,
+                AddAutomaticJoin(_includeEntityWrapper, entityWrapper, FullSelectExpressionBuilder, DvlSqlCache,
+                    NameProvider,
                     Options, JoinType.Left);
                 AddThenInclude(propInfo, entityWrapper, includeKey);
             }
@@ -121,7 +126,8 @@ internal class DbSetCacheThenIncludable<T1, T2>(
         }
         else LastIncludedKey = includeKey;
 
-        return new DbSetCacheThenIncludable<T1, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, entityWrapper, Includes,
+        return new DbSetCacheThenIncludable<T1, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            entityWrapper, Includes,
             LastIncludedKey!,
             FullSelectExpressionBuilder,
             CurrentEntityWrapper);
@@ -140,7 +146,8 @@ internal class DbSetCacheThenIncludable<T1, T2>(
         }
         else LastIncludedKey = includeKey;
 
-        return new DbSetCacheThenIncludable<T1, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, entityWrapper, Includes,
+        return new DbSetCacheThenIncludable<T1, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+            entityWrapper, Includes,
             LastIncludedKey!,
             FullSelectExpressionBuilder,
             CurrentEntityWrapper);
@@ -152,7 +159,8 @@ internal class DbSetCacheThenIncludable<T1, T2>(
         var lastInclude = Includes[LastIncludedKey!];
         var inc = new Include(propertyInfo, entityWrapper, false, lastInclude.Depth, fullSelectExpressionBuilder,
             DvlSqlCache,
-            nameProvider);
+            nameProvider,
+            DtoMapper);
         Includes.Add(includeKey, inc);
         lastInclude.AddNextInclude(inc);
         inc.PreviousInclude = lastInclude;
@@ -164,7 +172,8 @@ internal class DbSetCacheThenIncludable<T1, T2>(
         var lastInclude = Includes[LastIncludedKey!];
         var inc = new Include(propertyInfo, entityWrapper, true, lastInclude.Depth + 1,
             cache: DvlSqlCache,
-            nameProvider: NameProvider.GetNew());
+            nameProvider: NameProvider.GetNew(),
+            dtoMapper: DtoMapper);
         Includes.Add(includeKey, inc);
         lastInclude.AddNextInclude(inc);
         inc.PreviousInclude = lastInclude;

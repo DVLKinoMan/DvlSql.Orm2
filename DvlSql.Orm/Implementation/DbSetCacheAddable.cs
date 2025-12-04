@@ -260,7 +260,7 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
     private void AddCollectionInclude(PropertyInfo propertyInfo, DvlEntityWrapper entityWrapper)
     {
         var include = new Include(propertyInfo, entityWrapper, true, 1, cache: DvlSqlCache,
-            nameProvider: NameProvider.GetNew());
+            nameProvider: NameProvider.GetNew(), dtoMapper: DtoMapper);
         Includes.TryAdd(propertyInfo.Name, include);
         if (InsertExpressionBuilder.DtoValues.Count > 0)
             InsertExpressionBuilder.VisitIncludeMap(include);
@@ -339,7 +339,8 @@ internal class DbSetCacheAddableThenIncludable<T1, T2>(
         var lastInclude = Includes[LastIncludedKey!];
         var inc = new Include(propertyInfo, entityWrapper, false, lastInclude.Depth, fullSelectExpressionBuilder,
             DvlSqlCache,
-            nameProvider);
+            nameProvider,
+            DtoMapper);
         Includes.Add(includeKey, inc);
         lastInclude.AddNextInclude(inc);
         inc.PreviousInclude = lastInclude;
@@ -354,7 +355,8 @@ internal class DbSetCacheAddableThenIncludable<T1, T2>(
         var lastInclude = Includes[LastIncludedKey!];
         var inc = new Include(propertyInfo, entityWrapper, true, lastInclude.Depth + 1,
             cache: DvlSqlCache,
-            nameProvider: NameProvider.GetNew());
+            nameProvider: NameProvider.GetNew(),
+            dtoMapper: DtoMapper);
         Includes.Add(includeKey, inc);
         lastInclude.AddNextInclude(inc);
         inc.PreviousInclude = lastInclude;

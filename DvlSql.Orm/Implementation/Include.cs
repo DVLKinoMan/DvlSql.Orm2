@@ -10,10 +10,11 @@ public class Include(
     int depth = 0,
     IFullSelectExpressionBuilder? fullSelectExpressionBuilder = null,
     IDvlSqlCache? cache = null,
-    INameProvider? nameProvider = null)
+    INameProvider? nameProvider = null,
+    IDtoMapper? dtoMapper = null)
 {
     public readonly IFullSelectExpressionBuilder? FullSelectExpressionBuilder = fullSelectExpressionBuilder ??
-        (nameProvider == null || cache == null ? null : IFullSelectExpressionBuilder.GetDefaultImpl(entityWrapper.Type, cache, nameProvider));
+        (nameProvider == null || cache == null || dtoMapper == null ? null : IFullSelectExpressionBuilder.GetDefaultImpl(entityWrapper.Type, cache, nameProvider, dtoMapper));
 
     public readonly INameProvider? NameProvider = nameProvider;
 

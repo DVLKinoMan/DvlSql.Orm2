@@ -1,13 +1,12 @@
-﻿using System.Reflection;
-using DvlSql.Expressions;
+﻿using DvlSql.Expressions;
 using DvlSql.Orm.Implementation;
 
 namespace DvlSql.Orm;
 
 public interface IFullSelectExpressionBuilder
 {
-    static IFullSelectExpressionBuilder GetDefaultImpl(Type type, IDvlSqlCache cache, INameProvider nameProvider) =>
-        new FullSelectExpressionBuilder(cache.GetTableName(type), nameProvider);
+    static IFullSelectExpressionBuilder GetDefaultImpl(Type type, IDvlSqlCache cache, INameProvider nameProvider, IDtoMapper mapper) =>
+        new FullSelectExpressionBuilder(cache.GetTableName(type), nameProvider, mapper);
 
     DvlSqlFullSelectExpression GetFullSelect();
     void AddAliasToFrom(DvlSqlAsExpression alias);
@@ -57,7 +56,11 @@ public interface IFullSelectExpressionBuilder
         DvlSqlGroupBySelectableExpression<TResult4> result4,
         DvlSqlGroupBySelectableExpression<TResult5> result5);
 
-    void InitiateBeforeExecuting<T>(DvlSqlMemberExpression<T> exp);
+    void InitiateBeforeExecuting<T>(DvlSqlMemberExpression<T> exp) where T : DvlSqlEntityBase;
+
+    void InitiateBeforeExecuting<T, TDto>(DvlSqlMemberExpression<T> exp)
+        where T : DvlSqlEntityBase
+        where TDto : DvlDtoBase<T>;
 
     void AddSelect(params Include[] includes);
 
@@ -68,13 +71,14 @@ public interface IFullSelectExpressionBuilder
     void AddOrderBy<TKey>(DvlSqlMemberExpression<TKey> memberExpression, bool nullValuesFirst = false);
 
     void AddOrderByDescending<TKey>(DvlSqlMemberExpression<TKey> memberExpression, bool nullValuesLast = true);
-    
+
     void AddOrderBy<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression, bool nullValuesFirst = false);
 
-    void AddOrderByDescending<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression, bool nullValuesLast = true);
+    void AddOrderByDescending<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression,
+        bool nullValuesLast = true);
 
     void ReverseOrdering(string orderByIsNullExceptionMessage = "OrderBy is null.");
-    
+
     // bool AddInclude(PropertyInfo propertyInfo, DvlEntityWrapper entityWrapper);
     // DvlEntityWrapper? GetEntityWrapperFromInclude(PropertyInfo propertyInfo);
 
