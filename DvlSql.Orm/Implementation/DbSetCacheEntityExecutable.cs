@@ -17,12 +17,12 @@ internal partial class DbSetCache<T>
         //Add selects for Includes which are in joins in first select
         var (includes, otherIncludes) = Includes.Values.PartitionByPredicate(v => v is { IsRoot: true, Depth: 0 });
         if (includes.Count != 0)
-            FullSelectExpressionBuilder.AddSelect(includes);
+            FullSelectExpressionBuilder.AddSelect<TDto>(includes);
 
         var result = await FullSelectExpressionBuilder.GetFullSelect().ExecuteAsync(DvlSql,
             executable =>
                 executable.ToListAsync(
-                    RecordReaderFunc<T>(IncludeHelpers.GetOrderedIncludedPropertiesForRecord(includes.ToArray())
+                    RecordReaderFunc<TDto>(IncludeHelpers.GetOrderedIncludedPropertiesForRecord(includes.ToArray())
                         .ToList()),
                     timeout, CommandBehavior.Default, token));
 
@@ -34,9 +34,7 @@ internal partial class DbSetCache<T>
 
         await collectionIncludes.SetSecondaryIncludeResults(result, DvlSql, timeout, token);
 
-        var dtos = DtoMapper.MapToDtos<T, TDto>(result).ToList();
-        
-        return dtos;
+        return result;
     }
 
     public override Task<TDto> FirstOrDefaultAsync<TDto>(int? timeout = null, CancellationToken token = default)

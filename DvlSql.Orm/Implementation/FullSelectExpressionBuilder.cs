@@ -100,7 +100,8 @@ internal class FullSelectExpressionBuilder(
 
         foreach (var dtoPropertyInfo in PropertyHelpers.GetPrimitiveProperties<TDto>())
             if (mapper.TryGetEntityProperty<TDto>(dtoPropertyInfo, out var entityPropertyInfo))
-                yield return $"{exp.MemberName}.{_nameProvider.GetPrimitiveMemberName(entityPropertyInfo)}";
+                yield return AsExp($"{exp.MemberName}.{_nameProvider.GetPrimitiveMemberName(entityPropertyInfo)}",
+                    dtoPropertyInfo.GetPropertyName() ?? dtoPropertyInfo.Name);
     }
 
     private IEnumerable<string> GetMemberNames<T>(DvlSqlGroupBySelectableExpression<T> exp)
@@ -140,6 +141,23 @@ internal class FullSelectExpressionBuilder(
 
         foreach (var nextInclude in include.NextIncludes.Where(inc => !inc.IsRoot))
         foreach (var memberName in GetMemberNames(nextInclude))
+            yield return memberName;
+    }
+
+    private IEnumerable<string> GetMemberNamesForDto(Type dtoType, Include include)
+    {
+        var realType = include.PropertyInfo.PropertyType.GetRealType();
+        if (!typeof(DvlSqlEntityBase).IsAssignableFrom(realType))
+            throw new ArgumentException("Type must be derived from DvlSqlEntityBase");
+
+        //todo maybe don't need nameprovider here
+        foreach (var dtoPropertyInfo in dtoType.GetPrimitiveProperties())
+            if (mapper.TryGetEntityProperty(dtoType, dtoPropertyInfo, out var entityPropertyInfo))
+                yield return AsExp(_nameProvider.GetName(include.Entity, entityPropertyInfo),
+                    dtoPropertyInfo.GetPropertyName() ?? dtoPropertyInfo.Name);
+
+        foreach (var nextInclude in include.NextIncludes.Where(inc => !inc.IsRoot))
+        foreach (var memberName in GetMemberNamesForDto(dtoType,, nextInclude))
             yield return memberName;
     }
 
@@ -277,6 +295,11 @@ internal class FullSelectExpressionBuilder(
     public void AddSelect(List<Include> includes)
     {
         _fullSelect.Select.AddRange(includes.SelectMany(inc => GetMemberNames(inc).ToArray()));
+    }
+
+    public void AddSelect<TDto>(List<Include> includes)
+    {
+        _fullSelect.Select.AddRange(includes.SelectMany(inc => GetMemberNamesForDto(typeof(TDto), inc).ToArray()));
     }
 
     public void InitiateBeforeExecuting<T>(DvlSqlMemberExpression<T> exp) where T : DvlSqlEntityBase

@@ -65,6 +65,8 @@ public interface IFullSelectExpressionBuilder
     void AddSelect(params Include[] includes);
 
     void AddSelect(List<Include> includes);
+    
+    void AddSelect<TDto>(List<Include> includes);
 
     void RemoveSelect();
 
