@@ -17,6 +17,23 @@ public static class EnumerableHelpers
     }
 
     /// <summary>
+    /// If source every element is true for index and element
+    /// </summary>
+    /// <param name="source"></param>
+    /// <param name="predicate"></param>
+    /// <typeparam name="T"></typeparam>
+    /// <returns></returns>
+    public static bool All<T>(this IEnumerable<T> source, Func<T, int, bool> predicate)
+    {
+        int i = 0;
+        foreach (var item in source)
+            if (!predicate(item, i++))
+                return false;
+
+        return true;
+    }
+
+    /// <summary>
     /// Partition source with following predicate and return both partitions
     /// </summary>
     /// <param name="source"></param>

@@ -84,7 +84,7 @@ internal class FullSelectExpressionBuilder(
             yield break;
         }
 
-        foreach (var propertyInfo in PropertyHelpers.GetPrimitiveProperties<T>())
+        foreach (var propertyInfo in PropertyHelpers.PrimitiveProperties<T>())
             yield return $"{exp.MemberName}.{_nameProvider.GetPrimitiveMemberName(propertyInfo)}";
     }
 
@@ -98,7 +98,7 @@ internal class FullSelectExpressionBuilder(
             yield break;
         }
 
-        foreach (var dtoPropertyInfo in PropertyHelpers.GetPrimitiveProperties<TDto>())
+        foreach (var dtoPropertyInfo in PropertyHelpers.PrimitiveProperties<TDto>())
             if (mapper.TryGetEntityProperty<TDto>(dtoPropertyInfo, out var entityPropertyInfo))
                 yield return AsExp($"{exp.MemberName}.{_nameProvider.GetPrimitiveMemberName(entityPropertyInfo)}",
                     dtoPropertyInfo.GetPropertyName() ?? dtoPropertyInfo.Name);
@@ -112,7 +112,7 @@ internal class FullSelectExpressionBuilder(
             yield break;
         }
 
-        foreach (var propertyInfo in PropertyHelpers.GetPrimitiveProperties<T>())
+        foreach (var propertyInfo in PropertyHelpers.PrimitiveProperties<T>())
             yield return GetExpFunc(exp)
                 .Invoke($"{exp.MemberName}.{_nameProvider.GetPrimitiveMemberName(propertyInfo)}");
 
@@ -136,7 +136,7 @@ internal class FullSelectExpressionBuilder(
             throw new ArgumentException("Type must be derived from DvlSqlEntityBase");
 
         //todo maybe don't need nameprovider here
-        foreach (var propertyInfo in realType.GetPrimitiveProperties())
+        foreach (var propertyInfo in realType.PrimitiveProperties())
             yield return _nameProvider.GetName(include.Entity, propertyInfo);
 
         foreach (var nextInclude in include.NextIncludes.Where(inc => !inc.IsRoot))
@@ -151,14 +151,18 @@ internal class FullSelectExpressionBuilder(
             throw new ArgumentException("Type must be derived from DvlSqlEntityBase");
 
         //todo maybe don't need nameprovider here
-        foreach (var dtoPropertyInfo in dtoType.GetPrimitiveProperties())
+        foreach (var dtoPropertyInfo in dtoType.PrimitiveProperties())
             if (mapper.TryGetEntityProperty(dtoType, dtoPropertyInfo, out var entityPropertyInfo))
                 yield return AsExp(_nameProvider.GetName(include.Entity, entityPropertyInfo),
                     dtoPropertyInfo.GetPropertyName() ?? dtoPropertyInfo.Name);
 
         foreach (var nextInclude in include.NextIncludes.Where(inc => !inc.IsRoot))
-        foreach (var memberName in GetMemberNamesForDto(dtoType,, nextInclude))
-            yield return memberName;
+            if (mapper.GetDtoPropertyForEntityProperty(dtoType, nextInclude.PropertyInfo) is { } notNullProp)
+                foreach (var memberName in GetMemberNamesForDto(notNullProp.GetRealType(), nextInclude))
+                    yield return memberName;
+            else
+                throw new InvalidOperationException(
+                    $"Mapped property was not found for property {nextInclude.PropertyInfo.Name} in Dto Type: {dtoType}");
     }
 
     public void AddSelect<TResult>(DvlSqlMemberExpression<TResult> result)

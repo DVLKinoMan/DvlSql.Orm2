@@ -39,7 +39,7 @@ internal abstract class DbSetCacheUpdateableBase<T>(
         // This values foreign keys should not be updateable
         var foreignKeyUpdates = new HashSet<(PropertyInfo foreignKeyProp, object key, T value)>();
 
-        foreach (var notPrimProp in PropertyHelpers.GetNotPrimitiveProperties<T>())
+        foreach (var notPrimProp in PropertyHelpers.NotPrimitiveProperties<T>())
         {
             if (!dictIncludes.ContainsKey(notPrimProp))
                 break;
@@ -52,7 +52,7 @@ internal abstract class DbSetCacheUpdateableBase<T>(
                     yield return item;
         }
 
-        foreach (var primProp in PropertyHelpers.GetPrimitiveProperties<T>())
+        foreach (var primProp in PropertyHelpers.PrimitiveProperties<T>())
         foreach (var (key, newValue) in newValuesToUpdate)
             if (!foreignKeyUpdates.Contains((primProp, key!, newValue)))
                 HandlePrimitive(primProp, key!, newValue);

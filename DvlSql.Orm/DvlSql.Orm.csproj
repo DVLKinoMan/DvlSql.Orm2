@@ -8,7 +8,6 @@
 
     <ItemGroup>
         <PackageReference Include="DvlSql" Version="4.1.17" />
-        <PackageReference Include="DvlSql.Domain" Version="1.0.0" />
         <PackageReference Include="DvlSql.Extensions" Version="4.1.20" />
         <PackageReference Include="Microsoft.Extensions.Options" Version="9.0.0" />
         <PackageReference Include="SystemNET.Exts" Version="3.3.1" />

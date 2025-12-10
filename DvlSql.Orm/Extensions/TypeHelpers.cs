@@ -50,4 +50,28 @@ public static class TypeHelpers
         type == typeof(DateTime) ||
         (checkUnderlyingType && Nullable.GetUnderlyingType(type) is { } notNullType &&
          notNullType.IsPrimitive());
+
+    public static bool IsDtoBaseWithType(this Type type, Type entityType) =>
+        type.IsAssignableFrom(typeof(DvlDtoBase<>), entityType);
+
+    public static bool IsAssignableFrom(this Type type, Type genericType, params Type[] typeArguments)
+    {
+        var baseType = type;
+        while (baseType != null && baseType != typeof(object))
+        {
+            if (type.IsGenericType)
+            {
+                var definition = type.GetGenericTypeDefinition();
+                var args = type.GetGenericArguments();
+
+                if (definition == genericType && args.Length == typeArguments.Length &&
+                    args.All((a, i) => a == typeArguments[i]))
+                    return true;
+            }
+
+            baseType = type.BaseType;
+        }
+
+        return false;
+    }
 }
