@@ -59,10 +59,10 @@ public static class TypeHelpers
         var baseType = type;
         while (baseType != null && baseType != typeof(object))
         {
-            if (type.IsGenericType)
+            if (baseType.IsGenericType)
             {
-                var definition = type.GetGenericTypeDefinition();
-                var args = type.GetGenericArguments();
+                var definition = baseType.GetGenericTypeDefinition();
+                var args = baseType.GetGenericArguments();
 
                 if (definition == genericType && args.Length == typeArguments.Length &&
                     args.All((a, i) => a == typeArguments[i]))
@@ -73,5 +73,28 @@ public static class TypeHelpers
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Get entity type from Dto type
+    /// </summary>
+    /// <param name="dtoType"></param>
+    /// <returns></returns>
+    public static Type? GetEntityTypeForDto(this Type dtoType)
+    {
+        var baseType = dtoType;
+
+        while (baseType != null && baseType != typeof(object))
+        {
+            if (baseType.IsGenericType &&
+                baseType.GetGenericTypeDefinition() == typeof(DvlDtoBase<>))
+            {
+                return baseType.GetGenericArguments()[0]; // T
+            }
+
+            baseType = baseType.BaseType;
+        }
+
+        return null;
     }
 }

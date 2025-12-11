@@ -68,6 +68,8 @@ public interface IFullSelectExpressionBuilder
     
     void AddSelect<TDto>(List<Include> includes);
 
+    void AddSelectForDto(Type dtoType, List<Include> includes);
+
     void RemoveSelect();
 
     void AddOrderBy<TKey>(DvlSqlMemberExpression<TKey> memberExpression, bool nullValuesFirst = false);

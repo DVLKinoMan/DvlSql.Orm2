@@ -32,7 +32,7 @@ internal partial class DbSetCache<T>
         if (ReverseOrdering)
             result.Reverse();
 
-        await collectionIncludes.SetSecondaryIncludeResults(result, DvlSql, timeout, token);
+        await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, T>(result, DvlSql, DtoMapper, timeout, token);
 
         return result;
     }

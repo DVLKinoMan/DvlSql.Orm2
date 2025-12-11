@@ -50,7 +50,8 @@ internal static class IncludeHelpers
             return;
         }
 
-        foreach (var includes in secondaryIncludes.GroupBy(g => g.Depth)
+        foreach (var includes in secondaryIncludes
+                     .GroupBy(g => g.Depth)
                      .OrderBy(g => g.Key)
                      .Select(g => g.ToList()))
             await Execute(includes, instances.Select(i => (object)i!).ToList());
@@ -99,6 +100,116 @@ internal static class IncludeHelpers
 
             builder.AddAliasToFrom(AsExp(nameProvider.GetName(include.Entity)));
             builder.AddSelect(include);
+            builder.AddWhere(
+                InExp(nameProvider.GetName(include.Entity, type2Prop),
+                    instancesPrimaryKeys.Select(ExpressionHelpers.GetConstantExp).ToArray()));
+
+            var list = await executeFuncAsync(builder);
+
+            afterExecute(list);
+        }
+
+        static void SetIncludePropertyToInstances(Include include, Dictionary<string, List<object>> instancesDict,
+            List<object?> result,
+            PropertyInfo type2Prop)
+        {
+            foreach (var gr in result.GroupBy(g => type2Prop.GetValue(g)!.ToString()!))
+            {
+                if (include.PropertyInfo.PropertyType.IsIEnumerable())
+                {
+                    var concreteList = gr.ConvertToConcreteList(include.Entity.Type);
+                    foreach (var inst in instancesDict[gr.Key])
+                        include.PropertyInfo.SetValue(inst, concreteList);
+                }
+                else
+                {
+                    var concreteObject = gr.ConvertToConcreteObject(include.Entity.Type);
+                    foreach (var inst in instancesDict[gr.Key])
+                        include.PropertyInfo.SetValue(inst, concreteObject);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sets collections for instances from collectionIncludes for dtos
+    /// </summary>
+    /// <param name="secondaryIncludes"></param>
+    /// <param name="instances"></param>
+    /// <param name="dvlSql"></param>
+    /// <param name="dtoMapper"></param>
+    /// <param name="timeout"></param>
+    /// <param name="token"></param>
+    /// <typeparam name="T"></typeparam>
+    /// <typeparam name="TDto"></typeparam>
+    /// <exception cref="InvalidOperationException"></exception>
+    public static async Task SetSecondaryIncludeResultsForDto<TDto, T>(this IEnumerable<Include> secondaryIncludes,
+        List<TDto?> instances,
+        IDvlSql dvlSql,
+        IDtoMapper dtoMapper,
+        int? timeout = null,
+        CancellationToken token = default)
+        where TDto : DvlDtoBase<T>
+        where T : DvlSqlEntityBase
+    {
+        foreach (var includes in secondaryIncludes
+                     .GroupBy(g => g.Depth)
+                     .OrderBy(g => g.Key)
+                     .Select(g => g.ToList()))
+            await Execute(includes, instances.Select(i => (object)i!).ToList());
+
+        return;
+
+        async Task Execute(List<Include> includes, List<object> actualInstances)
+        {
+            foreach (var include in includes)
+            {
+                var includeInstances = include.GetInstancesOfIncludeForDto(actualInstances, dtoMapper);
+                if (includeInstances.Count == 0)
+                    continue;
+
+                var dtoType = includeInstances[0].GetType().GetRealType();
+                var entityType = dtoType.GetEntityTypeForDto()
+                           ?? throw new InvalidOperationException(
+                               $"Type: {dtoType} is not derived from DvlDtoBase class");
+                var (type1Prop, type2Prop) =
+                    EntityRelationshipHelper.GetRelationshipProperties(entityType, include.Entity.Type);
+
+                var type1DtoProp = dtoMapper.GetDtoPropertyForEntityProperty(dtoType, type1Prop)
+                    ?? throw new InvalidOperationException($"Could not find Entity Property: {type1Prop.Name} in Dto Type: {dtoType}");
+
+                var instancesDict = includeInstances.ToDictionaryList(i => type1DtoProp.GetValue(i)!.ToString()!);
+
+                await BuildSelectAndExecute(
+                    dtoType,
+                    instancesDict.Select(inst => inst.Key),
+                    include,
+                    type2Prop,
+                    builder => builder.GetFullSelect().ExecuteAsync(dvlSql,
+                        executable => executable.ToListAsync(
+                            RecordReaderFunc(include.Entity.Type,
+                                GetOrderedIncludedPropertiesForRecord(include).ToList()),
+                            timeout,
+                            CommandBehavior.Default, token)),
+                    list => SetIncludePropertyToInstances(include, instancesDict, list, type2Prop));
+            }
+        }
+
+        static async Task BuildSelectAndExecute(
+            Type dtoType,
+            IEnumerable<string> instancesPrimaryKeys,
+            Include include,
+            PropertyInfo type2Prop,
+            Func<IFullSelectExpressionBuilder, Task<List<object?>>> executeFuncAsync,
+            Action<List<object?>> afterExecute)
+        {
+            var builder = include.FullSelectExpressionBuilder ??
+                          throw new InvalidOperationException("FullSelectExpressionBuilder should not be null");
+            var nameProvider = include.NameProvider ??
+                               throw new InvalidOperationException("NameProvider should not be null");
+
+            builder.AddAliasToFrom(AsExp(nameProvider.GetName(include.Entity)));
+            builder.AddSelectForDto(dtoType, [include]);
             builder.AddWhere(
                 InExp(nameProvider.GetName(include.Entity, type2Prop),
                     instancesPrimaryKeys.Select(ExpressionHelpers.GetConstantExp).ToArray()));
@@ -192,7 +303,59 @@ internal static class IncludeHelpers
             currObjects = currObjects2;
         }
 
-        return currObjects ?? [];
+        return currObjects;
+    }
+
+    /// <summary>
+    /// Gets all the instances in the path of include for dto
+    /// </summary>
+    /// <param name="include"></param>
+    /// <param name="dtoInstances"></param>
+    /// <param name="dtoMapper"></param>
+    /// <returns></returns>
+    private static List<object> GetInstancesOfIncludeForDto(this Include include, List<object> dtoInstances,
+        IDtoMapper dtoMapper)
+    {
+        var currObjects = dtoInstances.ToList();
+
+        if (currObjects.Count == 0)
+            return currObjects;
+
+        foreach (var prop in GetIncludePropertiesPath(include).Reverse())
+        {
+            List<object> currObjects2 = [];
+
+            if (currObjects.Count == 0)
+                break;
+
+            var dtoProp = dtoMapper.GetDtoPropertyForEntityProperty(currObjects[0].GetType().GetRealType(), prop);
+
+            if (dtoProp is null)
+                break;
+
+            foreach (var currObject in currObjects)
+            {
+                if (currObject is IEnumerable enumerable)
+                {
+                    foreach (var obj in enumerable)
+                    {
+                        var propInstance = dtoProp.GetValue(obj);
+                        if (propInstance is not null)
+                            currObjects2.Add(propInstance);
+                    }
+                }
+                else
+                {
+                    var propInstance = dtoProp.GetValue(currObject);
+                    if (propInstance is not null)
+                        currObjects2.Add(propInstance);
+                }
+            }
+
+            currObjects = currObjects2;
+        }
+
+        return currObjects;
     }
 
     public static IEnumerable<PropertyInfo> GetIncludePropertiesPath(this Include include)

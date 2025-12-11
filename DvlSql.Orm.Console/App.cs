@@ -12,7 +12,7 @@ public class App
 
     public async Task RunAsync()
     {
-        await AddWithDto();
+        // await AddWithDto();
 
         // foreach (var p in persons)
         // {
@@ -20,15 +20,17 @@ public class App
         // }
 
         // await Delete();
+
+        await Select();
         async Task<List<PersonDto?>> Select()
         {
             return await context.Persons
                 .As(out var k)
                 .Include(p => p.Country).ThenInclude(p => p.Address)
                 .Include(p => p.Address)
-                .Where(k.IsTrueExp(d => d.Age == 5))
+                .Where(k.MemberExp(d => d.Age) >= 0)
                 .OrderBy(k.MemberExp(o => o.Age))
-                .Skip(1).Take(3)
+                .Take(3)
                 .ToListAsync<PersonDto>();
 
             // Console.WriteLine("end time in milliseconds: " + st.Elapsed.Milliseconds);
