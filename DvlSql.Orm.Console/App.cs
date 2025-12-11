@@ -28,6 +28,7 @@ public class App
                 .As(out var k)
                 .Include(p => p.Country).ThenInclude(p => p.Address)
                 .Include(p => p.Address)
+                .Include(p => p.PhoneNumbers)
                 .Where(k.MemberExp(d => d.Age) >= 0)
                 .OrderBy(k.MemberExp(o => o.Age))
                 .Take(3)

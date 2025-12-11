@@ -170,13 +170,14 @@ internal static class IncludeHelpers
 
                 var dtoType = includeInstances[0].GetType().GetRealType();
                 var entityType = dtoType.GetEntityTypeForDto()
-                           ?? throw new InvalidOperationException(
-                               $"Type: {dtoType} is not derived from DvlDtoBase class");
+                                 ?? throw new InvalidOperationException(
+                                     $"Type: {dtoType} is not derived from DvlDtoBase class");
                 var (type1Prop, type2Prop) =
                     EntityRelationshipHelper.GetRelationshipProperties(entityType, include.Entity.Type);
 
                 var type1DtoProp = dtoMapper.GetDtoPropertyForEntityProperty(dtoType, type1Prop)
-                    ?? throw new InvalidOperationException($"Could not find Entity Property: {type1Prop.Name} in Dto Type: {dtoType}");
+                                   ?? throw new InvalidOperationException(
+                                       $"Could not find Entity Property: {type1Prop.Name} in Dto Type: {dtoType}");
 
                 var instancesDict = includeInstances.ToDictionaryList(i => type1DtoProp.GetValue(i)!.ToString()!);
 
@@ -250,6 +251,21 @@ internal static class IncludeHelpers
                 yield return include.PropertyInfo;
             foreach (var nextInclude in include.NextIncludes.Where(inc => !inc.IsRoot))
             foreach (var prop in GetOrderedIncludedPropertiesForRecord(nextInclude))
+                yield return prop;
+        }
+    }
+
+    public static IEnumerable<PropertyInfo> GetOrderedIncludedPropertiesForDtoRecord(Type dtoType, IDtoMapper mapper,
+        params Include[] includes)
+    {
+        foreach (var include in includes)
+        {
+            var dtoProp = mapper.GetDtoPropertyForEntityProperty(dtoType, include.PropertyInfo);
+            //tocheck maybe this will not work in future
+            if (!include.IsRoot || include.Depth == 0)
+                yield return dtoProp;
+            foreach (var nextInclude in include.NextIncludes.Where(inc => !inc.IsRoot))
+            foreach (var prop in GetOrderedIncludedPropertiesForDtoRecord(dtoProp.GetRealType(), mapper, nextInclude))
                 yield return prop;
         }
     }

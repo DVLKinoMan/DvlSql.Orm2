@@ -22,7 +22,8 @@ internal partial class DbSetCache<T>
         var result = await FullSelectExpressionBuilder.GetFullSelect().ExecuteAsync(DvlSql,
             executable =>
                 executable.ToListAsync(
-                    RecordReaderFunc<TDto>(IncludeHelpers.GetOrderedIncludedPropertiesForRecord(includes.ToArray())
+                    RecordReaderFunc<TDto>(IncludeHelpers
+                        .GetOrderedIncludedPropertiesForDtoRecord(typeof(TDto), DtoMapper, includes.ToArray())
                         .ToList()),
                     timeout, CommandBehavior.Default, token));
 
