@@ -59,7 +59,9 @@ internal partial class DbSetCache<T>
     private void AddCollectionInclude(PropertyInfo propertyInfo, DvlEntityWrapper entityWrapper)
     {
         Includes.TryAdd(propertyInfo.Name,
-            new Include(propertyInfo, entityWrapper, true, 1, nameProvider: NameProvider.GetNew(),
+            new Include(propertyInfo, entityWrapper, true, 1,
+                cache: DvlSqlCache,
+                nameProvider: NameProvider.GetNew(),
                 dtoMapper: DtoMapper));
         LastIncludedKey = propertyInfo.Name;
     }

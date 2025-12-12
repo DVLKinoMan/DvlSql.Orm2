@@ -181,23 +181,27 @@ internal static class IncludeHelpers
 
                 var instancesDict = includeInstances.ToDictionaryList(i => type1DtoProp.GetValue(i)!.ToString()!);
 
+                var dtoProperty = dtoMapper.GetDtoPropertyForEntityProperty(dtoType, include.PropertyInfo)
+                                  ?? throw new InvalidOperationException("Property was not found in dto");
+                var dtoPropertyRealType = dtoProperty.GetRealType();
+
                 await BuildSelectAndExecute(
-                    dtoType,
+                    dtoPropertyRealType,
                     instancesDict.Select(inst => inst.Key),
                     include,
                     type2Prop,
                     builder => builder.GetFullSelect().ExecuteAsync(dvlSql,
                         executable => executable.ToListAsync(
-                            RecordReaderFunc(include.Entity.Type,
-                                GetOrderedIncludedPropertiesForRecord(include).ToList()),
+                            RecordReaderFunc(dtoPropertyRealType,
+                                GetOrderedIncludedPropertiesForDtoRecord(dtoPropertyRealType, dtoMapper, include).ToList()),
                             timeout,
                             CommandBehavior.Default, token)),
-                    list => SetIncludePropertyToInstances(include, instancesDict, list, type2Prop));
+                    list => SetIncludePropertyToInstances(dtoProperty, dtoPropertyRealType, instancesDict, list, type2Prop));
             }
         }
 
         static async Task BuildSelectAndExecute(
-            Type dtoType,
+            Type dtoPropRealType,
             IEnumerable<string> instancesPrimaryKeys,
             Include include,
             PropertyInfo type2Prop,
@@ -210,7 +214,7 @@ internal static class IncludeHelpers
                                throw new InvalidOperationException("NameProvider should not be null");
 
             builder.AddAliasToFrom(AsExp(nameProvider.GetName(include.Entity)));
-            builder.AddSelectForDto(dtoType, [include]);
+            builder.AddSelectForDto(dtoPropRealType, include);
             builder.AddWhere(
                 InExp(nameProvider.GetName(include.Entity, type2Prop),
                     instancesPrimaryKeys.Select(ExpressionHelpers.GetConstantExp).ToArray()));
@@ -220,23 +224,26 @@ internal static class IncludeHelpers
             afterExecute(list);
         }
 
-        static void SetIncludePropertyToInstances(Include include, Dictionary<string, List<object>> instancesDict,
+        void SetIncludePropertyToInstances(PropertyInfo dtoProperty, Type dtoPropRealType, Dictionary<string, List<object>> instancesDict,
             List<object?> result,
             PropertyInfo type2Prop)
         {
-            foreach (var gr in result.GroupBy(g => type2Prop.GetValue(g)!.ToString()!))
+            var dtoType2Prop = dtoMapper.GetDtoPropertyForEntityProperty(dtoPropRealType, type2Prop)
+                ?? throw new InvalidOperationException("Property was not found in dto");
+            
+            foreach (var gr in result.GroupBy(g => dtoType2Prop.GetValue(g)!.ToString()!))
             {
-                if (include.PropertyInfo.PropertyType.IsIEnumerable())
+                if (dtoProperty.PropertyType.IsIEnumerable())
                 {
-                    var concreteList = gr.ConvertToConcreteList(include.Entity.Type);
+                    var concreteList = gr.ConvertToConcreteList(dtoPropRealType);
                     foreach (var inst in instancesDict[gr.Key])
-                        include.PropertyInfo.SetValue(inst, concreteList);
+                        dtoProperty.SetValue(inst, concreteList);
                 }
                 else
                 {
-                    var concreteObject = gr.ConvertToConcreteObject(include.Entity.Type);
+                    var concreteObject = gr.ConvertToConcreteObject(dtoPropRealType);
                     foreach (var inst in instancesDict[gr.Key])
-                        include.PropertyInfo.SetValue(inst, concreteObject);
+                        dtoProperty.SetValue(inst, concreteObject);
                 }
             }
         }

@@ -5,6 +5,7 @@ namespace DvlSql.Orm.Console.Dtos;
 public class PhoneNumberDto : DvlDtoBase<PhoneNumber>
 {
     public string Value { get; set; }
+    public int PersonId { get; set; }
     public bool IsDefault { get; set; }
     [Name("IsWorkPhone")]
     public bool ForWork { get; set; }

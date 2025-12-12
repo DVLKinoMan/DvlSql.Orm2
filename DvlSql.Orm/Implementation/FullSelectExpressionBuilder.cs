@@ -144,23 +144,23 @@ internal class FullSelectExpressionBuilder(
             yield return memberName;
     }
 
-    private IEnumerable<string> GetMemberNamesForDto(Type dtoType, Include include)
+    private IEnumerable<string> GetMemberNamesForDto(Type dtoPropertyRealType, Include include)
     {
         var entityRealType = include.PropertyInfo.PropertyType.GetRealType();
         if (!typeof(DvlSqlEntityBase).IsAssignableFrom(entityRealType))
             throw new ArgumentException("Type must be derived from DvlSqlEntityBase");
 
         //todo maybe don't need nameprovider here
-        var dtoPropertyRealType = mapper.GetDtoPropertyForEntityProperty(dtoType, include.PropertyInfo)?.GetRealType()
-            ?? throw new InvalidOperationException("Property was not found in dto");
-        
         foreach (var dtoPropertyInfo in dtoPropertyRealType.PrimitiveProperties())
-            if (mapper.TryGetEntityProperty(dtoPropertyRealType, entityRealType, dtoPropertyInfo, out var entityPropertyInfo))
+            if (mapper.TryGetEntityProperty(dtoPropertyRealType, entityRealType, dtoPropertyInfo,
+                    out var entityPropertyInfo))
                 yield return AsExp(_nameProvider.GetName(include.Entity, entityPropertyInfo),
                     dtoPropertyInfo.GetPropertyName() ?? dtoPropertyInfo.Name);
 
         foreach (var nextInclude in include.NextIncludes.Where(inc => !inc.IsRoot))
-                foreach (var memberName in GetMemberNamesForDto(dtoPropertyRealType, nextInclude))
+            if (mapper.GetDtoPropertyForEntityProperty(dtoPropertyRealType, nextInclude.PropertyInfo)?.GetRealType() is
+                { } nextIncludeRealType)
+                foreach (var memberName in GetMemberNamesForDto(nextIncludeRealType, nextInclude))
                     yield return memberName;
     }
 
@@ -307,7 +307,17 @@ internal class FullSelectExpressionBuilder(
 
     public void AddSelectForDto(Type dtoType, List<Include> includes)
     {
-        _fullSelect.Select.AddRange(includes.SelectMany(inc => GetMemberNamesForDto(dtoType, inc).ToArray()));
+        _fullSelect.Select.AddRange(includes.SelectMany(inc =>
+        {
+            var dtoPropertyRealType = mapper.GetDtoPropertyForEntityProperty(dtoType, inc.PropertyInfo)?.GetRealType()
+                                      ?? throw new InvalidOperationException("Property was not found in dto");
+            return GetMemberNamesForDto(dtoPropertyRealType, inc).ToArray();
+        }));
+    }
+    
+    public void AddSelectForDto(Type dtoPropertyRealType, Include include)
+    {
+        _fullSelect.Select.AddRange(GetMemberNamesForDto(dtoPropertyRealType, include).ToArray());
     }
 
     public void InitiateBeforeExecuting<T>(DvlSqlMemberExpression<T> exp) where T : DvlSqlEntityBase

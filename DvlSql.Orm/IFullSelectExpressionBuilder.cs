@@ -69,6 +69,8 @@ public interface IFullSelectExpressionBuilder
     void AddSelect<TDto>(List<Include> includes);
 
     void AddSelectForDto(Type dtoType, List<Include> includes);
+    
+    void AddSelectForDto(Type dtoPropertyRealType, Include include);
 
     void RemoveSelect();
 

@@ -4,6 +4,7 @@ namespace DvlSql.Orm.Console.Dtos;
 
 public class PersonDto : DvlDtoBase<Person>
 {
+    public int Id { get; set; }
     public string Name { get; set; }
     public int Age { get; set; }
     public AddressDto? Address { get; set; }

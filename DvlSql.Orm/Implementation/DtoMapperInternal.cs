@@ -20,14 +20,15 @@ internal class DtoMapperInternal : IDtoMapper
     public bool TryGetEntityProperty<TDto, T>(PropertyInfo dtoProperty, out PropertyInfo entityProperty)
     {
         FillUpDictionaries<TDto, T>();
-        
+
         return _dtoToEntityPropertiesDictionary.TryGetValue((typeof(TDto), dtoProperty), out entityProperty);
     }
 
-    public bool TryGetEntityProperty(Type dtoType, Type entityType, PropertyInfo dtoProperty, out PropertyInfo entityProperty)
+    public bool TryGetEntityProperty(Type dtoType, Type entityType, PropertyInfo dtoProperty,
+        out PropertyInfo entityProperty)
     {
         FillUpDictionaries(dtoType, entityType);
-        
+
         return _dtoToEntityPropertiesDictionary.TryGetValue((dtoType, dtoProperty), out entityProperty);
     }
 
@@ -76,6 +77,11 @@ internal class DtoMapperInternal : IDtoMapper
 
     public PropertyInfo? GetDtoPropertyForEntityProperty(Type dtoType, PropertyInfo entityTypePropInfo)
     {
+        _dtoPropertiesDictionary[dtoType].TryGetValue(entityTypePropInfo.Name, out var primitiveProp);
+
+        if (primitiveProp != null)
+            return primitiveProp;
+
         var notPrimitiveProps = dtoType.NotPrimitiveProperties().ToList();
 
         var dtoProp = notPrimitiveProps.FirstOrDefault(prop => prop.GetPropertyName() == entityTypePropInfo.Name)
@@ -182,8 +188,8 @@ internal class DtoMapperInternal : IDtoMapper
 
     private void FillUpDictionaries<TDto, T>() =>
         FillUpDictionaries(typeof(TDto), typeof(T));
-    
-    private void FillUpDictionaries(Type dtoType,  Type entityType)
+
+    private void FillUpDictionaries(Type dtoType, Type entityType)
     {
         bool entityHasKey = _entityPropertiesDictionary.ContainsKey(entityType),
             dtoHasKey = _dtoPropertiesDictionary.ContainsKey(dtoType);
