@@ -38,13 +38,63 @@ internal partial class DbSetCache<T>
         return result;
     }
 
-    public override Task<TDto> FirstOrDefaultAsync<TDto>(int? timeout = null, CancellationToken token = default)
+    public override async Task<TDto> FirstOrDefaultAsync<TDto>(int? timeout = null, CancellationToken token = default)
     {
-        throw new NotImplementedException();
+        //Add selects for current entity because select was not called manually
+        //It will only add such selects that are from TDto
+        FullSelectExpressionBuilder.InitiateBeforeExecuting<T, TDto>(CurrentEntityWrapper);
+
+        //Add selects for Includes which are in joins in first select
+        var (includes, otherIncludes) = Includes.Values.PartitionByPredicate(v => v is { IsRoot: true, Depth: 0 });
+        if (includes.Count != 0)
+            FullSelectExpressionBuilder.AddSelect<TDto>(includes);
+
+        var result = await FullSelectExpressionBuilder.GetFullSelect()
+            .ExecuteAsync(DvlSql,
+                executable =>
+                    executable.FirstOrDefaultAsync(
+                        RecordReaderFunc<TDto>(IncludeHelpers
+                            .GetOrderedIncludedPropertiesForDtoRecord(typeof(TDto), DtoMapper, includes.ToArray())
+                            .ToList()),
+                        timeout, token));
+
+        var collectionIncludes = otherIncludes.Where(inc => inc is { IsRoot: true, Depth: > 0 });
+        // .GetEntityIncludes<T>();
+
+        if (result != null)
+            await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, T>(result, DvlSql, DtoMapper, timeout,
+                token);
+
+        return result;
     }
 
-    public override Task<TDto> FirstAsync<TDto>(int? timeout = null, CancellationToken token = default)
+    public override async Task<TDto> FirstAsync<TDto>(int? timeout = null, CancellationToken token = default)
     {
-        throw new NotImplementedException();
+        //Add selects for current entity because select was not called manually
+        //It will only add such selects that are from TDto
+        FullSelectExpressionBuilder.InitiateBeforeExecuting<T, TDto>(CurrentEntityWrapper);
+
+        //Add selects for Includes which are in joins in first select
+        var (includes, otherIncludes) = Includes.Values.PartitionByPredicate(v => v is { IsRoot: true, Depth: 0 });
+        if (includes.Count != 0)
+            FullSelectExpressionBuilder.AddSelect<TDto>(includes);
+
+        var result = await FullSelectExpressionBuilder.GetFullSelect()
+            .ExecuteAsync(DvlSql,
+                executable =>
+                    executable.FirstAsync(
+                        RecordReaderFunc<TDto>(IncludeHelpers
+                            .GetOrderedIncludedPropertiesForDtoRecord(typeof(TDto), DtoMapper, includes.ToArray())
+                            .ToList()),
+                        timeout, token));
+
+        var collectionIncludes = otherIncludes.Where(inc => inc is { IsRoot: true, Depth: > 0 });
+        // .GetEntityIncludes<T>();
+
+        if (result != null)
+            await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, T>(result, DvlSql, DtoMapper, timeout,
+                token);
+
+        return result;
     }
 }

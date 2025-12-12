@@ -132,6 +132,28 @@ internal static class IncludeHelpers
     }
 
     /// <summary>
+    /// Sets collections for instance from collectionIncludes
+    /// </summary>
+    /// <param name="secondaryIncludes"></param>
+    /// <param name="instance"></param>
+    /// <param name="dvlSql"></param>
+    /// <param name="dtoMapper"></param>
+    /// <param name="timeout"></param>
+    /// <param name="token"></param>
+    /// <typeparam name="T"></typeparam>
+    /// <typeparam name="TDto"></typeparam>
+    public static async Task SetSecondaryIncludeResultsForDto<TDto, T>(this IEnumerable<Include> secondaryIncludes,
+        TDto instance,
+        IDvlSql dvlSql,
+        IDtoMapper dtoMapper,
+        int? timeout = null,
+        CancellationToken token = default)
+        where TDto : DvlDtoBase<T>
+        where T : DvlSqlEntityBase =>
+        await SetSecondaryIncludeResultsForDto<TDto, T>(secondaryIncludes, [instance], dvlSql, dtoMapper, timeout,
+            token);
+
+    /// <summary>
     /// Sets collections for instances from collectionIncludes for dtos
     /// </summary>
     /// <param name="secondaryIncludes"></param>
@@ -196,7 +218,8 @@ internal static class IncludeHelpers
                                 GetOrderedIncludedPropertiesForDtoRecord(dtoType, dtoMapper, include).ToList()),
                             timeout,
                             CommandBehavior.Default, token)),
-                    list => SetIncludePropertyToInstances(dtoProperty, dtoPropertyRealType, instancesDict, list, type2Prop));
+                    list => SetIncludePropertyToInstances(dtoProperty, dtoPropertyRealType, instancesDict, list,
+                        type2Prop));
             }
         }
 
@@ -224,13 +247,14 @@ internal static class IncludeHelpers
             afterExecute(list);
         }
 
-        void SetIncludePropertyToInstances(PropertyInfo dtoProperty, Type dtoPropRealType, Dictionary<string, List<object>> instancesDict,
+        void SetIncludePropertyToInstances(PropertyInfo dtoProperty, Type dtoPropRealType,
+            Dictionary<string, List<object>> instancesDict,
             List<object?> result,
             PropertyInfo type2Prop)
         {
             var dtoType2Prop = dtoMapper.GetDtoPropertyForEntityProperty(dtoPropRealType, type2Prop)
-                ?? throw new InvalidOperationException("Property was not found in dto");
-            
+                               ?? throw new InvalidOperationException("Property was not found in dto");
+
             foreach (var gr in result.GroupBy(g => dtoType2Prop.GetValue(g)!.ToString()!))
             {
                 if (dtoProperty.PropertyType.IsIEnumerable())

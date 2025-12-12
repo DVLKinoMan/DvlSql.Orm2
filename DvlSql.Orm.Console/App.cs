@@ -21,7 +21,8 @@ public class App
 
         // await Delete();
 
-        await Select();
+        var k = await Select();
+        System.Console.WriteLine(k);
 
         async Task<List<PersonDto?>> Select()
         {
@@ -30,7 +31,7 @@ public class App
                 .Include(p => p.Country).ThenInclude(p => p.Address)
                 .Include(p => p.Address)
                 .Include(p => p.PhoneNumbers).ThenInclude(ph => ph.Person).ThenInclude(p => p.PhoneNumbers)
-                .Where(k.MemberExp(d => d.Age) >= 0)
+                .Where(k.MemberExp(d => d.Age) >= 1)
                 .OrderBy(k.MemberExp(o => o.Age))
                 .Take(3)
                 .ToListAsync<PersonDto>();
