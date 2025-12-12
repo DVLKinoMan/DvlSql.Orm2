@@ -22,13 +22,14 @@ public class App
         // await Delete();
 
         await Select();
+
         async Task<List<PersonDto?>> Select()
         {
             return await context.Persons
                 .As(out var k)
                 .Include(p => p.Country).ThenInclude(p => p.Address)
                 .Include(p => p.Address)
-                .Include(p => p.PhoneNumbers)
+                .Include(p => p.PhoneNumbers).ThenInclude(ph => ph.Person).ThenInclude(p => p.PhoneNumbers)
                 .Where(k.MemberExp(d => d.Age) >= 0)
                 .OrderBy(k.MemberExp(o => o.Age))
                 .Take(3)

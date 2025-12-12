@@ -67,6 +67,8 @@ public static class TypeHelpers
                 if (definition == genericType && args.Length == typeArguments.Length &&
                     args.All((a, i) => a == typeArguments[i]))
                     return true;
+
+                return false;
             }
 
             baseType = type.BaseType;

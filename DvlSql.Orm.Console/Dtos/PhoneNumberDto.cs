@@ -10,4 +10,5 @@ public class PhoneNumberDto : DvlDtoBase<PhoneNumber>
     [Name("IsWorkPhone")]
     public bool ForWork { get; set; }
     public AddressDto? Address { get; set; }
+    public PersonDto? Person { get; set; }
 }

@@ -193,7 +193,7 @@ internal static class IncludeHelpers
                     builder => builder.GetFullSelect().ExecuteAsync(dvlSql,
                         executable => executable.ToListAsync(
                             RecordReaderFunc(dtoPropertyRealType,
-                                GetOrderedIncludedPropertiesForDtoRecord(dtoPropertyRealType, dtoMapper, include).ToList()),
+                                GetOrderedIncludedPropertiesForDtoRecord(dtoType, dtoMapper, include).ToList()),
                             timeout,
                             CommandBehavior.Default, token)),
                     list => SetIncludePropertyToInstances(dtoProperty, dtoPropertyRealType, instancesDict, list, type2Prop));
