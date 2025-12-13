@@ -107,7 +107,7 @@ internal abstract class DbSetCacheUpdateableBase<T>(
             var cacheUpdatable = Activator.CreateInstance(
                 typeof(DbSetCacheUpdateableWithIncludes<>).MakeGenericType(propRealType),
                 [
-                    DvlSql, DvlSqlCache, NameProvider, nextIncludes, Options
+                    DvlSql, DvlSqlCache, NameProvider, nextIncludes, Options, DtoMapper
                 ]);
 
             var removeRangeObjects = new List<object>();
@@ -208,7 +208,7 @@ internal abstract class DbSetCacheUpdateableBase<T>(
             var cacheUpdatable = Activator.CreateInstance(
                 typeof(DbSetCacheUpdateableWithIncludes<>).MakeGenericType(propRealType),
                 [
-                    DvlSql, DvlSqlCache, NameProvider, nextIncludes, Options
+                    DvlSql, DvlSqlCache, NameProvider, nextIncludes, Options, DtoMapper
                 ]);
 
             var removeRangeObjects = new List<object>();
