@@ -8,7 +8,7 @@ internal class DbSetCacheUpdateableDtoWithIncludes<TDto, T>(
         DvlSqlDbContextOptions options,
         IDtoMapper dtoMapper)
     : DbSetCacheDtoUpdateableBase<TDto, T>(dvlSql, dvlSqlCache, nameProvider, options, dtoMapper), 
-        IAddRemoveExecutable //, IUpdateSettable<T> IUpdateDtoWithIncludable<TDto,T> 
+        IAddRemoveExecutable, IUpdateDtoWithIncludable<TDto,T> 
     where TDto : DvlDtoBase<T>
     where T : DvlSqlEntityBase
 

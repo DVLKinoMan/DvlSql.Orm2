@@ -27,6 +27,9 @@ internal class DbSetCacheDtoUpdateable<TDto, T>(
         CancellationToken cancellationToken = default)
     {
         var primaryKeyProp = EntityRelationshipHelper.GetPrimaryKeyProperty<T>(Options.PrimaryKeyPattern);
+        var dtoPrimaryKeyProp = DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), primaryKeyProp)
+                                ?? throw new InvalidOperationException(
+                                    $"Couldn't find Primary Key Property in dto: {typeof(TDto).Name}");
 
         var oldValues = await includable
             .Where(GetBinaryExpression())
@@ -67,16 +70,16 @@ internal class DbSetCacheDtoUpdateable<TDto, T>(
             {
                 { } t when t == typeof(string) => InExp(
                     $"{NameProvider.GetName(dvlEntityWrapper)}.{NameProvider.GetPrimitiveMemberName(primaryKeyProp)}",
-                    NewValues.Select(val => ConstantExp(primaryKeyProp.GetValue(val))).ToArray()),
+                    NewValues.Select(val => ConstantExp(dtoPrimaryKeyProp.GetValue(val))).ToArray()),
                 { } t when t == typeof(int) => InExp(
                     $"{NameProvider.GetName(dvlEntityWrapper)}.{NameProvider.GetPrimitiveMemberName(primaryKeyProp)}",
-                    NewValues.Select(val => ConstantExp(primaryKeyProp.GetValue(val))).ToArray()),
+                    NewValues.Select(val => ConstantExp(dtoPrimaryKeyProp.GetValue(val))).ToArray()),
                 { } t when t == typeof(long) => InExp(
                     $"{NameProvider.GetName(dvlEntityWrapper)}.{NameProvider.GetPrimitiveMemberName(primaryKeyProp)}",
-                    NewValues.Select(val => ConstantExp(primaryKeyProp.GetValue(val))).ToArray()),
+                    NewValues.Select(val => ConstantExp(dtoPrimaryKeyProp.GetValue(val))).ToArray()),
                 { } t when t == typeof(Guid) => InExp(
                     $"{NameProvider.GetName(dvlEntityWrapper)}.{NameProvider.GetPrimitiveMemberName(primaryKeyProp)}",
-                    NewValues.Select(val => ConstantExp(primaryKeyProp.GetValue(val))).ToArray()),
+                    NewValues.Select(val => ConstantExp(dtoPrimaryKeyProp.GetValue(val))).ToArray()),
                 _ => throw new InvalidOperationException(
                     $"The primary key property {primaryKeyProp.Name} is not supported.")
             };

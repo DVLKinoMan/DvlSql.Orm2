@@ -18,7 +18,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
     protected readonly INameProvider NameProvider = nameProvider;
     protected readonly DvlSqlDbContextOptions Options = options;
     protected readonly IDtoMapper DtoMapper = dtoMapper;
-    private readonly Dictionary<T, DbSetCacheUpdateableSettable<T>> _updateableSettablesDict = [];
+    private readonly Dictionary<TDto, DbSetCacheDtoUpdateableSettable<TDto, T>> _updateableSettablesDict = [];
 
     protected IEnumerable<IAddRemoveExecutable> GetExecutableIncludes(List<TDto> newValues, List<TDto> oldValues,
         List<Include> includes)
@@ -42,12 +42,13 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
         var dictIncludes = includes.ToDictionary(i => i.PropertyInfo);
 
         // This values foreign keys should not be updateable
-        var foreignKeyUpdates = new HashSet<(PropertyInfo foreignKeyProp, object key, TDto value)>();
+        var foreignKeyUpdates =
+            new HashSet<(PropertyInfo foreignKeyProp, PropertyInfo foreignKeyDtoProp, object key, TDto value)>();
 
         foreach (var notPrimProp in PropertyHelpers.NotPrimitiveProperties<T>())
         {
             if (!dictIncludes.ContainsKey(notPrimProp))
-                break;
+                continue;
 
             if (notPrimProp.IsIEnumerable())
                 foreach (var item in HandleCollection(notPrimProp))
@@ -57,17 +58,18 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                     yield return item;
         }
 
-        foreach (var primProp in PropertyHelpers.PrimitiveProperties<T>())
-        foreach (var (key, newValue) in newValuesToUpdate)
-            if (!foreignKeyUpdates.Contains((primProp, key!, newValue)))
-                HandlePrimitive(primProp, key!, newValue);
+        foreach (var dtoPrimProp in PropertyHelpers.PrimitiveProperties<TDto>())
+            if (DtoMapper.TryGetEntityProperty<TDto, T>(dtoPrimProp, out var entityProp))
+                foreach (var (key, newValue) in newValuesToUpdate)
+                    if (!foreignKeyUpdates.Contains((entityProp, dtoPrimProp, key!, newValue)))
+                        HandlePrimitive(entityProp, dtoPrimProp, key!, newValue);
 
         foreach (var (_, val) in _updateableSettablesDict)
             yield return val;
 
         _updateableSettablesDict.Clear();
 
-        void HandlePrimitive(PropertyInfo dtoProp, object key, TDto newValue)
+        void HandlePrimitive(PropertyInfo entityProp, PropertyInfo dtoProp, object key, TDto newValue)
         {
             var propNewValue = dtoProp.GetValue(newValue);
             var oldValue = oldValuesDict.GetValueOrDefault(key);
@@ -77,15 +79,17 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                 // var paramType = (propNewValue ?? propOldValue)!.GetType();
                 // Calling set method with reflection
                 ReflectionHelpers.CallGenericMethod(GetUpdateSettable(newValue),
-                    nameof(DbSetCacheUpdateableSettable<T>.Set),
-                    m => m.GetParameters()[0].ParameterType == typeof(PropertyInfo), [dtoProp.PropertyType], dtoProp,
+                    nameof(DbSetCacheDtoUpdateableSettable<TDto, T>.Set),
+                    m => m.GetParameters()[0].ParameterType == typeof(PropertyInfo), [entityProp.PropertyType],
+                    entityProp,
                     propNewValue);
             }
 
-            DbSetCacheUpdateableSettable<T> GetUpdateSettable(TDto value)
+            DbSetCacheDtoUpdateableSettable<TDto, T> GetUpdateSettable(TDto value)
             {
                 _updateableSettablesDict.TryAdd(value,
-                    new DbSetCacheUpdateableSettable<T>(value, DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper));
+                    new DbSetCacheDtoUpdateableSettable<TDto, T>(value, DvlSql, DvlSqlCache, NameProvider, Options,
+                        DtoMapper));
                 return _updateableSettablesDict[value];
             }
         }
@@ -113,7 +117,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
             var closedType = typeof(DbSetCacheAddable<>).MakeGenericType(propRealType);
             var ctorDict = closedType
                 .GetConstructors()
-                .FirstOrDefault(c => c.GetParameters()[4].ParameterType == typeof(List<Include>));
+                .FirstOrDefault(c => c.GetParameters()[5].ParameterType == typeof(List<Include>));
             var cacheAddable = ctorDict!.Invoke([
                 DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, nextIncludes, null, null
             ]);
@@ -154,8 +158,8 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                                              Options.ForeignKeyPattern, Options.ForeignKeyTypeReplacer) ??
                                          throw new InvalidOperationException("Foreign key property not found.");
                     var foreignKeyDtoProp = DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), foreignKeyProp)
-                        ?? throw new InvalidOperationException(
-                            $"Couldn't find Property: {foreignKeyProp.Name} in dto: {typeof(TDto).Name}");
+                                            ?? throw new InvalidOperationException(
+                                                $"Couldn't find Property: {foreignKeyProp.Name} in dto: {typeof(TDto).Name}");
                     var primaryKeyValue = dtoPrimaryKeyProp.GetValue(newValue);
 
                     //Setting foreign keys for added values
@@ -192,13 +196,16 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                     ]) as IAddRemoveExecutable)!;
 
             if (updateRangeNewObjects.Count > 0 || updateRangeOldObjects.Count > 0)
-                yield return (Activator.CreateInstance(
-                        typeof(UpdateDtoRangeExecutor<,>).MakeGenericType(dtoPropRealType, propRealType),
-                        [
-                            EnumerableHelpers.ConvertToConcreteList(updateRangeNewObjects, dtoPropRealType),
-                            EnumerableHelpers.ConvertToConcreteList(updateRangeOldObjects, dtoPropRealType), cacheUpdatable
-                        ]) as //updateAfterAction
+            {
+                var ctor = typeof(UpdateDtoRangeExecutor<,>).MakeGenericType(dtoPropRealType, propRealType)
+                    .GetConstructors()[0];
+                yield return (ctor.Invoke([
+                        EnumerableHelpers.ConvertToConcreteList(updateRangeNewObjects, dtoPropRealType),
+                        EnumerableHelpers.ConvertToConcreteList(updateRangeOldObjects, dtoPropRealType),
+                        cacheUpdatable
+                    ]) as //updateAfterAction
                     IAddRemoveExecutable)!;
+            }
         }
 
         IEnumerable<IAddRemoveExecutable> HandleNotPrimitive(PropertyInfo prop)
@@ -226,7 +233,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
             var closedType = typeof(DbSetCacheAddable<>).MakeGenericType(propRealType);
             var ctorDict = closedType
                 .GetConstructors()
-                .FirstOrDefault(c => c.GetParameters()[4].ParameterType == typeof(List<Include>));
+                .FirstOrDefault(c => c.GetParameters()[5].ParameterType == typeof(List<Include>));
             var cacheAddable = ctorDict!.Invoke([
                 DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, nextIncludes, null, null
             ]);
@@ -267,7 +274,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                     if (prop.GetAttribute<RemoveCascadeAttribute>() is not null)
                     {
                         removeRangeObjects.Add(notNullOldValue);
-                        foreignKeyUpdates.Add((foreignKeyDtoProp, key!, newValue));
+                        foreignKeyUpdates.Add((foreignKeyProp, foreignKeyDtoProp, key!, newValue));
                     }
                 }
                 else if (newPropValue is { } notNullNewValue &&
@@ -285,8 +292,8 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                                                  Options.ForeignKeyTypeReplacer) ??
                                              throw new InvalidOperationException("Foreign key property not found.");
                         var foreignKeyDtoProp = DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), foreignKeyProp)
-                            ?? throw new InvalidOperationException(
-                                $"Couldn't find Foreign Key Property: {foreignKeyProp.Name} in dto: {typeof(TDto).Name}");
+                                                ?? throw new InvalidOperationException(
+                                                    $"Couldn't find Foreign Key Property: {foreignKeyProp.Name} in dto: {typeof(TDto).Name}");
                         foreignKeyDtoProp.SetValue(newValue, primaryKeyValues[indexInAddedValues]);
                     };
                 }
@@ -299,8 +306,8 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
 
             if (foreignKeyUpdates.Count > 0)
             {
-                foreach (var (foreignKeyProp, key, value) in foreignKeyUpdates)
-                    HandlePrimitive(foreignKeyProp, key, value);
+                foreach (var (foreignKeyProp, foreignKeyDtoProp, key, value) in foreignKeyUpdates)
+                    HandlePrimitive(foreignKeyProp, foreignKeyDtoProp, key, value);
 
                 foreach (var (_, val) in _updateableSettablesDict)
                     yield return val;

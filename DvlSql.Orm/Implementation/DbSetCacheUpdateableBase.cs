@@ -42,7 +42,7 @@ internal abstract class DbSetCacheUpdateableBase<T>(
         foreach (var notPrimProp in PropertyHelpers.NotPrimitiveProperties<T>())
         {
             if (!dictIncludes.ContainsKey(notPrimProp))
-                break;
+                continue;
 
             if (notPrimProp.IsIEnumerable())
                 foreach (var item in HandleCollection(notPrimProp))
@@ -101,7 +101,7 @@ internal abstract class DbSetCacheUpdateableBase<T>(
             var closedType = typeof(DbSetCacheAddable<>).MakeGenericType(propRealType);
             var ctorDict = closedType
                 .GetConstructors()
-                .FirstOrDefault(c => c.GetParameters()[4].ParameterType == typeof(List<Include>));
+                .FirstOrDefault(c => c.GetParameters()[5].ParameterType == typeof(List<Include>));
             var cacheAddable = ctorDict!.Invoke([DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, nextIncludes, null, null]);
 
             var cacheUpdatable = Activator.CreateInstance(
@@ -202,7 +202,7 @@ internal abstract class DbSetCacheUpdateableBase<T>(
             var closedType = typeof(DbSetCacheAddable<>).MakeGenericType(propRealType);
             var ctorDict = closedType
                 .GetConstructors()
-                .FirstOrDefault(c => c.GetParameters()[4].ParameterType == typeof(List<Include>));
+                .FirstOrDefault(c => c.GetParameters()[5].ParameterType == typeof(List<Include>));
             var cacheAddable = ctorDict!.Invoke([DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, nextIncludes, null, null]);
 
             var cacheUpdatable = Activator.CreateInstance(

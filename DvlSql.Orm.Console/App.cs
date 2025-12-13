@@ -21,8 +21,9 @@ public class App
 
         // await Delete();
 
-        var k = await Select();
-        System.Console.WriteLine(k);
+        // var k = await Select();
+        // System.Console.WriteLine(k);
+        await UpdateWithDto();
 
         async Task<List<PersonDto?>> Select()
         {
@@ -191,6 +192,39 @@ public class App
                 ])
                 .Include(p => p.Country)
                 .Include(p => p.Address)
+                .Include(p => p.PhoneNumbers)
+                .ExecuteAsync();
+
+            // await context.Countries.Add(new Country() { Name = "Nikaragua", Density = 500_000})
+            //     .ExecuteAsync();
+        }
+        
+        async Task UpdateWithDto()
+        {
+            await context.Persons.UpdateRange([
+                    new PersonDto()
+                    {
+                        Id = 117, Name = "David", Age = 32,
+                        PhoneNumbers =
+                        [
+                            new() { IsDefault = true, PersonId = 117, ForWork = false, Value = "NewPhoneNumber" },
+                            new() { Id = 34, IsDefault = true, PersonId = 117, ForWork = false, Value = "UpdatedPhoneNumber" }
+                        ]
+                    },
+                    new()
+                    {
+                        Id = 118, Name = "Lasha", Age = -3
+                    },
+                    new()
+                    {
+                        Name = "AddedName", Age = 32,
+                        PhoneNumbers =
+                        [
+                            new() { IsDefault = true, ForWork = true, Value = "123123123" },
+                            new() { IsDefault = false, ForWork = false, Value = "222222" }
+                        ]
+                    },
+                ])
                 .Include(p => p.PhoneNumbers)
                 .ExecuteAsync();
 

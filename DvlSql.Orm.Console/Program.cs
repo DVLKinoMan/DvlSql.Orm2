@@ -83,7 +83,7 @@ using DvlSql.Orm.SqlServer;
 //     .Include(us => us.Cards).ThenInclude(c => c.User).ThenInclude(c => c.Cards)
 //     .ExecuteAsync();
 
-bool useFirst = true;
+bool useFirst = false;
 string connString = useFirst
     ? "Server=localhost;User ID=sa;Password=xxxxxxxxxxx;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true"
     : "Server=xxxxxxxxxxxxxxx\\LOCALHOST;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true; Integrated Security=True;";
