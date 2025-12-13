@@ -23,6 +23,8 @@ public class App
 
         // var k = await Select();
         // System.Console.WriteLine(k);
+        // await UpdateWithDto();
+        // await Update();
         await UpdateWithDto();
 
         async Task<List<PersonDto?>> Select()
@@ -167,26 +169,35 @@ public class App
             await context.Persons.UpdateRange([
                     new()
                     {
-                        Id = 63, Name = "david3", Age = 22, CountryId = 125,
-                        Country = new Country() { Id = 125, Name = "NewGeorgia", Density = 22_000_000 },
+                        Id = 143, Name = "david3", Age = 332, CountryId = 152,
+                        Country = new Country() { Id = 152, Name = "NewGeorgia", Density = 22_000_000 },
                         PhoneNumbers =
                         [
-                            new() { Id = 10, IsDefault = true, PersonId = 63, IsWorkPhone = false, Value = "123123123" }
+                            new() { Id = 37, IsDefault = true, PersonId = 143, IsWorkPhone = false, Value = "updatedphonenumber" }
                         ]
                     },
                     new()
                     {
-                        Id = 64, Name = "Lasha", Age = -3, CountryId = 123,
-                        Country = new Country() { Id = 123, Name = "UpdatedFrance", Density = 21_000_000 }
+                        Id = 144, Name = "Lasha", Age = -3, CountryId = 153,
+                        Country = new Country() { Id = 153, Name = "UpdatedFrance", Density = 21_000_000 }
                     },
                     new()
                     {
-                        Id = 65, Name = "GeorgeWithRemovedCountry", Age = 32, AddressId = 40,
-                        Address = new Address() { Id = 40, City = "Berlin", Street = "streetdavid", Zip = "suzana" },
+                        Id = 145, Name = "GeorgeWithRemovedCountry", Age = 32, AddressId = 76,
+                        Address = new Address() { Id = 76, City = "Berlin", Street = "streetdavid", Zip = "suzana" },
                         PhoneNumbers =
                         [
-                            new() { Id = 11, PersonId = 65, IsDefault = true, IsWorkPhone = true, Value = "123123123" },
-                            new() { Id = 12, IsDefault = false, PersonId = 65, IsWorkPhone = false, Value = "222222" }
+                            new() { Id = 40, PersonId = 145, IsDefault = true, IsWorkPhone = true, Value = "123123123" },
+                            new() { IsDefault = false, PersonId = 145, IsWorkPhone = false, Value = "AddedPhone" }
+                        ]
+                    },
+                    new()
+                    {
+                        Name = "addedname", Age = 32, AddressId = 76,
+                        Address = new Address() { City = "Berlin", Street = "streetdavid", Zip = "suzana" },
+                        PhoneNumbers =
+                        [
+                            new() { IsDefault = false, IsWorkPhone = false, Value = "AddedPhone" }
                         ]
                     },
                 ])
@@ -204,16 +215,16 @@ public class App
             await context.Persons.UpdateRange([
                     new PersonDto()
                     {
-                        Id = 117, Name = "David", Age = 32,
+                        Id = 143, Name = "David", Age = 32,
                         PhoneNumbers =
                         [
-                            new() { IsDefault = true, PersonId = 117, ForWork = false, Value = "NewPhoneNumber" },
-                            new() { Id = 34, IsDefault = true, PersonId = 117, ForWork = false, Value = "UpdatedPhoneNumber" }
+                            new() { IsDefault = true, PersonId = 143, ForWork = false, Value = "NewPhoneNumber" },
+                            new() { Id = 37, IsDefault = true, PersonId = 143, ForWork = false, Value = "UpdatedPhoneNumber" }
                         ]
                     },
                     new()
                     {
-                        Id = 118, Name = "Lasha", Age = -3
+                        Id = 144, Name = "Lasha", Age = -3
                     },
                     new()
                     {

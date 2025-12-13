@@ -66,13 +66,15 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
     public IIncludeExecutable<T> Add<TDto>(TDto value) where TDto : DvlDtoBase<T>
     {
         InsertExpressionBuilder.VisitAdd(value);
-        return this;
+        return new DbSetCacheDtoAddable<TDto, T>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, Includes,
+            InsertExpressionBuilder);
     }
 
     public IIncludeExecutable<T> AddRange<TDto>(IEnumerable<TDto> values) where TDto : DvlDtoBase<T>
     {
         InsertExpressionBuilder.VisitAddRange(values);
-        return this;
+        return new DbSetCacheDtoAddable<TDto, T>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, Includes,
+            InsertExpressionBuilder);
     }
 
     public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = default,
