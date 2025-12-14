@@ -1,18 +1,27 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Reflection;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DvlSql.Orm.SqlServer;
 
 public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddDvlSqlMS<T>(this IServiceCollection services,
-        DvlSqlDbContextOptions options)
+        DvlSqlDbContextOptions options,
+        params Assembly[] assembliesToScan)
         where T : DvlSqlDbContext
     {
         services.AddSingleton(options);
         services.AddSingleton<IDvlSqlCache, InternalCache>();
         services.AddScoped<INameProvider, NameProvider>();
         services.AddSingleton(IDtoMapper.CreateDefault());
-        services.AddDvlSqlMS(new DvlSqlOptions { ConnectionString = options.ConnectionString });
+        services.AddDvlSqlMS(new DvlSqlOptions { ConnectionString = options.ConnectionString }); 
+        services.Configure<DvlSqlDtoOptions>(o =>
+        {
+            foreach (var a in assembliesToScan)
+                o.AssembliesToScan.Add(a);
+        });
+
+        services.AddHostedService<DtoCacheWarmupHostedService>();
         services.AddScoped<T>();
         return services;
     }

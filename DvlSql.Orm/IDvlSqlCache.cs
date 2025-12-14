@@ -9,4 +9,8 @@ public interface IDvlSqlCache
     string GetTableName(Type type);
 
     void AddTableName(PropertyInfo property);
+    
+    void AddDto(Type dtoType, Type entityType);
+    
+    bool TryGetEntity(Type dtoType, out Type entityType);
 }
