@@ -39,19 +39,6 @@ internal class DbSetCacheDtoAddable<TDto, T> : IIncludeExecutable<T>
         LastIncludedKey = lastIncludedKey;
     }
 
-    // public DbSetCacheDtoAddable(IDvlSql sql, IDvlSqlCache cache, INameProvider nameProvider,
-    //     DvlSqlDbContextOptions options,
-    //     IDtoMapper dtoMapper,
-    //     List<Include> includes,
-    //     IInsertExpressionBuilder<T>? insertExpressionBuilder = null,
-    //     string? lastIncludedKey = null) : this(sql, cache, nameProvider, options, dtoMapper,
-    //     (Dictionary<string, Include>?)null,
-    //     insertExpressionBuilder, lastIncludedKey)
-    // {
-    //     Includes = includes.ToDictionary(inc =>
-    //         GenerateIncludeKey(inc.PropertyInfo.Name)); // Inside includes will not be in this dictionary keys
-    // }
-
     public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = default,
         CancellationToken cancellationToken = default)
     {
@@ -69,7 +56,7 @@ internal class DbSetCacheDtoAddable<TDto, T> : IIncludeExecutable<T>
         {
             result = [];
             foreach (var executable in GetExecutableCollection(
-                         EnumerableHelpers.ConvertToObjectList(InsertExpressionBuilder.DtoValues),
+                         InsertExpressionBuilder.DtoValues,
                          TypeHelpers.GetRealType(typeof(TDto)),
                          TypeHelpers.GetRealType(typeof(T)),
                          Includes.Values.Where(inc => inc.IsRoot).ToList(),

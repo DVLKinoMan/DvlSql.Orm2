@@ -7,6 +7,7 @@ namespace DvlSql.Orm;
 public interface IDeleteExpressionBuilder<T> where T : DvlSqlEntityBase
 {
     List<T> Values { get; }
+    public List<object> DtoValues { get; }
     DvlSqlBinaryExpression WhereExpression { get; }
 
     static IDeleteExpressionBuilder<T> CreateDefault(IDvlSql dvlSql, IDvlSqlCache dvlSqlCache,
@@ -22,6 +23,7 @@ public interface IDeleteExpressionBuilder<T> where T : DvlSqlEntityBase
     void VisitWhere(IEnumerable<object> keys);
     void VisitWhere(PropertyInfo prop, IEnumerable<object> keys);
     void SetValues(List<T> values);
+    void SetDtoValues(List<object> values);
 
     Task<List<object>> ExecuteAsync(IDvlSqlConnection connection,
         int? timeout = default,

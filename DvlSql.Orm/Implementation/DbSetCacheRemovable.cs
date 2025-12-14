@@ -230,9 +230,9 @@ internal class DbSetCacheRemovableThenIncludable<T1, T2>(
     IDtoMapper dtoMapper,
     DvlSqlDbContextOptions options,
     IThenIncludable<T1, T2> thenIncludable,
-    IDeleteExpressionBuilder<T1> insertExpressionBuilder)
+    IDeleteExpressionBuilder<T1> deleteExpressionBuilder)
     : DbSetCacheRemovable<T1>(sql, dvlSqlCache, nameProvider, dtoMapper, options, thenIncludable, null,
-            insertExpressionBuilder),
+            deleteExpressionBuilder),
         IThenIncludeExecutable<T1, T2>
     where T1 : DvlSqlEntityBase
     where T2 : DvlSqlEntityBase

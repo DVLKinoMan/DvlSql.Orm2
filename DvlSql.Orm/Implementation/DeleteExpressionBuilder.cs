@@ -33,6 +33,8 @@ internal class DeleteExpressionBuilder<T>(
             : throw new InvalidOperationException("Primary key property not found");
 
     public List<T> Values { get; private set; } = [];
+    public List<object> DtoValues { get; private set; } = [];
+    
     public DvlSqlBinaryExpression WhereExpression { get; private set; } = EmptyExp();
 
     public void VisitWhere(DvlSqlBinaryExpression binaryExpression)
@@ -99,6 +101,11 @@ internal class DeleteExpressionBuilder<T>(
     public void SetValues(List<T> values)
     {
         Values = values;
+    }
+
+    public void SetDtoValues(List<object> values)
+    {
+        DtoValues = values;
     }
 
     /// <summary>
