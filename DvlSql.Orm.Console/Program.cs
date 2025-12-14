@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using static DvlSql.ExpressionHelpers;
 using DvlSql.Orm.SqlServer;
+using Microsoft.Extensions.Logging;
 
 // string connString =
 //     "Server=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx;User ID=xxxxxxx;Password=xxxxxxxx;Database=xxxxxxxx;TrustServerCertificate=True;MultipleActiveResultSets=true";
@@ -93,6 +94,12 @@ using IHost host = Host.CreateDefaultBuilder(args)
     .ConfigureServices((context, services) =>
     {
         // Add DbContext (scoped by default)
+        services.AddLogging(builder =>
+        {
+            builder.AddConsole();
+            builder.AddDebug();
+            builder.SetMinimumLevel(LogLevel.Debug); // Set minimum level
+        });
         services.AddDvlSqlMS<DbContext>(new DvlSqlDbContextOptions(connString));
 
         // Register app service

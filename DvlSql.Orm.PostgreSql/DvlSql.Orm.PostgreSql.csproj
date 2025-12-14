@@ -11,7 +11,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="DvlSql.PostgreSql" Version="0.0.1" />
+      <PackageReference Include="DvlSql.PostgreSql" Version="0.0.2" />
     </ItemGroup>
 
 </Project>
