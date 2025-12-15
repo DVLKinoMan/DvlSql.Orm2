@@ -8,7 +8,7 @@ namespace DvlSql.Orm.Implementation;
 internal class FullSelectExpressionBuilder(
         string tableName,
         INameProvider nameProvider,
-        IDtoMapper mapper)
+        IDvlSqlCache cache)
     // Dictionary<PropertyInfo, Include>? includes = null)
     : IFullSelectExpressionBuilder
 {
@@ -99,7 +99,7 @@ internal class FullSelectExpressionBuilder(
         }
 
         foreach (var dtoPropertyInfo in PropertyHelpers.PrimitiveProperties<TDto>())
-            if (mapper.TryGetEntityProperty<TDto, T>(dtoPropertyInfo, out var entityPropertyInfo))
+            if (cache.TryGetEntityProperty(typeof(TDto), dtoPropertyInfo, out var entityPropertyInfo))
                 yield return AsExp($"{exp.MemberName}.{_nameProvider.GetPrimitiveMemberName(entityPropertyInfo)}",
                     dtoPropertyInfo.GetPropertyName() ?? dtoPropertyInfo.Name);
     }
@@ -152,13 +152,12 @@ internal class FullSelectExpressionBuilder(
 
         //todo maybe don't need nameprovider here
         foreach (var dtoPropertyInfo in dtoPropertyRealType.PrimitiveProperties())
-            if (mapper.TryGetEntityProperty(dtoPropertyRealType, entityRealType, dtoPropertyInfo,
-                    out var entityPropertyInfo))
+            if (cache.TryGetEntityProperty(dtoPropertyRealType, dtoPropertyInfo, out var entityPropertyInfo))
                 yield return AsExp(_nameProvider.GetName(include.Entity, entityPropertyInfo),
                     dtoPropertyInfo.GetPropertyName() ?? dtoPropertyInfo.Name);
 
         foreach (var nextInclude in include.NextIncludes.Where(inc => !inc.IsRoot))
-            if (mapper.GetDtoPropertyForEntityProperty(dtoPropertyRealType, nextInclude.PropertyInfo)?.GetRealType() is
+            if (cache.TryGetDtoProperty(dtoPropertyRealType, nextInclude.PropertyInfo, out var dtoProperty) && dtoProperty.GetRealType() is
                 { } nextIncludeRealType)
                 foreach (var memberName in GetMemberNamesForDto(nextIncludeRealType, nextInclude))
                     yield return memberName;
@@ -309,8 +308,9 @@ internal class FullSelectExpressionBuilder(
     {
         _fullSelect.Select.AddRange(includes.SelectMany(inc =>
         {
-            var dtoPropertyRealType = mapper.GetDtoPropertyForEntityProperty(dtoType, inc.PropertyInfo)?.GetRealType()
-                                      ?? throw new InvalidOperationException("Property was not found in dto");
+            var dtoPropertyRealType = cache.TryGetDtoProperty(dtoType, inc.PropertyInfo, out var dtoProperty)
+                  ? dtoProperty.GetRealType()
+                  : throw new InvalidOperationException("Property was not found in dto");
             return GetMemberNamesForDto(dtoPropertyRealType, inc).ToArray();
         }));
     }

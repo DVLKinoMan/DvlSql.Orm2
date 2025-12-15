@@ -93,6 +93,33 @@ internal class InternalCache(DvlSqlDbContextOptions options) : IDvlSqlCache
     public bool TryGetDtoProperty(Type dtoType, PropertyInfo entityProperty, out PropertyInfo dtoProperty) =>
         _entityPropertyToDtoProperties[dtoType].TryGetValue(entityProperty, out dtoProperty!);
 
+    public List<PropertyInfo> GetDtoEntityPrimitiveProperties<TDto>() =>
+        GetDtoEntityPrimitiveProperties(typeof(TDto));
+
+    public PropertyInfo GetEntityProperty<TDto>(PropertyInfo dtoProperty) =>
+        GetEntityProperty(typeof(TDto), dtoProperty);
+    
+    public PropertyInfo GetDtoProperty<TDto>(PropertyInfo entityProperty) =>
+        GetDtoProperty(typeof(TDto), entityProperty);
+    
+    public List<PropertyInfo> GetDtoEntityPrimitiveProperties(Type dtoType) =>
+        TryGetDtoEntityPrimitiveProperties(dtoType, out var primitiveProperties)
+            ? primitiveProperties
+            : throw new InvalidOperationException(
+                $"Entity Primitive properties for dto - {dtoType} was not found");
+
+    public PropertyInfo GetEntityProperty(Type dtoType, PropertyInfo dtoProperty) =>
+        TryGetEntityProperty(dtoType, dtoProperty, out var entityProperty)
+            ? entityProperty
+            : throw new InvalidOperationException(
+                $"Entity Property for dto property - {dtoProperty.Name} was not found");
+    
+    public PropertyInfo GetDtoProperty(Type dtoType, PropertyInfo entityProperty) =>
+        TryGetDtoProperty(dtoType, entityProperty, out var dtoProperty)
+            ? dtoProperty
+            : throw new InvalidOperationException(
+                $"Dto Property for dto property - {entityProperty.Name} was not found");
+
     private string WrapInBracketsIfNeeded(string name, bool? forceBrackets = null) =>
         forceBrackets == false
             ? name

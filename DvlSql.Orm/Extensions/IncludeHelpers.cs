@@ -137,7 +137,7 @@ internal static class IncludeHelpers
     /// <param name="secondaryIncludes"></param>
     /// <param name="instance"></param>
     /// <param name="dvlSql"></param>
-    /// <param name="dtoMapper"></param>
+    /// <param name="cache"></param>
     /// <param name="timeout"></param>
     /// <param name="token"></param>
     /// <typeparam name="T"></typeparam>
@@ -145,12 +145,12 @@ internal static class IncludeHelpers
     public static async Task SetSecondaryIncludeResultsForDto<TDto, T>(this IEnumerable<Include> secondaryIncludes,
         TDto instance,
         IDvlSql dvlSql,
-        IDtoMapper dtoMapper,
+        IDvlSqlCache cache,
         int? timeout = null,
         CancellationToken token = default)
         where TDto : DvlDtoBase<T>
         where T : DvlSqlEntityBase =>
-        await SetSecondaryIncludeResultsForDto<TDto, T>(secondaryIncludes, [instance], dvlSql, dtoMapper, timeout,
+        await SetSecondaryIncludeResultsForDto<TDto, T>(secondaryIncludes, [instance], dvlSql, cache, timeout,
             token);
 
     /// <summary>
@@ -159,7 +159,7 @@ internal static class IncludeHelpers
     /// <param name="secondaryIncludes"></param>
     /// <param name="instances"></param>
     /// <param name="dvlSql"></param>
-    /// <param name="dtoMapper"></param>
+    /// <param name="cache"></param>
     /// <param name="timeout"></param>
     /// <param name="token"></param>
     /// <typeparam name="T"></typeparam>
@@ -168,7 +168,7 @@ internal static class IncludeHelpers
     public static async Task SetSecondaryIncludeResultsForDto<TDto, T>(this IEnumerable<Include> secondaryIncludes,
         List<TDto?> instances,
         IDvlSql dvlSql,
-        IDtoMapper dtoMapper,
+        IDvlSqlCache cache,
         int? timeout = null,
         CancellationToken token = default)
         where TDto : DvlDtoBase<T>
@@ -186,7 +186,7 @@ internal static class IncludeHelpers
         {
             foreach (var include in includes)
             {
-                var includeInstances = include.GetInstancesOfIncludeForDto(actualInstances, dtoMapper);
+                var includeInstances = include.GetInstancesOfIncludeForDto(actualInstances, cache);
                 if (includeInstances.Count == 0)
                     continue;
 
@@ -197,14 +197,11 @@ internal static class IncludeHelpers
                 var (type1Prop, type2Prop) =
                     EntityRelationshipHelper.GetRelationshipProperties(entityType, include.Entity.Type);
 
-                var type1DtoProp = dtoMapper.GetDtoPropertyForEntityProperty(dtoType, type1Prop)
-                                   ?? throw new InvalidOperationException(
-                                       $"Could not find Entity Property: {type1Prop.Name} in Dto Type: {dtoType}");
+                var type1DtoProp = cache.GetDtoProperty(dtoType, type1Prop);
 
                 var instancesDict = includeInstances.ToDictionaryList(i => type1DtoProp.GetValue(i)!.ToString()!);
 
-                var dtoProperty = dtoMapper.GetDtoPropertyForEntityProperty(dtoType, include.PropertyInfo)
-                                  ?? throw new InvalidOperationException("Property was not found in dto");
+                var dtoProperty = cache.GetDtoProperty(dtoType, include.PropertyInfo);
                 var dtoPropertyRealType = dtoProperty.GetRealType();
 
                 await BuildSelectAndExecute(
@@ -215,7 +212,7 @@ internal static class IncludeHelpers
                     builder => builder.GetFullSelect().ExecuteAsync(dvlSql,
                         executable => executable.ToListAsync(
                             RecordReaderFunc(dtoPropertyRealType,
-                                GetOrderedIncludedPropertiesForDtoRecord(dtoType, dtoMapper, include).ToList()),
+                                GetOrderedIncludedPropertiesForDtoRecord(dtoType, cache, include).ToList()),
                             timeout,
                             CommandBehavior.Default, token)),
                     list => SetIncludePropertyToInstances(dtoProperty, dtoPropertyRealType, instancesDict, list,
@@ -252,8 +249,7 @@ internal static class IncludeHelpers
             List<object?> result,
             PropertyInfo type2Prop)
         {
-            var dtoType2Prop = dtoMapper.GetDtoPropertyForEntityProperty(dtoPropRealType, type2Prop)
-                               ?? throw new InvalidOperationException("Property was not found in dto");
+            var dtoType2Prop = cache.GetDtoProperty(dtoPropRealType, type2Prop);
 
             foreach (var gr in result.GroupBy(g => dtoType2Prop.GetValue(g)!.ToString()!))
             {
@@ -286,17 +282,17 @@ internal static class IncludeHelpers
         }
     }
 
-    public static IEnumerable<PropertyInfo> GetOrderedIncludedPropertiesForDtoRecord(Type dtoType, IDtoMapper mapper,
+    public static IEnumerable<PropertyInfo> GetOrderedIncludedPropertiesForDtoRecord(Type dtoType, IDvlSqlCache cache,
         params Include[] includes)
     {
         foreach (var include in includes)
         {
-            var dtoProp = mapper.GetDtoPropertyForEntityProperty(dtoType, include.PropertyInfo);
+            var dtoProp = cache.GetDtoProperty(dtoType, include.PropertyInfo);
             //tocheck maybe this will not work in future
             if (!include.IsRoot || include.Depth == 0)
                 yield return dtoProp;
             foreach (var nextInclude in include.NextIncludes.Where(inc => !inc.IsRoot))
-            foreach (var prop in GetOrderedIncludedPropertiesForDtoRecord(dtoProp.GetRealType(), mapper, nextInclude))
+            foreach (var prop in GetOrderedIncludedPropertiesForDtoRecord(dtoProp.GetRealType(), cache, nextInclude))
                 yield return prop;
         }
     }
@@ -358,10 +354,11 @@ internal static class IncludeHelpers
     /// </summary>
     /// <param name="include"></param>
     /// <param name="dtoInstances"></param>
-    /// <param name="dtoMapper"></param>
+    /// <param name="cache"></param>
     /// <returns></returns>
     private static List<object> GetInstancesOfIncludeForDto(this Include include, List<object> dtoInstances,
-        IDtoMapper dtoMapper)
+        
+        IDvlSqlCache cache)
     {
         var currObjects = dtoInstances.ToList();
 
@@ -375,10 +372,7 @@ internal static class IncludeHelpers
             if (currObjects.Count == 0)
                 break;
 
-            var dtoProp = dtoMapper.GetDtoPropertyForEntityProperty(currObjects[0].GetType().GetRealType(), prop);
-
-            if (dtoProp is null)
-                break;
+            var dtoProp = cache.GetDtoProperty(currObjects[0].GetType().GetRealType(), prop);
 
             foreach (var currObject in currObjects)
             {

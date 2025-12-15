@@ -6,7 +6,7 @@ namespace DvlSql.Orm;
 public interface IFullSelectExpressionBuilder
 {
     static IFullSelectExpressionBuilder GetDefaultImpl(Type type, IDvlSqlCache cache, INameProvider nameProvider, IDtoMapper mapper) =>
-        new FullSelectExpressionBuilder(cache.GetTableName(type), nameProvider, mapper);
+        new FullSelectExpressionBuilder(cache.GetTableName(type), nameProvider, cache);
 
     DvlSqlFullSelectExpression GetFullSelect();
     void AddAliasToFrom(DvlSqlAsExpression alias);

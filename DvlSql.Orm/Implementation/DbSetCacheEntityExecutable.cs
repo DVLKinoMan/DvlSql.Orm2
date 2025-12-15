@@ -23,7 +23,7 @@ internal partial class DbSetCache<T>
             executable =>
                 executable.ToListAsync(
                     RecordReaderFunc<TDto>(IncludeHelpers
-                        .GetOrderedIncludedPropertiesForDtoRecord(typeof(TDto), DtoMapper, includes.ToArray())
+                        .GetOrderedIncludedPropertiesForDtoRecord(typeof(TDto), DvlSqlCache, includes.ToArray())
                         .ToList()),
                     timeout, CommandBehavior.Default, token));
 
@@ -33,7 +33,7 @@ internal partial class DbSetCache<T>
         if (ReverseOrdering)
             result.Reverse();
 
-        await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, T>(result, DvlSql, DtoMapper, timeout, token);
+        await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, T>(result, DvlSql, DvlSqlCache, timeout, token);
 
         return result;
     }
@@ -54,7 +54,7 @@ internal partial class DbSetCache<T>
                 executable =>
                     executable.FirstOrDefaultAsync(
                         RecordReaderFunc<TDto>(IncludeHelpers
-                            .GetOrderedIncludedPropertiesForDtoRecord(typeof(TDto), DtoMapper, includes.ToArray())
+                            .GetOrderedIncludedPropertiesForDtoRecord(typeof(TDto), DvlSqlCache, includes.ToArray())
                             .ToList()),
                         timeout, token));
 
@@ -62,7 +62,7 @@ internal partial class DbSetCache<T>
         // .GetEntityIncludes<T>();
 
         if (result != null)
-            await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, T>(result, DvlSql, DtoMapper, timeout,
+            await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, T>(result, DvlSql, DvlSqlCache, timeout,
                 token);
 
         return result;
@@ -84,7 +84,7 @@ internal partial class DbSetCache<T>
                 executable =>
                     executable.FirstAsync(
                         RecordReaderFunc<TDto>(IncludeHelpers
-                            .GetOrderedIncludedPropertiesForDtoRecord(typeof(TDto), DtoMapper, includes.ToArray())
+                            .GetOrderedIncludedPropertiesForDtoRecord(typeof(TDto), DvlSqlCache, includes.ToArray())
                             .ToList()),
                         timeout, token));
 
@@ -92,7 +92,7 @@ internal partial class DbSetCache<T>
         // .GetEntityIncludes<T>();
 
         if (result != null)
-            await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, T>(result, DvlSql, DtoMapper, timeout,
+            await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, T>(result, DvlSql, DvlSqlCache, timeout,
                 token);
 
         return result;

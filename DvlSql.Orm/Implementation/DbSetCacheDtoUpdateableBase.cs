@@ -24,9 +24,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
         List<Include> includes)
     {
         var primaryKeyProp = EntityRelationshipHelper.GetPrimaryKeyProperty<T>(Options.PrimaryKeyPattern);
-        var dtoPrimaryKeyProp = DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), primaryKeyProp)
-                                ?? throw new InvalidOperationException(
-                                    $"Couldn't find Primary Key Property in dto: {typeof(TDto).Name}");
+        var dtoPrimaryKeyProp = DvlSqlCache.GetDtoProperty<TDto>(primaryKeyProp);
         var (newValuesToAdd, newValuesToUpdate) = newValues
             .Select(n => (Key: dtoPrimaryKeyProp.GetValue(n), Value: n))
             .PartitionByPredicate(n => TypeHelpers.IsDefaultTypeValue(n.Key));
@@ -59,7 +57,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
         }
 
         foreach (var dtoPrimProp in PropertyHelpers.PrimitiveProperties<TDto>())
-            if (DtoMapper.TryGetEntityProperty<TDto, T>(dtoPrimProp, out var entityProp))
+            if (DvlSqlCache.TryGetEntityProperty(typeof(TDto), dtoPrimProp, out var entityProp))
                 foreach (var (key, newValue) in newValuesToUpdate)
                     if (!foreignKeyUpdates.Contains((entityProp, dtoPrimProp, key!, newValue)))
                         HandlePrimitive(entityProp, dtoPrimProp, key!, newValue);
@@ -100,13 +98,9 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
             var propPrimaryKeyProp =
                 EntityRelationshipHelper.GetPrimaryKeyProperty(propRealType, Options.PrimaryKeyPattern);
             var nextIncludes = dictIncludes.TryGetValue(prop, out var include) ? include.NextIncludes : null;
-            var dtoProp = DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), prop)
-                          ?? throw new InvalidOperationException(
-                              $"Couldn't find Property: {prop.Name} in dto: {typeof(TDto).Name}");
+            var dtoProp = DvlSqlCache.GetDtoProperty<TDto>(prop);
             var dtoPropRealType = PropertyHelpers.GetRealType(dtoProp);
-            var dtoPropPrimaryKeyProp = DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), propPrimaryKeyProp)
-                                        ?? throw new InvalidOperationException(
-                                            $"Couldn't find Primary Key Property: {propPrimaryKeyProp.Name} in dto: {typeof(TDto).Name}");
+            var dtoPropPrimaryKeyProp = DvlSqlCache.GetDtoProperty<TDto>(propPrimaryKeyProp);
 
             var cacheRemovable = Activator.CreateInstance(
                 typeof(DbSetCacheRemovable<>).MakeGenericType(propRealType),
@@ -157,9 +151,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                     var foreignKeyProp = EntityRelationshipHelper.GetForeignKeyProperty(propRealType, typeof(T),
                                              Options.ForeignKeyPattern, Options.ForeignKeyTypeReplacer) ??
                                          throw new InvalidOperationException("Foreign key property not found.");
-                    var foreignKeyDtoProp = DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), foreignKeyProp)
-                                            ?? throw new InvalidOperationException(
-                                                $"Couldn't find Property: {foreignKeyProp.Name} in dto: {typeof(TDto).Name}");
+                    var foreignKeyDtoProp = DvlSqlCache.GetDtoProperty<TDto>(foreignKeyProp);
                     var primaryKeyValue = dtoPrimaryKeyProp.GetValue(newValue);
 
                     //Setting foreign keys for added values
@@ -216,13 +208,9 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
             var propPrimaryKeyProp =
                 EntityRelationshipHelper.GetPrimaryKeyProperty(propRealType, Options.PrimaryKeyPattern);
             var nextIncludes = dictIncludes.TryGetValue(prop, out var include) ? include.NextIncludes : null;
-            var dtoProp = DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), prop)
-                          ?? throw new InvalidOperationException(
-                              $"Couldn't find Property: {prop.Name} in dto: {typeof(TDto).Name}");
+            var dtoProp = DvlSqlCache.GetDtoProperty<TDto>(prop);
             var dtoPropRealType = PropertyHelpers.GetRealType(dtoProp);
-            var dtoPropPrimaryKeyProp = DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), propPrimaryKeyProp)
-                                        ?? throw new InvalidOperationException(
-                                            $"Couldn't find Primary Key Property: {propPrimaryKeyProp.Name} in dto: {typeof(TDto).Name}");
+            var dtoPropPrimaryKeyProp = DvlSqlCache.GetDtoProperty<TDto>(propPrimaryKeyProp);
 
             var cacheRemovable = Activator.CreateInstance(
                 typeof(DbSetCacheRemovable<>).MakeGenericType(propRealType),
@@ -265,9 +253,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                                              Options.ForeignKeyPattern,
                                              Options.ForeignKeyTypeReplacer) ??
                                          throw new InvalidOperationException("Foreign key property not found.");
-                    var foreignKeyDtoProp = DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), foreignKeyProp)
-                                            ?? throw new InvalidOperationException(
-                                                $"Couldn't find Foreign Key Property {foreignKeyProp.Name} in dto: {typeof(TDto).Name}");
+                    var foreignKeyDtoProp = DvlSqlCache.GetDtoProperty<TDto>(foreignKeyProp);
 
                     foreignKeyDtoProp.SetValue(newValue, null);
 
@@ -291,9 +277,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                                                  Options.ForeignKeyPattern,
                                                  Options.ForeignKeyTypeReplacer) ??
                                              throw new InvalidOperationException("Foreign key property not found.");
-                        var foreignKeyDtoProp = DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), foreignKeyProp)
-                                                ?? throw new InvalidOperationException(
-                                                    $"Couldn't find Foreign Key Property: {foreignKeyProp.Name} in dto: {typeof(TDto).Name}");
+                        var foreignKeyDtoProp = DvlSqlCache.GetDtoProperty<TDto>(foreignKeyProp);
                         foreignKeyDtoProp.SetValue(newValue, primaryKeyValues[indexInAddedValues]);
                     };
                 }

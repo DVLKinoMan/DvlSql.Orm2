@@ -27,9 +27,7 @@ internal class DbSetCacheDtoUpdateable<TDto, T>(
         CancellationToken cancellationToken = default)
     {
         var primaryKeyProp = EntityRelationshipHelper.GetPrimaryKeyProperty<T>(Options.PrimaryKeyPattern);
-        var dtoPrimaryKeyProp = DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), primaryKeyProp)
-                                ?? throw new InvalidOperationException(
-                                    $"Couldn't find Primary Key Property in dto: {typeof(TDto).Name}");
+        var dtoPrimaryKeyProp = DvlSqlCache.GetDtoProperty<TDto>(primaryKeyProp);
 
         var oldValues = await includable
             .Where(GetBinaryExpression())

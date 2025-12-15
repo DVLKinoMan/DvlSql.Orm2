@@ -83,13 +83,9 @@ internal class DbSetCacheDtoRemovable<TDto, T>(
                          EntityRelationshipHelper.GetPrimaryKeyProperty(
                              PropertyHelpers.GetRealType(inc.PropertyInfo), Options.PrimaryKeyPattern);
                      var prop = inc.PropertyInfo;
-                     var dtoProp = DtoMapper.GetDtoPropertyForEntityProperty(dtoType, prop)
-                                   ?? throw new InvalidOperationException(
-                                       $"Couldn't find Property: {inc.PropertyInfo.Name} in dto: {dtoType.Name}");
+                     var dtoProp = DvlSqlCache.GetDtoProperty(dtoType, prop);
                      var dtoPrimaryKeyProp =
-                         DtoMapper.GetDtoPropertyForEntityProperty(PropertyHelpers.GetRealType(dtoProp), primaryKeyProp)
-                         ?? throw new InvalidOperationException(
-                             $"Couldn't find Primary Key Property in dto: {typeof(TDto).Name}");
+                         DvlSqlCache.GetDtoProperty(PropertyHelpers.GetRealType(dtoProp), primaryKeyProp);
 
                      var needToDeleteObjects = objects
                          .SelectMany(obj =>
@@ -128,13 +124,9 @@ internal class DbSetCacheDtoRemovable<TDto, T>(
                          EntityRelationshipHelper.GetPrimaryKeyProperty(
                              PropertyHelpers.GetRealType(inc.PropertyInfo), Options.PrimaryKeyPattern);
                      var prop = inc.PropertyInfo;
-                     var dtoProp = DtoMapper.GetDtoPropertyForEntityProperty(dtoType, prop)
-                                   ?? throw new InvalidOperationException(
-                                       $"Couldn't find Property: {inc.PropertyInfo.Name} in dto: {dtoType.Name}");
+                     var dtoProp = DvlSqlCache.GetDtoProperty(dtoType, prop);
                      var dtoPrimaryKeyProp =
-                         DtoMapper.GetDtoPropertyForEntityProperty(PropertyHelpers.GetRealType(dtoProp), primaryKeyProp)
-                         ?? throw new InvalidOperationException(
-                             $"Couldn't find Primary Key Property in dto: {typeof(TDto).Name}");
+                         DvlSqlCache.GetDtoProperty(PropertyHelpers.GetRealType(dtoProp), primaryKeyProp);
 
                      var needToDeleteObjects = objects
                          .Select<object, (object? Value, object? PrimaryKey)>(obj =>

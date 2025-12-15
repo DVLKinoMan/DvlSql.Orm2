@@ -67,9 +67,7 @@ internal class DbSetCacheDtoAddable<TDto, T> : IIncludeExecutable<T>
                                  throw new NotSupportedException(
                                      "The Primary Key Property was not found");
                              var dtoPrimaryKeyProp =
-                                 DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), primaryKeyProp)
-                                 ?? throw new InvalidOperationException(
-                                     $"Couldn't find Primary Key Property in dto: {typeof(TDto).Name}");
+                                 DvlSqlCache.GetDtoProperty<TDto>(primaryKeyProp);
 
                              for (int i = 0; i < primaryKeyValues.Count; i++)
                                  dtoPrimaryKeyProp.SetValue(InsertExpressionBuilder.DtoValues[i], primaryKeyValues[i]);
@@ -98,11 +96,9 @@ internal class DbSetCacheDtoAddable<TDto, T> : IIncludeExecutable<T>
                      var primaryKeyProp =
                          EntityRelationshipHelper.GetPrimaryKeyProperty(
                              PropertyHelpers.GetRealType(inc.PropertyInfo), Options.PrimaryKeyPattern);
-                     var dtoPrimaryKeyProp = DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), primaryKeyProp)
-                                             ?? throw new InvalidOperationException(
-                                                 $"Couldn't find Primary Key Property in dto: {typeof(TDto).Name}");
+                     var dtoPrimaryKeyProp = DvlSqlCache.GetDtoProperty<TDto>(primaryKeyProp);
                      var prop = inc.PropertyInfo;
-                     var dtoProp = DtoMapper.GetDtoPropertyForEntityProperty(typeof(TDto), prop)
+                     var dtoProp =DvlSqlCache.GetDtoProperty<TDto>(prop)
                                    ?? throw new InvalidOperationException(
                                        $"Couldn't find Property: {inc.PropertyInfo.Name} in dto: {typeof(TDto).Name}");
 
@@ -133,8 +129,7 @@ internal class DbSetCacheDtoAddable<TDto, T> : IIncludeExecutable<T>
                                                       throw new NotSupportedException(
                                                           "The Foreign Key Property was not found");
                                  var dtoForeignKeyProp =
-                                     DtoMapper.GetDtoPropertyForEntityProperty(dtoType, foreignKeyProp)
-                                     ?? throw new InvalidOperationException("Foreign key dto property was not found");
+                                     DvlSqlCache.GetDtoProperty(dtoType, foreignKeyProp);
 
                                  for (int i = 0; i < primaryKeyValues.Count; i++)
                                      dtoForeignKeyProp.SetValue(objsNeededToAdd[i].Object, primaryKeyValues[i]);
@@ -157,13 +152,9 @@ internal class DbSetCacheDtoAddable<TDto, T> : IIncludeExecutable<T>
                          EntityRelationshipHelper.GetPrimaryKeyProperty(
                              PropertyHelpers.GetRealType(inc.PropertyInfo), Options.PrimaryKeyPattern);
                      var prop = inc.PropertyInfo;
-                     var dtoProp = DtoMapper.GetDtoPropertyForEntityProperty(dtoType, prop)
-                                   ?? throw new InvalidOperationException(
-                                       $"Couldn't find Property: {inc.PropertyInfo.Name} in dto: {dtoType.Name}");
+                     var dtoProp = DvlSqlCache.GetDtoProperty(dtoType, prop);
                      var dtoPrimaryKeyProp =
-                         DtoMapper.GetDtoPropertyForEntityProperty(PropertyHelpers.GetRealType(dtoProp), primaryKeyProp)
-                         ?? throw new InvalidOperationException(
-                             $"Couldn't find Primary Key Property in dto: {typeof(TDto).Name}");
+                         DvlSqlCache.GetDtoProperty(PropertyHelpers.GetRealType(dtoProp), primaryKeyProp);
                      var dtoTypePrimaryKeyProp =
                          EntityRelationshipHelper.GetPrimaryKeyProperty(dtoType, Options.PrimaryKeyPattern);
 
@@ -188,8 +179,7 @@ internal class DbSetCacheDtoAddable<TDto, T> : IIncludeExecutable<T>
                                           throw new NotSupportedException(
                                               "The Foreign Key Property was not found");
                      var dtoForeignKeyProp =
-                         DtoMapper.GetDtoPropertyForEntityProperty(PropertyHelpers.GetRealType(dtoProp), foreignKeyProp)
-                         ?? throw new InvalidOperationException("Foreign key dto property was not found");
+                         DvlSqlCache.GetDtoProperty(PropertyHelpers.GetRealType(dtoProp), foreignKeyProp);
 
                      for (int i = 0; i < needToAddObjects.Count; i++)
                          dtoForeignKeyProp.SetValue(needToAddObjects[i].Value, needToAddObjects[i].ForeignKey);
