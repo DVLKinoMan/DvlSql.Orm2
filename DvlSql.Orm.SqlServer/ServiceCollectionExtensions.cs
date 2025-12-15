@@ -13,7 +13,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton(options);
         services.AddSingleton<IDvlSqlCache, InternalCache>();
         services.AddScoped<INameProvider, NameProvider>();
-        services.AddSingleton(IDtoMapper.CreateDefault());
+        services.AddSingleton<IDtoMapper, InternalDtoMapper>();
         services.AddDvlSqlMS(new DvlSqlOptions { ConnectionString = options.ConnectionString }); 
         services.Configure<DvlSqlDtoOptions>(o =>
         {

@@ -3,9 +3,9 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using DvlSql.Orm.Extensions;
 
-namespace DvlSql.Orm.Implementation;
+namespace DvlSql.Orm.PostgreSql;
 
-internal class DtoMapperInternal : IDtoMapper
+internal class InternalDtoMapper : IDtoMapper
 {
     private readonly ConcurrentDictionary<Type, Dictionary<string, PropertyInfo>> _dtoPropertiesDictionary =
         [];
