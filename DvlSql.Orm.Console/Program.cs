@@ -100,12 +100,14 @@ using IHost host = Host.CreateDefaultBuilder(args)
             builder.AddDebug();
             builder.SetMinimumLevel(LogLevel.Debug); // Set minimum level
         });
-        services.AddDvlSqlMS<DbContext>(new DvlSqlDbContextOptions(connString));
+        services.AddDvlSqlMS<DbContext>(new DvlSqlDbContextOptions(connString), typeof(PersonDto).Assembly);
 
         // Register app service
         services.AddScoped<App>();
     })
     .Build();
+
+await host.StartAsync(); 
 
 // Run the app
 using var scope = host.Services.CreateScope();

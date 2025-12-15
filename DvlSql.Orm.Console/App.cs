@@ -23,13 +23,13 @@ public class App
 
         // var k = await Select();
         // System.Console.WriteLine(k);
-        // await UpdateWithDto();
+        // await Select();
         await Update();
         await UpdateWithDto();
 
         async Task<List<PersonDto?>> Select()
         {
-            return await context.Persons
+            var persons =  await context.Persons
                 .As(out var k)
                 .Include(p => p.Country).ThenInclude(p => p.Address)
                 .Include(p => p.Address)
@@ -38,7 +38,7 @@ public class App
                 .OrderBy(k.MemberExp(o => o.Age))
                 .Take(3)
                 .ToListAsync<PersonDto>();
-
+            return persons;
             // Console.WriteLine("end time in milliseconds: " + st.Elapsed.Milliseconds);
             // await context.Countries.Add(new Country() { Name = "Nikaragua", Density = 500_000})
             //     .ExecuteAsync();
