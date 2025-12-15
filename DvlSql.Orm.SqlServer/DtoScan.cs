@@ -1,8 +1,6 @@
-﻿using System.Reflection;
+﻿namespace DvlSql.Orm.SqlServer;
 
-namespace DvlSql.Orm.SqlServer;
-
-public static class DtoScan
+internal static class DtoScan
 {
     public static bool InheritsFromDtoBase(Type type)
     {

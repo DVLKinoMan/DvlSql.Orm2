@@ -1,11 +1,13 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Reflection;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DvlSql.Orm.PostgreSql;
 
 public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddDvlSqlPostgreSql<T>(this IServiceCollection services,
-        DvlSqlDbContextOptions options)
+        DvlSqlDbContextOptions options,
+        params Assembly[] assembliesToScan)
         where T : DvlSqlDbContext
     {
         services.AddSingleton(options);
@@ -13,6 +15,13 @@ public static class ServiceCollectionExtensions
         services.AddScoped<INameProvider, NameProvider>();
         services.AddSingleton(IDtoMapper.CreateDefault());
         services.AddDvlPostgreSql(new DvlSqlOptions { ConnectionString = options.ConnectionString });
+        services.Configure<DvlSqlDtoOptions>(o =>
+        {
+            foreach (var a in assembliesToScan)
+                o.AssembliesToScan.Add(a);
+        });
+
+        services.AddHostedService<DtoCacheWarmupHostedService>();
         services.AddScoped<T>();
         return services;
     }

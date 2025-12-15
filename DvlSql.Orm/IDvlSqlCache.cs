@@ -13,4 +13,10 @@ public interface IDvlSqlCache
     void AddDto(Type dtoType, Type entityType);
     
     bool TryGetEntity(Type dtoType, out Type entityType);
+    
+    bool TryGetDtoEntityPrimitiveProperties(Type dtoType, out List<PropertyInfo> primitiveProperties);
+    
+    bool TryGetEntityProperty(Type dtoType, PropertyInfo dtoProperty, out PropertyInfo entityProperty);
+    
+    bool TryGetDtoProperty(Type dtoType, PropertyInfo entityProperty, out PropertyInfo dtoProperty);
 }
