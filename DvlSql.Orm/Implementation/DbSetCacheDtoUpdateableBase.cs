@@ -100,7 +100,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
             var nextIncludes = dictIncludes.TryGetValue(prop, out var include) ? include.NextIncludes : null;
             var dtoProp = DvlSqlCache.GetDtoProperty<TDto>(prop);
             var dtoPropRealType = PropertyHelpers.GetRealType(dtoProp);
-            var dtoPropPrimaryKeyProp = DvlSqlCache.GetDtoProperty<TDto>(propPrimaryKeyProp);
+            var dtoPropPrimaryKeyProp = DvlSqlCache.GetDtoProperty(dtoPropRealType, propPrimaryKeyProp);
 
             var cacheRemovable = Activator.CreateInstance(
                 typeof(DbSetCacheRemovable<>).MakeGenericType(propRealType),

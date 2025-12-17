@@ -47,7 +47,7 @@ internal sealed class InternalCache : IDvlSqlCache
 
         var (dtoPrimitiveProperties, dtoNotPrimitiveProperties) = PropertyHelpers.AllProperties(dtoType)
             .PartitionByPredicate(PropertyHelpers.IsPrimitive);
-        
+
         _dtoPropertyToEntityProperties.TryAdd(dtoType, []);
         _entityPropertyToDtoProperties.TryAdd(dtoType, []);
 
@@ -60,63 +60,62 @@ internal sealed class InternalCache : IDvlSqlCache
                     out var entityPrimitiveProp))
                 throw new InvalidOperationException(
                     $"Property {dtoPrimitiveProperty.Name} was not found in entity {entityType.Name}");
-            
+
             _dtoPropertyToEntityProperties[dtoType].TryAdd(dtoPrimitiveProperty, entityPrimitiveProp);
             _entityPropertyToDtoProperties[dtoType].TryAdd(entityPrimitiveProp, dtoPrimitiveProperty);
             entityPrimitiveProperties.Add(entityPrimitiveProp);
         }
-        
+
         _dtoEntityPrimitiveProperties.TryAdd(dtoType, entityPrimitiveProperties);
-        
+
         foreach (var dtoNotPrimitiveProperty in dtoNotPrimitiveProperties)
         {
             if (!entityPropNames.TryGetValue(dtoNotPrimitiveProperty.GetPropertyName() ?? dtoNotPrimitiveProperty.Name,
                     out var entityNotPrimitiveProp))
                 throw new InvalidOperationException(
                     $"Property {dtoNotPrimitiveProperty.Name} was not found in entity {entityType.Name}");
-            
+
             _dtoPropertyToEntityProperties[dtoType].TryAdd(dtoNotPrimitiveProperty, entityNotPrimitiveProp);
             _entityPropertyToDtoProperties[dtoType].TryAdd(entityNotPrimitiveProp, dtoNotPrimitiveProperty);
-            entityPrimitiveProperties.Add(entityNotPrimitiveProp);
         }
     }
 
     public bool TryGetEntity(Type dtoType, out Type entityType) =>
         _dtoToEntity.TryGetValue(dtoType, out entityType!);
-    
+
     public bool TryGetDtoEntityPrimitiveProperties(Type dtoType, out List<PropertyInfo> primitiveProperties) =>
         _dtoEntityPrimitiveProperties.TryGetValue(dtoType, out primitiveProperties!);
-    
+
     public bool TryGetEntityProperty(Type dtoType, PropertyInfo dtoProperty, out PropertyInfo entityProperty) =>
         _dtoPropertyToEntityProperties[dtoType].TryGetValue(dtoProperty, out entityProperty!);
-    
+
     public bool TryGetDtoProperty(Type dtoType, PropertyInfo entityProperty, out PropertyInfo dtoProperty) =>
         _entityPropertyToDtoProperties[dtoType].TryGetValue(entityProperty, out dtoProperty!);
-    
+
     public List<PropertyInfo> GetDtoEntityPrimitiveProperties<TDto>() =>
         GetDtoEntityPrimitiveProperties(typeof(TDto));
 
     public PropertyInfo GetEntityProperty<TDto>(PropertyInfo dtoProperty) =>
         GetEntityProperty(typeof(TDto), dtoProperty);
-    
+
     public PropertyInfo GetDtoProperty<TDto>(PropertyInfo entityProperty) =>
         GetDtoProperty(typeof(TDto), entityProperty);
-    
+
     public List<PropertyInfo> GetDtoEntityPrimitiveProperties(Type dtoType) =>
         TryGetDtoEntityPrimitiveProperties(dtoType, out var primitiveProperties)
             ? primitiveProperties
             : throw new InvalidOperationException(
-                $"Entity Primitive properties for dto - {dtoType} was not found");
+                $"Entity primitive properties was not found for Dto: {dtoType.Name}");
 
     public PropertyInfo GetEntityProperty(Type dtoType, PropertyInfo dtoProperty) =>
         TryGetEntityProperty(dtoType, dtoProperty, out var entityProperty)
             ? entityProperty
             : throw new InvalidOperationException(
-                $"Entity Property for dto property - {dtoProperty.Name} was not found");
-    
+                $"Entity property was not found for Dto: {dtoType.Name}, Dto property: {dtoProperty.Name}");
+
     public PropertyInfo GetDtoProperty(Type dtoType, PropertyInfo entityProperty) =>
         TryGetDtoProperty(dtoType, entityProperty, out var dtoProperty)
             ? dtoProperty
             : throw new InvalidOperationException(
-                $"Dto Property for dto property - {entityProperty.Name} was not found");
+                $"Dto property was not found for Dto: {dtoType.Name}, Entity property - {entityProperty.Name}");
 }

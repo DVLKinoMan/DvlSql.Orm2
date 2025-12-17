@@ -24,7 +24,7 @@ public class App
         // var k = await Select();
         // System.Console.WriteLine(k);
         // await Select();
-        await Update();
+        // await Update();
         await UpdateWithDto();
 
         async Task<List<PersonDto?>> Select()
