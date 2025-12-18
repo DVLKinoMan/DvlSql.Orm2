@@ -25,10 +25,10 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
     {
         var primaryKeyProp = EntityRelationshipHelper.GetPrimaryKeyProperty<T>(Options.PrimaryKeyPattern);
         var dtoPrimaryKeyProp = DvlSqlCache.GetDtoProperty<TDto>(primaryKeyProp);
+        var oldValuesDict = oldValues.ToDictionary(n => dtoPrimaryKeyProp.GetValue(n)!);
         var (newValuesToAdd, newValuesToUpdate) = newValues
             .Select(n => (Key: dtoPrimaryKeyProp.GetValue(n), Value: n))
-            .PartitionByPredicate(n => TypeHelpers.IsDefaultTypeValue(n.Key));
-        var oldValuesDict = oldValues.ToDictionary(n => dtoPrimaryKeyProp.GetValue(n)!);
+            .PartitionByPredicate(n => TypeHelpers.IsDefaultTypeValue(n.Key) || !oldValuesDict.ContainsKey(n.Key!));
 
         if (newValuesToAdd.Count > 0)
         {

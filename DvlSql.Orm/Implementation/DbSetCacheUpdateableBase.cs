@@ -23,10 +23,10 @@ internal abstract class DbSetCacheUpdateableBase<T>(
         List<Include> includes)
     {
         var primaryKeyProp = EntityRelationshipHelper.GetPrimaryKeyProperty<T>(Options.PrimaryKeyPattern);
+        var oldValuesDict = oldValues.ToDictionary(n => primaryKeyProp.GetValue(n)!);
         var (newValuesToAdd, newValuesToUpdate) = newValues
             .Select(n => (Key: primaryKeyProp.GetValue(n), Value: n))
-            .PartitionByPredicate(n => TypeHelpers.IsDefaultTypeValue(n.Key));
-        var oldValuesDict = oldValues.ToDictionary(n => primaryKeyProp.GetValue(n)!);
+            .PartitionByPredicate(n => TypeHelpers.IsDefaultTypeValue(n.Key) || !oldValuesDict.ContainsKey(n.Key!));
 
         if (newValuesToAdd.Count > 0)
         {
