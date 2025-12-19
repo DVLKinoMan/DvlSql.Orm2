@@ -26,8 +26,14 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
         var primaryKeyProp = EntityRelationshipHelper.GetPrimaryKeyProperty<T>(Options.PrimaryKeyPattern);
         var dtoPrimaryKeyProp = DvlSqlCache.GetDtoProperty<TDto>(primaryKeyProp);
         var oldValuesDict = oldValues.ToDictionary(n => dtoPrimaryKeyProp.GetValue(n)!);
+        var notToRemoveDtoPrimaryKeyProps = new HashSet<object>();
         var (newValuesToAdd, newValuesToUpdate) = newValues
-            .Select(n => (Key: dtoPrimaryKeyProp.GetValue(n), Value: n))
+            .Select(n =>
+            {
+                var key = dtoPrimaryKeyProp.GetValue(n);
+                notToRemoveDtoPrimaryKeyProps.Add(key!);
+                return (Key: key, Value: n);
+            })
             .PartitionByPredicate(n => TypeHelpers.IsDefaultTypeValue(n.Key) || !oldValuesDict.ContainsKey(n.Key!));
 
         if (newValuesToAdd.Count > 0)
@@ -36,7 +42,19 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                 new DbSetCacheAddable<T>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, includes);
             yield return new AddDtoRangeExecutor<TDto, T>(newValuesToAdd.Select(v => v.Value), cacheAddable);
         }
-
+        
+        var valuesToRemove = oldValuesDict
+            .Where(o => !notToRemoveDtoPrimaryKeyProps.Contains(o.Key))
+            .Select(o => o.Value)
+            .ToList();
+        if (valuesToRemove.Count > 0)
+        {
+            //note: not passing includes to remove and can in future maybe
+            var cacheRemovable =
+                new DbSetCacheRemovable<T>(DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options, null);
+            yield return new RemoveDtoRangeExecutor<TDto, T>(valuesToRemove, cacheRemovable);
+        }
+        
         var dictIncludes = includes.ToDictionary(i => i.PropertyInfo);
 
         // This values foreign keys should not be updateable

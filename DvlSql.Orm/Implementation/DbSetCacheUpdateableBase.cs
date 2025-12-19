@@ -18,20 +18,39 @@ internal abstract class DbSetCacheUpdateableBase<T>(
     protected readonly DvlSqlDbContextOptions Options = options;
     protected readonly IDtoMapper DtoMapper = dtoMapper;
     private readonly Dictionary<T, DbSetCacheUpdateableSettable<T>> _updateableSettablesDict = [];
-    
+
     protected IEnumerable<IAddRemoveExecutable> GetExecutableIncludes(List<T> newValues, List<T> oldValues,
         List<Include> includes)
     {
         var primaryKeyProp = EntityRelationshipHelper.GetPrimaryKeyProperty<T>(Options.PrimaryKeyPattern);
         var oldValuesDict = oldValues.ToDictionary(n => primaryKeyProp.GetValue(n)!);
+        var notToRemovePrimaryKeyProps = new HashSet<object>();
         var (newValuesToAdd, newValuesToUpdate) = newValues
-            .Select(n => (Key: primaryKeyProp.GetValue(n), Value: n))
+            .Select(n =>
+            {
+                var key = primaryKeyProp.GetValue(n);
+                notToRemovePrimaryKeyProps.Add(key!);
+                return (Key: key, Value: n);
+            })
             .PartitionByPredicate(n => TypeHelpers.IsDefaultTypeValue(n.Key) || !oldValuesDict.ContainsKey(n.Key!));
 
         if (newValuesToAdd.Count > 0)
         {
-            var cacheAddable = new DbSetCacheAddable<T>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, includes);
+            var cacheAddable =
+                new DbSetCacheAddable<T>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, includes);
             yield return new AddRangeExecutor<T>(newValuesToAdd.Select(v => v.Value), cacheAddable);
+        }
+
+        var valuesToRemove = oldValuesDict
+            .Where(o => !notToRemovePrimaryKeyProps.Contains(o.Key))
+            .Select(o => o.Value)
+            .ToList();
+        if (valuesToRemove.Count > 0)
+        {
+            //note: not passing includes to remove and can in future maybe
+            var cacheRemovable =
+                new DbSetCacheRemovable<T>(DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options, null);
+            yield return new RemoveRangeExecutor<T>(valuesToRemove, cacheRemovable);
         }
 
         var dictIncludes = includes.ToDictionary(i => i.PropertyInfo);
@@ -72,7 +91,7 @@ internal abstract class DbSetCacheUpdateableBase<T>(
                 // var paramType = (propNewValue ?? propOldValue)!.GetType();
                 // Calling set method with reflection
                 ReflectionHelpers.CallGenericMethod(GetUpdateSettable(newValue),
-                    nameof(DbSetCacheUpdateableSettable<T>.Set), 
+                    nameof(DbSetCacheUpdateableSettable<T>.Set),
                     m => m.GetParameters()[0].ParameterType == typeof(PropertyInfo), [prop.PropertyType], prop,
                     propNewValue);
             }
@@ -102,7 +121,9 @@ internal abstract class DbSetCacheUpdateableBase<T>(
             var ctorDict = closedType
                 .GetConstructors()
                 .FirstOrDefault(c => c.GetParameters()[5].ParameterType == typeof(List<Include>));
-            var cacheAddable = ctorDict!.Invoke([DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, nextIncludes, null, null]);
+            var cacheAddable = ctorDict!.Invoke([
+                DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, nextIncludes, null, null
+            ]);
 
             var cacheUpdatable = Activator.CreateInstance(
                 typeof(DbSetCacheUpdateableWithIncludes<>).MakeGenericType(propRealType),
@@ -203,7 +224,9 @@ internal abstract class DbSetCacheUpdateableBase<T>(
             var ctorDict = closedType
                 .GetConstructors()
                 .FirstOrDefault(c => c.GetParameters()[5].ParameterType == typeof(List<Include>));
-            var cacheAddable = ctorDict!.Invoke([DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, nextIncludes, null, null]);
+            var cacheAddable = ctorDict!.Invoke([
+                DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, nextIncludes, null, null
+            ]);
 
             var cacheUpdatable = Activator.CreateInstance(
                 typeof(DbSetCacheUpdateableWithIncludes<>).MakeGenericType(propRealType),
