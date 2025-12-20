@@ -112,7 +112,7 @@ public static class DataReaders
         }
 
         // Set not primitive properties of instance
-        if (includingProperties != null)
+        if (includingProperties != null && anyPropertySet)
             while (currIndex < r.FieldCount - 1 &&
                    propertiesIndex < includingProperties.Count)
             {

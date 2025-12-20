@@ -96,18 +96,19 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
             foreach (var executable in GetExecutableCollection(
                          EnumerableHelpers.ConvertToObjectList(InsertExpressionBuilder.Values),
                          TypeHelpers.GetRealType(typeof(T)),
-                         Includes.Values.Where(inc => inc.IsRoot).ToList(),
-                         primaryKeyValues =>
-                         {
-                             var primaryKeyProp =
-                                 EntityRelationshipHelper.GetPrimaryKeyProperty<T>(Options.PrimaryKeyPattern) ??
-                                 throw new NotSupportedException(
-                                     "The Primary Key Property was not found");
+                         Includes.Values.Where(
+                             inc => inc is { IsRoot: true, PreviousInclude: null }).ToList(),
+                             primaryKeyValues =>
+                             {
+                                 var primaryKeyProp =
+                                     EntityRelationshipHelper.GetPrimaryKeyProperty<T>(Options.PrimaryKeyPattern) ??
+                                     throw new NotSupportedException(
+                                         "The Primary Key Property was not found");
 
-                             for (int i = 0; i < primaryKeyValues.Count; i++)
-                                 primaryKeyProp.SetValue(InsertExpressionBuilder.Values[i], primaryKeyValues[i]);
-                         }))
-                result.AddRange(await executable.ExecuteAsync(connection, timeout, cancellationToken));
+                                 for (int i = 0; i < primaryKeyValues.Count; i++)
+                                     primaryKeyProp.SetValue(InsertExpressionBuilder.Values[i], primaryKeyValues[i]);
+                             }))
+            result.AddRange(await executable.ExecuteAsync(connection, timeout, cancellationToken));
         }
 
         if (needToCommit)
@@ -121,6 +122,7 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
         Action<List<object>>? afterAction = null)
     {
         // var dictIncludes = includes?.ToDictionary(i => i.PropertyInfo) ?? [];
+        var typePrimaryKeyProp = EntityRelationshipHelper.GetPrimaryKeyProperty(type, Options.PrimaryKeyPattern);
 
         var (collectionIncludes, notCollectionIncludes) =
             includes?.PartitionByPredicate(inc => inc.IsCollection) ?? default;
@@ -181,7 +183,7 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
                              inc.PropertyInfo.GetValue(obj) is IEnumerable enumerable
                                  ? EnumerableHelpers.ConvertToConcrete(enumerable,
                                      en => (Value: (object?)en, PrimaryKey: primaryKeyProp.GetValue(en),
-                                         ForeignKey: primaryKeyProp.GetValue(obj)))
+                                         ForeignKey: typePrimaryKeyProp.GetValue(obj)))
                                  : [(null, null, null)])
                          .Where(sel => sel.Value is not null && TypeHelpers.IsDefaultTypeValue(sel.PrimaryKey))
                          .Select(sel => (sel.Value, sel.ForeignKey))

@@ -59,7 +59,8 @@ internal class DbSetCacheDtoAddable<TDto, T> : IIncludeExecutable<T>
                          InsertExpressionBuilder.DtoValues,
                          TypeHelpers.GetRealType(typeof(TDto)),
                          TypeHelpers.GetRealType(typeof(T)),
-                         Includes.Values.Where(inc => inc.IsRoot).ToList(),
+                         Includes.Values.Where(inc =>
+                             inc is { IsRoot: true, PreviousInclude: null }).ToList(),
                          primaryKeyValues =>
                          {
                              var primaryKeyProp =
@@ -98,7 +99,7 @@ internal class DbSetCacheDtoAddable<TDto, T> : IIncludeExecutable<T>
                              PropertyHelpers.GetRealType(inc.PropertyInfo), Options.PrimaryKeyPattern);
                      var dtoPrimaryKeyProp = DvlSqlCache.GetDtoProperty<TDto>(primaryKeyProp);
                      var prop = inc.PropertyInfo;
-                     var dtoProp =DvlSqlCache.GetDtoProperty<TDto>(prop)
+                     var dtoProp = DvlSqlCache.GetDtoProperty<TDto>(prop)
                                    ?? throw new InvalidOperationException(
                                        $"Couldn't find Property: {inc.PropertyInfo.Name} in dto: {typeof(TDto).Name}");
 

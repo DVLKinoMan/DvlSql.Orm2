@@ -11,6 +11,8 @@ public class DbContext : DvlSqlDbContext
     public DvlSqlDbSet<Person> Persons { get; set; } = default!;
 
     public DvlSqlDbSet<Country> Countries { get; set; } = default!;
+    
+    public DvlSqlDbSet<City> Cities { get; set; } = default!;
 
     public DvlSqlDbSet<Address> Addresses { get; set; } = default!;
 
