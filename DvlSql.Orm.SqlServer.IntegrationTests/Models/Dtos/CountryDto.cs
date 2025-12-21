@@ -9,4 +9,5 @@ public class CountryDto : DvlDtoBase<Country>
     public int Density { get; set; }
     
     public AddressDto? Address { get; set; }
+    public List<CityDto> Cities { get; set; }
 }

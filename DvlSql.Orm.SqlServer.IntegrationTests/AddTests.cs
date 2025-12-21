@@ -17,7 +17,7 @@ public class AddTests(DbFixture dbFixture)
         // Action
         await context.Persons.Add(person).ExecuteAsync();
 
-        var savedPerson = await GetPersonWithIncludes(context, person.Id);
+        var savedPerson = await GetDbPersonWithIncludes(context, person.Id);
 
         // Assert
         Assert.True(person.Id > 0);
@@ -46,7 +46,7 @@ public class AddTests(DbFixture dbFixture)
             .Include(p => p.Country)
             .ExecuteAsync();
 
-        var savedPerson = await GetPersonWithIncludes(context, person.Id);
+        var savedPerson = await GetDbPersonWithIncludes(context, person.Id);
 
         // Assert
         Assert.True(person.Id > 0);
@@ -80,7 +80,7 @@ public class AddTests(DbFixture dbFixture)
             .Include(p => p.Country).ThenInclude(c => c.Address)
             .ExecuteAsync();
 
-        var savedPerson = await GetPersonWithIncludes(context, person.Id);
+        var savedPerson = await GetDbPersonWithIncludes(context, person.Id);
 
         // Assert
         Assert.True(person.Id > 0);
@@ -118,7 +118,7 @@ public class AddTests(DbFixture dbFixture)
             .Include(p => p.Country).ThenInclude(c => c.Cities)
             .ExecuteAsync();
 
-        var savedPerson = await GetPersonWithIncludes(context, person.Id);
+        var savedPerson = await GetDbPersonWithIncludes(context, person.Id);
 
         // Assert
         Assert.True(person.Id > 0);
@@ -171,7 +171,7 @@ public class AddTests(DbFixture dbFixture)
             .Include(p => p.PhoneNumbers)
             .ExecuteAsync();
 
-        var savedPerson = await GetPersonWithIncludes(context, person.Id);
+        var savedPerson = await GetDbPersonWithIncludes(context, person.Id);
 
         // Assert
         Assert.True(person.Id > 0);
@@ -230,7 +230,7 @@ public class AddTests(DbFixture dbFixture)
             .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
             .ExecuteAsync();
 
-        var savedPerson = await GetPersonWithIncludes(context, person.Id);
+        var savedPerson = await GetDbPersonWithIncludes(context, person.Id);
 
         // Assert
         Assert.True(person.Id > 0);
@@ -301,7 +301,7 @@ public class AddTests(DbFixture dbFixture)
             .Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories)
             .ExecuteAsync();
 
-        var savedPerson = await GetPersonWithIncludes(context, person.Id);
+        var savedPerson = await GetDbPersonWithIncludes(context, person.Id);
 
         // Assert
         Assert.True(person.Id > 0);
@@ -369,7 +369,7 @@ public class AddTests(DbFixture dbFixture)
         Assert.Null(savedPerson.IgnoredName);
     }
 
-    private async Task<Person> GetPersonWithIncludes(DbContext context, int id)
+    private async Task<Person> GetDbPersonWithIncludes(DbContext context, int id)
     {
         return await context.Persons.As(out var p)
             .Include(p => p.Country).ThenInclude(c => c.Address)

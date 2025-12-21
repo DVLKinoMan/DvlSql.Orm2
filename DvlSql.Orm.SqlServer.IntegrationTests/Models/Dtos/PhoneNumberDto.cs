@@ -1,6 +1,4 @@
-﻿using DvlSql.Orm.SqlServer.IntegrationTests.Models.Entities;
-
-namespace DvlSql.Orm.SqlServer.IntegrationTests.Models.Dtos;
+﻿namespace DvlSql.Orm.SqlServer.IntegrationTests.Models.Dtos;
 
 public class PhoneNumberDto : DvlDtoBase<PhoneNumber>
 {
@@ -12,4 +10,5 @@ public class PhoneNumberDto : DvlDtoBase<PhoneNumber>
     public bool ForWork { get; set; }
     public AddressDto? Address { get; set; }
     public PersonDto? Person { get; set; }
+    public List<PhoneNumberHistoryDto>? PhoneNumberHistories { get; set; }
 }
