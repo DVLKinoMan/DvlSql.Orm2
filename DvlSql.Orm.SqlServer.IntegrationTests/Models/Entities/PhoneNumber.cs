@@ -13,4 +13,6 @@ public class PhoneNumber : DvlSqlEntityBase<int>
     
     public Person Person { get; set; }
     public Address? Address { get; set; }
+    
+    public List<PhoneNumberHistory> PhoneNumberHistories { get; set; }
 }

@@ -133,7 +133,7 @@ public class AddTests(DbFixture dbFixture)
         Assert.Null(savedPerson.Country.AddressId);
         Assert.Equal(savedPerson.Country.Name, person.Country!.Name);
         Assert.Equal(savedPerson.Country.Density, person.Country.Density);
-        
+
         Assert.NotNull(savedPerson.Country.Cities);
         Assert.Equal(savedPerson.Country.Cities[0].Id, person.Country.Cities[0].Id);
         Assert.Equal(savedPerson.Country.Cities[0].Name, person.Country.Cities[0].Name);
@@ -178,6 +178,7 @@ public class AddTests(DbFixture dbFixture)
         Assert.True(person.PhoneNumbers[0].Id > 0);
         Assert.NotNull(savedPerson);
         Assert.NotNull(savedPerson.PhoneNumbers);
+        Assert.Equal(3, savedPerson.PhoneNumbers.Count);
 
         Assert.Equal(savedPerson.PhoneNumbers[0].Id, person.PhoneNumbers[0].Id);
         Assert.Equal(savedPerson.PhoneNumbers[0].PersonId, person.Id);
@@ -236,6 +237,7 @@ public class AddTests(DbFixture dbFixture)
         Assert.True(person.PhoneNumbers[0].Id > 0);
         Assert.NotNull(savedPerson);
         Assert.NotNull(savedPerson.PhoneNumbers);
+        Assert.Equal(3, savedPerson.PhoneNumbers.Count);
 
         Assert.Equal(savedPerson.PhoneNumbers[0].Id, person.PhoneNumbers[0].Id);
         Assert.Equal(savedPerson.PhoneNumbers[0].PersonId, person.Id);
@@ -285,11 +287,86 @@ public class AddTests(DbFixture dbFixture)
         Assert.Null(savedPerson.Address);
         Assert.Null(savedPerson.IgnoredName);
     }
-    
+
     [Fact]
     public async Task AddWithCollectionIncludeAndThenCollectionInclude()
     {
-       //todo
+        // Arrange
+        var context = _dbFixture.CreateContext();
+
+        var person = GetPerson();
+
+        // Action
+        await context.Persons.Add(person)
+            .Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories)
+            .ExecuteAsync();
+
+        var savedPerson = await GetPersonWithIncludes(context, person.Id);
+
+        // Assert
+        Assert.True(person.Id > 0);
+        Assert.True(person.PhoneNumbers[0].Id > 0);
+        Assert.NotNull(savedPerson);
+        Assert.NotNull(savedPerson.PhoneNumbers);
+
+        Assert.Equal(savedPerson.PhoneNumbers[0].Id, person.PhoneNumbers[0].Id);
+        Assert.Equal(savedPerson.PhoneNumbers[0].PersonId, person.Id);
+        Assert.Equal(savedPerson.PhoneNumbers[0].IsDefault, person.PhoneNumbers[0].IsDefault);
+        Assert.Equal(savedPerson.PhoneNumbers[0].IsWorkPhone, person.PhoneNumbers[0].IsWorkPhone);
+        Assert.Equal(savedPerson.PhoneNumbers[0].Value, person.PhoneNumbers[0].Value);
+        Assert.Null(savedPerson.PhoneNumbers[0].Person);
+        Assert.Null(savedPerson.PhoneNumbers[0].Address);
+        Assert.Null(savedPerson.PhoneNumbers[0].PhoneNumberHistories);
+        Assert.Null(savedPerson.PhoneNumbers[0].AddressId);
+
+        Assert.Equal(savedPerson.PhoneNumbers[1].Id, person.PhoneNumbers[1].Id);
+        Assert.Equal(savedPerson.PhoneNumbers[1].PersonId, person.Id);
+        Assert.Equal(savedPerson.PhoneNumbers[1].IsDefault, person.PhoneNumbers[1].IsDefault);
+        Assert.Equal(savedPerson.PhoneNumbers[1].IsWorkPhone, person.PhoneNumbers[1].IsWorkPhone);
+        Assert.Equal(savedPerson.PhoneNumbers[1].Value, person.PhoneNumbers[1].Value);
+        Assert.Null(savedPerson.PhoneNumbers[1].Person);
+        Assert.Null(savedPerson.PhoneNumbers[1].Address);
+        Assert.Null(savedPerson.PhoneNumbers[1].AddressId);
+        
+        Assert.Equal(savedPerson.PhoneNumbers[1].PhoneNumberHistories.Count, 2);
+        Assert.NotNull(savedPerson.PhoneNumbers[1].PhoneNumberHistories[0]);
+        Assert.Equal(savedPerson.PhoneNumbers[1].PhoneNumberHistories[0].ChangedBy, person.PhoneNumbers[1].PhoneNumberHistories[0].ChangedBy);
+        Assert.Equal(savedPerson.PhoneNumbers[1].PhoneNumberHistories[0].Value, person.PhoneNumbers[1].PhoneNumberHistories[0].Value);
+        Assert.Equal(savedPerson.PhoneNumbers[1].PhoneNumberHistories[0].Reason, person.PhoneNumbers[1].PhoneNumberHistories[0].Reason);
+        Assert.Equal(savedPerson.PhoneNumbers[1].PhoneNumberHistories[0].PhoneNumberId, person.PhoneNumbers[1].Id);
+        Assert.True(savedPerson.PhoneNumbers[1].PhoneNumberHistories[0].Id > 0);
+        Assert.NotNull(savedPerson.PhoneNumbers[1].PhoneNumberHistories[1]);
+        Assert.Equal(savedPerson.PhoneNumbers[1].PhoneNumberHistories[1].ChangedBy, person.PhoneNumbers[1].PhoneNumberHistories[1].ChangedBy);
+        Assert.Equal(savedPerson.PhoneNumbers[1].PhoneNumberHistories[1].Value, person.PhoneNumbers[1].PhoneNumberHistories[1].Value);
+        Assert.Equal(savedPerson.PhoneNumbers[1].PhoneNumberHistories[1].Reason, person.PhoneNumbers[1].PhoneNumberHistories[1].Reason);
+        Assert.Equal(savedPerson.PhoneNumbers[1].PhoneNumberHistories[1].PhoneNumberId, person.PhoneNumbers[1].Id);
+        Assert.True(savedPerson.PhoneNumbers[1].PhoneNumberHistories[1].Id > 0);
+
+        Assert.Equal(savedPerson.PhoneNumbers[2].Id, person.PhoneNumbers[2].Id);
+        Assert.Equal(savedPerson.PhoneNumbers[2].PersonId, person.Id);
+        Assert.Equal(savedPerson.PhoneNumbers[2].IsDefault, person.PhoneNumbers[2].IsDefault);
+        Assert.Equal(savedPerson.PhoneNumbers[2].IsWorkPhone, person.PhoneNumbers[2].IsWorkPhone);
+        Assert.Equal(savedPerson.PhoneNumbers[2].Value, person.PhoneNumbers[2].Value);
+        Assert.Null(savedPerson.PhoneNumbers[2].Person);
+        Assert.Null(savedPerson.PhoneNumbers[2].Address);
+        Assert.Null(savedPerson.PhoneNumbers[2].AddressId);
+        Assert.NotNull(savedPerson.PhoneNumbers[2].PhoneNumberHistories);
+        Assert.Equal(savedPerson.PhoneNumbers[2].PhoneNumberHistories.Count, 1);
+        Assert.NotNull(savedPerson.PhoneNumbers[2].PhoneNumberHistories[0]);
+        Assert.Equal(savedPerson.PhoneNumbers[2].PhoneNumberHistories[0].ChangedBy, person.PhoneNumbers[2].PhoneNumberHistories[0].ChangedBy);
+        Assert.Equal(savedPerson.PhoneNumbers[2].PhoneNumberHistories[0].Value, person.PhoneNumbers[2].PhoneNumberHistories[0].Value);
+        Assert.Equal(savedPerson.PhoneNumbers[2].PhoneNumberHistories[0].Reason, person.PhoneNumbers[2].PhoneNumberHistories[0].Reason);
+        Assert.Equal(savedPerson.PhoneNumbers[2].PhoneNumberHistories[0].PhoneNumberId, person.PhoneNumbers[2].Id);
+        Assert.True(savedPerson.PhoneNumbers[2].PhoneNumberHistories[0].Id > 0);
+
+        Assert.Equal(savedPerson.Id, person.Id);
+        Assert.Equal(savedPerson.Name, person.Name);
+        Assert.Equal(savedPerson.Age, person.Age);
+        Assert.Null(savedPerson.CountryId);
+        Assert.Null(savedPerson.AddressId);
+        Assert.Null(savedPerson.Country);
+        Assert.Null(savedPerson.Address);
+        Assert.Null(savedPerson.IgnoredName);
     }
 
     private async Task<Person> GetPersonWithIncludes(DbContext context, int id)
@@ -299,17 +376,41 @@ public class AddTests(DbFixture dbFixture)
             .Include(p => p.Country).ThenInclude(c => c.Cities)
             .Include(p => p.Address)
             .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
+            .Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories)
             .Where(p.MemberExp(p1 => p1.Id) == id)
             .FirstOrDefaultAsync();
     }
 
     private Person GetPerson()
     {
+        List<PhoneNumberHistory> phoneNumberHistories1 =
+        [
+            _fixture.Build<PhoneNumberHistory>()
+                .Without(p => p.Id)
+                .Without(p => p.PhoneNumberId)
+                .Without(p => p.ChangedAt)
+                .Create(),
+            _fixture.Build<PhoneNumberHistory>()
+                .Without(p => p.Id)
+                .Without(p => p.PhoneNumberId)
+                .Without(p => p.ChangedAt)
+                .Create(),
+        ];
+        List<PhoneNumberHistory> phoneNumberHistories2 =
+        [
+            _fixture.Build<PhoneNumberHistory>()
+                .Without(p => p.Id)
+                .Without(p => p.PhoneNumberId)
+                .Without(p => p.ChangedAt)
+                .Create(),
+        ];
+
         List<PhoneNumber> phoneNumbers =
         [
             _fixture.Build<PhoneNumber>()
                 .Without(p => p.Id)
                 .Without(p => p.AddressId)
+                .Without(p => p.PhoneNumberHistories)
                 .With(p => p.Address, _fixture.Build<Address>()
                     .Without(a => a.Id)
                     .Create())
@@ -317,6 +418,7 @@ public class AddTests(DbFixture dbFixture)
             _fixture.Build<PhoneNumber>()
                 .Without(p => p.Id)
                 .Without(p => p.AddressId)
+                .With(p => p.PhoneNumberHistories, phoneNumberHistories1)
                 .With(p => p.Address, _fixture.Build<Address>()
                     .Without(a => a.Id)
                     .Create())
@@ -324,6 +426,7 @@ public class AddTests(DbFixture dbFixture)
             _fixture.Build<PhoneNumber>()
                 .Without(p => p.Id)
                 .Without(p => p.AddressId)
+                .With(p => p.PhoneNumberHistories, phoneNumberHistories2)
                 .With(p => p.Address, _fixture.Build<Address>()
                     .Without(a => a.Id)
                     .Create())

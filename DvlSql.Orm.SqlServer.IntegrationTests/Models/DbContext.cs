@@ -17,6 +17,8 @@ public class DbContext : DvlSqlDbContext
     public DvlSqlDbSet<Address> Addresses { get; set; } = default!;
 
     public DvlSqlDbSet<PhoneNumber> PhoneNumbers { get; set; } = default!;
+    
+    public DvlSqlDbSet<PhoneNumberHistory> PhoneNumberHistories { get; set; } = default!;
     // public DvlSqlDbSet<Transfer> Transfers { get; set; } = default!;
     //
     // public DvlSqlDbSet<Card> Cards { get; set; } = default!;
