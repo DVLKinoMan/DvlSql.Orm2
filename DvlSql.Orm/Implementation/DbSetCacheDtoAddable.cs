@@ -97,12 +97,11 @@ internal class DbSetCacheDtoAddable<TDto, T> : IIncludeExecutable<T>
                      var primaryKeyProp =
                          EntityRelationshipHelper.GetPrimaryKeyProperty(
                              PropertyHelpers.GetRealType(inc.PropertyInfo), Options.PrimaryKeyPattern);
-                     var dtoPrimaryKeyProp = DvlSqlCache.GetDtoProperty<TDto>(primaryKeyProp);
                      var prop = inc.PropertyInfo;
-                     var dtoProp = DvlSqlCache.GetDtoProperty<TDto>(prop)
-                                   ?? throw new InvalidOperationException(
-                                       $"Couldn't find Property: {inc.PropertyInfo.Name} in dto: {typeof(TDto).Name}");
-
+                     var dtoProp = DvlSqlCache.GetDtoProperty(dtoType, prop);
+                     var dtoPrimaryKeyProp =
+                         DvlSqlCache.GetDtoProperty(PropertyHelpers.GetRealType(dtoProp), primaryKeyProp);
+                    
                      var needToAddObjects = dtoObjects
                          .Select(obj =>
                              dtoProp.GetValue(obj) is { } notNullValue

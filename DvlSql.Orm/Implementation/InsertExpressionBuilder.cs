@@ -122,8 +122,15 @@ internal class InsertExpressionBuilder<T>(
             output.AddRange(list);
         }
 
-        for (int i = 0; i < Values.Count; i++)
-            _primaryKeyProp.SetValue(Values[i], output[i]);
+        if (DtoValues.Count > 0)
+        {
+            var dtoPrimaryKeyProp = _dvlSqlCache.GetDtoProperty(DtoValues[0].GetType().GetRealType(), _primaryKeyProp);
+            for (int i = 0; i < DtoValues.Count; i++)
+                dtoPrimaryKeyProp.SetValue(DtoValues[i], output[i]);
+        }
+        else
+            for (int i = 0; i < Values.Count; i++)
+                _primaryKeyProp.SetValue(Values[i], output[i]);
 
         return output;
     }

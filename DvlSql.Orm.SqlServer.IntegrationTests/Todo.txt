@@ -5,3 +5,4 @@
 treates as if already exists in database
 -(note) When adding values if in include entity primary key has value it 
 treates as if already exists in database
+-When getting for entity list values are null instead of being empty and on dto it works

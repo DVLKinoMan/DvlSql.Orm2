@@ -397,10 +397,13 @@ internal static class IncludeHelpers
 
             foreach (var currObject in currObjects)
             {
-                if (currObject is IEnumerable enumerable)
+                if (currObject is IEnumerable enumerable and not string)
                 {
                     foreach (var obj in enumerable)
                     {
+                        if (obj is null) 
+                            continue;
+                        
                         var propInstance = dtoProp.GetValue(obj);
                         if (propInstance is not null)
                             currObjects2.Add(propInstance);
@@ -416,8 +419,26 @@ internal static class IncludeHelpers
 
             currObjects = currObjects2;
         }
+        
+        var result = new List<object>();
 
-        return currObjects;
+        foreach (var item in currObjects)
+        {
+            if (item is IEnumerable enumerable and not string)
+            {
+                foreach (var inner in enumerable)
+                {
+                    if (inner is not null)
+                        result.Add(inner);
+                }
+            }
+            else
+            {
+                result.Add(item);
+            }
+        }
+        
+        return result;
     }
 
     public static IEnumerable<PropertyInfo> GetIncludePropertiesPath(this Include include)

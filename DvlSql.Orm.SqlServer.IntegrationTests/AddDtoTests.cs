@@ -30,7 +30,7 @@ private readonly Fixture _fixture = new CustomAutoFixture();
         Assert.Null(savedPerson.Country);
         Assert.Null(savedPerson.Address);
         // Assert.Null(savedPerson.IgnoredName);
-        Assert.Null(savedPerson.PhoneNumbers);
+        Assert.Empty(savedPerson.PhoneNumbers);
     }
 
     [Fact]
@@ -64,7 +64,7 @@ private readonly Fixture _fixture = new CustomAutoFixture();
         // Assert.Null(savedPerson.Country.AddressId);
         Assert.Null(savedPerson.Address);
         // Assert.Null(savedPerson.IgnoredName);
-        Assert.Null(savedPerson.PhoneNumbers);
+        Assert.True(savedPerson.PhoneNumbers.Count == 0);
     }
 
     [Fact]
@@ -102,7 +102,7 @@ private readonly Fixture _fixture = new CustomAutoFixture();
         Assert.Null(savedPerson.Country.Cities);
         Assert.Null(savedPerson.Address);
         // Assert.Null(savedPerson.IgnoredName);
-        Assert.Null(savedPerson.PhoneNumbers);
+        Assert.True(savedPerson.PhoneNumbers.Count == 0);
     }
 
     [Fact]
@@ -155,7 +155,7 @@ private readonly Fixture _fixture = new CustomAutoFixture();
 
         Assert.Null(savedPerson.Address);
         // Assert.Null(savedPerson.IgnoredName);
-        Assert.Null(savedPerson.PhoneNumbers);
+        Assert.True(savedPerson.PhoneNumbers.Count == 0);
     }
 
     [Fact]
@@ -387,12 +387,12 @@ private readonly Fixture _fixture = new CustomAutoFixture();
         [
             _fixture.Build<PhoneNumberHistoryDto>()
                 .Without(p => p.Id)
-                // .Without(p => p.PhoneNumberId)
+                .Without(p => p.PhoneNumberId)
                 // .Without(p => p.ChangedAt)
                 .Create(),
             _fixture.Build<PhoneNumberHistoryDto>()
                 .Without(p => p.Id)
-                // .Without(p => p.PhoneNumberId)
+                .Without(p => p.PhoneNumberId)
                 // .Without(p => p.ChangedAt)
                 .Create(),
         ];
@@ -400,7 +400,7 @@ private readonly Fixture _fixture = new CustomAutoFixture();
         [
             _fixture.Build<PhoneNumberHistoryDto>()
                 .Without(p => p.Id)
-                // .Without(p => p.PhoneNumberId)
+                .Without(p => p.PhoneNumberId)
                 // .Without(p => p.ChangedAt)
                 .Create(),
         ];
@@ -409,7 +409,7 @@ private readonly Fixture _fixture = new CustomAutoFixture();
         [
             _fixture.Build<PhoneNumberDto>()
                 .Without(p => p.Id)
-                // .Without(p => p.AddressId)
+                .Without(p => p.AddressId)
                 .Without(p => p.PhoneNumberHistories)
                 .With(p => p.Address, _fixture.Build<AddressDto>()
                     .Without(a => a.Id)
@@ -417,7 +417,7 @@ private readonly Fixture _fixture = new CustomAutoFixture();
                 .Create(),
             _fixture.Build<PhoneNumberDto>()
                 .Without(p => p.Id)
-                // .Without(p => p.AddressId)
+                .Without(p => p.AddressId)
                 .With(p => p.PhoneNumberHistories, phoneNumberHistories1)
                 .With(p => p.Address, _fixture.Build<AddressDto>()
                     .Without(a => a.Id)
@@ -425,7 +425,7 @@ private readonly Fixture _fixture = new CustomAutoFixture();
                 .Create(),
             _fixture.Build<PhoneNumberDto>()
                 .Without(p => p.Id)
-                // .Without(p => p.AddressId)
+                .Without(p => p.AddressId)
                 .With(p => p.PhoneNumberHistories, phoneNumberHistories2)
                 .With(p => p.Address, _fixture.Build<AddressDto>()
                     .Without(a => a.Id)
@@ -437,15 +437,15 @@ private readonly Fixture _fixture = new CustomAutoFixture();
         [
             _fixture.Build<CityDto>()
                 .Without(p => p.Id)
-                // .Without(p => p.CountryId)
+                .Without(p => p.CountryId)
                 .Create(),
             _fixture.Build<CityDto>()
                 .Without(p => p.Id)
-                // .Without(p => p.CountryId)
+                .Without(p => p.CountryId)
                 .Create(),
             _fixture.Build<CityDto>()
                 .Without(p => p.Id)
-                // .Without(p => p.CountryId)
+                .Without(p => p.CountryId)
                 .Create(),
         ];
 
@@ -455,15 +455,15 @@ private readonly Fixture _fixture = new CustomAutoFixture();
                 .Create())
             .With(c => c.Cities, cities)
             .Without(c => c.Id)
-            // .Without(c => c.AddressId)
+            .Without(c => c.AddressId)
             .Create();
 
         var person = _fixture.Build<PersonDto>()
             .With(p => p.PhoneNumbers, phoneNumbers)
             .With(p => p.Country, country)
             .Without(p => p.Id)
-            // .Without(p => p.CountryId)
-            // .Without(p => p.AddressId)
+            .Without(p => p.CountryId)
+            .Without(p => p.AddressId)
             .Create();
 
         return person;
