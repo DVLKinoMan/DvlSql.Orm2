@@ -6,7 +6,7 @@ using DvlSql.Orm.Extensions;
 namespace DvlSql.Orm.Implementation;
 
 internal class DbSetCacheDtoAddable<TDto, T> : IIncludeExecutable<T>
-    where TDto : DvlDtoBase<T>
+    where TDto : DvlCommandDtoBase<T>
     where T : DvlSqlEntityBase
 {
     protected readonly IDvlSql DvlSql;
@@ -271,7 +271,7 @@ internal class DbSetCacheDtoAddableThenIncludable<TDto, T1, T2>(
     : DbSetCacheDtoAddable<TDto, T1>(sql, cache, nameProvider, options, dtoMapper, includes, insertExpressionBuilder,
             lastIncludedKey),
         IThenIncludeExecutable<T1, T2>
-    where TDto : DvlDtoBase<T1>
+    where TDto : DvlCommandDtoBase<T1>
     where T1 : DvlSqlEntityBase
     where T2 : DvlSqlEntityBase
 {

@@ -8,6 +8,6 @@ public interface IUpdateable<T>
     IUpdateIncludeExecutable<T> Update(T value);
     IUpdateIncludeExecutable<T> UpdateRange(IEnumerable<T> values);
     IUpdateSettable<T> Update(DvlSqlBinaryExpression binaryExpression);
-    IUpdateIncludeExecutable<T> Update<TDto>(TDto value) where TDto : DvlDtoBase<T>;
-    IUpdateIncludeExecutable<T> UpdateRange<TDto>(IEnumerable<TDto> values) where TDto : DvlDtoBase<T>;
+    IUpdateIncludeExecutable<T> Update<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>;
+    IUpdateIncludeExecutable<T> UpdateRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>;
 }

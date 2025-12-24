@@ -8,7 +8,7 @@ using static DvlSql.ExpressionHelpers;
 namespace DvlSql.Orm.Implementation;
 
 internal class DbSetCacheDtoUpdateableSettable<TDto, T> : DbSetCacheDtoUpdateableBase<TDto, T>, IUpdateSettable<T>
-    where TDto : DvlDtoBase<T>
+    where TDto : DvlCommandDtoBase<T>
     where T : DvlSqlEntityBase
 {
     private readonly DvlSqlBinaryExpression _dvlSqlBinaryExpression;

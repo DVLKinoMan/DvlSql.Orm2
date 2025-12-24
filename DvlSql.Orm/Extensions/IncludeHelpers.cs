@@ -148,7 +148,7 @@ internal static class IncludeHelpers
         IDvlSqlCache cache,
         int? timeout = null,
         CancellationToken token = default)
-        where TDto : DvlDtoBase<T>
+        where TDto : DvlQueryDtoBase<T>
         where T : DvlSqlEntityBase =>
         await SetSecondaryIncludeResultsForDto<TDto, T>(secondaryIncludes, [instance], dvlSql, cache, timeout,
             token);
@@ -171,7 +171,7 @@ internal static class IncludeHelpers
         IDvlSqlCache cache,
         int? timeout = null,
         CancellationToken token = default)
-        where TDto : DvlDtoBase<T>
+        where TDto : DvlQueryDtoBase<T>
         where T : DvlSqlEntityBase
     {
         foreach (var includes in secondaryIncludes

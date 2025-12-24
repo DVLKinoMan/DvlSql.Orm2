@@ -113,13 +113,13 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
 
     public abstract Task<List<TDto?>> ToListAsync<TDto>(int? timeout = null,
         CommandBehavior behavior = CommandBehavior.Default,
-        CancellationToken token = default) where TDto : DvlDtoBase<T>;
+        CancellationToken token = default) where TDto : DvlQueryDtoBase<T>;
 
     public abstract Task<TDto?> FirstOrDefaultAsync<TDto>(int? timeout = null, CancellationToken token = default)
-        where TDto : DvlDtoBase<T>;
+        where TDto : DvlQueryDtoBase<T>;
 
     public abstract Task<TDto> FirstAsync<TDto>(int? timeout = null, CancellationToken token = default)
-        where TDto : DvlDtoBase<T>;
+        where TDto : DvlQueryDtoBase<T>;
 
     public abstract IEntityTakeable<T> Skip(int offsetRows, int? nextFetchRows = null);
 
@@ -219,16 +219,16 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
     public abstract IIncludeGrouping<TKey> GroupBy<TKey>(DvlEntityWrapper<TKey> wrapper) where TKey : DvlSqlEntityBase;
     public abstract IIncludeExecutable<T> Add(T value);
     public abstract IIncludeExecutable<T> AddRange(IEnumerable<T> values);
-    public abstract IIncludeExecutable<T> Add<TDto>(TDto value) where TDto : DvlDtoBase<T>;
-    public abstract IIncludeExecutable<T> AddRange<TDto>(IEnumerable<TDto> values) where TDto : DvlDtoBase<T>;
+    public abstract IIncludeExecutable<T> Add<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>;
+    public abstract IIncludeExecutable<T> AddRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>;
     public abstract IIncludeExecutable<T> Remove(T value);
     public abstract IIncludeExecutable<T> RemoveRange(IEnumerable<T> values);
     public abstract IIncludeExecutable<T> Remove(DvlSqlBinaryExpression binaryExpression);
-    public abstract IIncludeExecutable<T> Remove<TDto>(TDto value) where TDto : DvlDtoBase<T>;
-    public abstract IIncludeExecutable<T> RemoveRange<TDto>(IEnumerable<TDto> values) where TDto : DvlDtoBase<T>;
+    public abstract IIncludeExecutable<T> Remove<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>;
+    public abstract IIncludeExecutable<T> RemoveRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>;
     public abstract IUpdateIncludeExecutable<T> Update(T value);
     public abstract IUpdateIncludeExecutable<T> UpdateRange(IEnumerable<T> values);
     public abstract IUpdateSettable<T> Update(DvlSqlBinaryExpression binaryExpression);
-    public abstract IUpdateIncludeExecutable<T> Update<TDto>(TDto value) where TDto : DvlDtoBase<T>;
-    public abstract IUpdateIncludeExecutable<T> UpdateRange<TDto>(IEnumerable<TDto> values) where TDto : DvlDtoBase<T>;
+    public abstract IUpdateIncludeExecutable<T> Update<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>;
+    public abstract IUpdateIncludeExecutable<T> UpdateRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>;
 }

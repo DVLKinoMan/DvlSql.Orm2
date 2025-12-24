@@ -1,6 +1,6 @@
 ﻿namespace DvlSql.Orm.SqlServer.IntegrationTests.Models.Dtos;
 
-public class PhoneNumberHistoryDto : DvlDtoBase<PhoneNumberHistory>
+public class PhoneNumberHistoryCommandDto : DvlCommandDtoBase<PhoneNumberHistory>
 {
     public int Id { get; set; }
     public PhoneNumber PhoneNumber { get; set; }

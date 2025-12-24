@@ -54,13 +54,13 @@ internal class DbSetCacheRemovable<T> : IIncludeExecutable<T>, IRemovable<T>
         return this;
     }
 
-    public IIncludeExecutable<T> Remove<TDto>(TDto value) where TDto : DvlDtoBase<T>
+    public IIncludeExecutable<T> Remove<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>
     {
         DeleteExpressionBuilder.VisitDelete(value);
         return this;
     }
 
-    public IIncludeExecutable<T> RemoveRange<TDto>(IEnumerable<TDto> values) where TDto : DvlDtoBase<T>
+    public IIncludeExecutable<T> RemoveRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>
     {
         DeleteExpressionBuilder.VisitDeleteRange(values);
         return this;

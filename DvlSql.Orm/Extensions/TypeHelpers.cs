@@ -52,7 +52,7 @@ public static class TypeHelpers
          notNullType.IsPrimitive());
 
     public static bool IsDtoBaseWithType(this Type type, Type entityType) =>
-        type.IsAssignableFrom(typeof(DvlDtoBase<>), entityType);
+        type.IsAssignableFrom(typeof(DvlQueryDtoBase<>), entityType);
 
     public static bool IsAssignableFrom(this Type type, Type genericType, params Type[] typeArguments)
     {
@@ -89,7 +89,7 @@ public static class TypeHelpers
         while (baseType != null && baseType != typeof(object))
         {
             if (baseType.IsGenericType &&
-                baseType.GetGenericTypeDefinition() == typeof(DvlDtoBase<>))
+                baseType.GetGenericTypeDefinition() == typeof(DvlQueryDtoBase<>))
             {
                 return baseType.GetGenericArguments()[0]; // T
             }

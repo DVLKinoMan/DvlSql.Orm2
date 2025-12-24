@@ -19,11 +19,11 @@ public interface IEntityExecutable<T> : IExecutable<T>
     Task<List<TDto?>> ToListAsync<TDto>(int? timeout = null,
         CommandBehavior behavior = CommandBehavior.Default,
         CancellationToken token = default)
-        where TDto : DvlDtoBase<T>;
+        where TDto : DvlQueryDtoBase<T>;
 
     Task<TDto?> FirstOrDefaultAsync<TDto>(int? timeout = null, CancellationToken token = default)
-        where TDto : DvlDtoBase<T>;
+        where TDto : DvlQueryDtoBase<T>;
 
     Task<TDto> FirstAsync<TDto>(int? timeout = null, CancellationToken token = default)
-        where TDto : DvlDtoBase<T>;
+        where TDto : DvlQueryDtoBase<T>;
 }

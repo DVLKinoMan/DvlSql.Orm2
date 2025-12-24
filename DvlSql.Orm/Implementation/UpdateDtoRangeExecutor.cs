@@ -5,7 +5,7 @@ internal class UpdateDtoRangeExecutor<TDto, T>(
     IEnumerable<TDto> oldValues,
     IUpdateDtoWithIncludable<TDto, T> updateWithIncludable) //, Action<object>? afterAction = null)
     : IAddRemoveExecutable
-    where TDto : DvlDtoBase<T>
+    where TDto : DvlCommandDtoBase<T>
     where T : DvlSqlEntityBase
 {
     private IEnumerable<TDto> NewValues { get; } = newValues;

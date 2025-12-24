@@ -2,7 +2,7 @@
 
 namespace DvlSql.Orm.Console.Dtos;
 
-public class PhoneNumberDto : DvlDtoBase<PhoneNumber>
+public class PhoneNumberCommandDto : DvlCommandDtoBase<PhoneNumber>
 {
     public int Id { get; set; }
     public string Value { get; set; }
@@ -10,6 +10,6 @@ public class PhoneNumberDto : DvlDtoBase<PhoneNumber>
     public bool IsDefault { get; set; }
     [Name("IsWorkPhone")]
     public bool ForWork { get; set; }
-    public AddressDto? Address { get; set; }
-    public PersonDto? Person { get; set; }
+    public AddressCommandDto? Address { get; set; }
+    public PersonCommandDto? Person { get; set; }
 }

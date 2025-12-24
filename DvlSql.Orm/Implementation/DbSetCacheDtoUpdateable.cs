@@ -16,7 +16,7 @@ internal class DbSetCacheDtoUpdateable<TDto, T>(
     IDtoMapper dtoMapper)
     : DbSetCacheDtoUpdateableBase<TDto, T>(dvlSql, dvlSqlCache, nameProvider, options, dtoMapper),
         IUpdateIncludeExecutable<T>
-    where TDto : DvlDtoBase<T>
+    where TDto : DvlCommandDtoBase<T>
     where T : DvlSqlEntityBase
 {
     protected readonly IEnumerable<TDto> NewValues = newValues;
@@ -128,7 +128,7 @@ internal class DtoUpdateThenIncludeExecutable<TDto, T1, T2>(
         options,
         dtoMapper),
     IUpdateThenIncludeExecutable<T1, T2>
-    where TDto : DvlDtoBase<T1>
+    where TDto : DvlCommandDtoBase<T1>
     where T1 : DvlSqlEntityBase
     where T2 : DvlSqlEntityBase
 {

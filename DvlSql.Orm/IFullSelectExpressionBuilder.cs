@@ -60,7 +60,7 @@ public interface IFullSelectExpressionBuilder
 
     void InitiateBeforeExecuting<T, TDto>(DvlSqlMemberExpression<T> exp)
         where T : DvlSqlEntityBase
-        where TDto : DvlDtoBase<T>;
+        where TDto : DvlQueryDtoBase<T>;
 
     void AddSelect(params Include[] includes);
 

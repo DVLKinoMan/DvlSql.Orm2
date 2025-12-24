@@ -10,7 +10,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
     INameProvider nameProvider,
     DvlSqlDbContextOptions options,
     IDtoMapper dtoMapper)
-    where TDto : DvlDtoBase<T>
+    where TDto : DvlCommandDtoBase<T>
     where T : DvlSqlEntityBase
 {
     protected readonly IDvlSql DvlSql = dvlSql;

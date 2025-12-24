@@ -1,6 +1,6 @@
 ﻿namespace DvlSql.Orm.SqlServer.IntegrationTests.Models.Dtos;
 
-public class PhoneNumberDto : DvlDtoBase<PhoneNumber>
+public class PhoneNumberCommandDto : DvlCommandDtoBase<PhoneNumber>
 {
     public int Id { get; set; }
     public string Value { get; set; }
@@ -9,7 +9,7 @@ public class PhoneNumberDto : DvlDtoBase<PhoneNumber>
     [Name("IsWorkPhone")]
     public bool ForWork { get; set; }
     public int? AddressId { get; set; }
-    public AddressDto? Address { get; set; }
-    public PersonDto? Person { get; set; }
-    public List<PhoneNumberHistoryDto>? PhoneNumberHistories { get; set; }
+    public AddressCommandDto? Address { get; set; }
+    public PersonCommandDto? Person { get; set; }
+    public List<PhoneNumberHistoryCommandDto>? PhoneNumberHistories { get; set; }
 }

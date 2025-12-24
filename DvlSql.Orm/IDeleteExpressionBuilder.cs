@@ -18,8 +18,8 @@ public interface IDeleteExpressionBuilder<T> where T : DvlSqlEntityBase
     void VisitWhere(DvlSqlBinaryExpression binaryExpression);
     void VisitDelete(T value);
     void VisitDeleteRange(IEnumerable<T> values);
-    void VisitDelete<TDto>(TDto value) where TDto : DvlDtoBase<T>;
-    void VisitDeleteRange<TDto>(IEnumerable<TDto> values) where TDto : DvlDtoBase<T>;
+    void VisitDelete<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>;
+    void VisitDeleteRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>;
     void VisitWhere(IEnumerable<object> keys);
     void VisitWhere(PropertyInfo prop, IEnumerable<object> keys);
     void SetValues(List<T> values);

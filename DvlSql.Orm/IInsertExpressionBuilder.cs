@@ -14,8 +14,8 @@ public interface IInsertExpressionBuilder<T> where T : DvlSqlEntityBase
 
     void VisitAdd(T value);
     void VisitAddRange(IEnumerable<T> values);
-    void VisitAdd<TDto>(TDto value) where TDto : DvlDtoBase<T>;
-    void VisitAddRange<TDto>(IEnumerable<TDto> values) where TDto : DvlDtoBase<T>;
+    void VisitAdd<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>;
+    void VisitAddRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>;
     void VisitIncludeMap(Include include);
 
     Task<List<object>> ExecuteAsync(IDvlSqlConnection connection,

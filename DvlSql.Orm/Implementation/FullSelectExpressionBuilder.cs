@@ -90,7 +90,7 @@ internal class FullSelectExpressionBuilder(
 
     private IEnumerable<string> GetMemberNames<T, TDto>(DvlSqlMemberExpression<T> exp)
         where T : DvlSqlEntityBase
-        where TDto : DvlDtoBase<T>
+        where TDto : DvlQueryDtoBase<T>
     {
         if (!typeof(DvlSqlEntityBase).IsAssignableFrom(typeof(T)))
         {
@@ -328,7 +328,7 @@ internal class FullSelectExpressionBuilder(
 
     public void InitiateBeforeExecuting<T, TDto>(DvlSqlMemberExpression<T> exp)
         where T : DvlSqlEntityBase
-        where TDto : DvlDtoBase<T>
+        where TDto : DvlQueryDtoBase<T>
     {
         if (_fullSelect.Select.ParameterNames.Count == 0)
             _fullSelect.Select.AddRange(GetMemberNames<T, TDto>(exp));

@@ -63,14 +63,14 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
         return this;
     }
 
-    public IIncludeExecutable<T> Add<TDto>(TDto value) where TDto : DvlDtoBase<T>
+    public IIncludeExecutable<T> Add<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>
     {
         InsertExpressionBuilder.VisitAdd(value);
         return new DbSetCacheDtoAddable<TDto, T>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, Includes,
             InsertExpressionBuilder);
     }
 
-    public IIncludeExecutable<T> AddRange<TDto>(IEnumerable<TDto> values) where TDto : DvlDtoBase<T>
+    public IIncludeExecutable<T> AddRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>
     {
         InsertExpressionBuilder.VisitAddRange(values);
         return new DbSetCacheDtoAddable<TDto, T>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, Includes,

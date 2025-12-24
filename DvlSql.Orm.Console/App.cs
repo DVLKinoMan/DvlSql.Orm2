@@ -27,7 +27,7 @@ public class App
         // await Update();
         var k = await Select();
 
-        async Task<List<PersonDto?>> Select()
+        async Task<List<PersonCommandDto?>> Select()
         {
             var persons =  await context.Persons
                 .As(out var k)
@@ -37,7 +37,7 @@ public class App
                 .Where(k.MemberExp(d => d.Age) >= 1)
                 .OrderBy(k.MemberExp(o => o.Age))
                 .Take(3)
-                .ToListAsync<PersonDto>();
+                .ToListAsync<PersonCommandDto>();
             return persons;
             // Console.WriteLine("end time in milliseconds: " + st.Elapsed.Milliseconds);
             // await context.Countries.Add(new Country() { Name = "Nikaragua", Density = 500_000})
@@ -110,23 +110,23 @@ public class App
                     //     Country = new Country() { Name = "Country" + i, Density = i }
                     // }))
                     [
-                        new PersonDto()
+                        new PersonCommandDto()
                         {
                             Name = "David", Age = 22,
                             Address = new() { Street = "varketili", City = "Tbilisi" },
                             Country = new()
                             {
                                 Name = "somenewname", Density = 212323131,
-                                Address = new AddressDto() { City = "newCity", Street = "david Street" }
+                                Address = new AddressCommandDto() { City = "newCity", Street = "david Street" }
                             },
                             PhoneNumbers =
                             [
-                                new PhoneNumberDto()
+                                new PhoneNumberCommandDto()
                                 {
                                     IsDefault = true, Value = "123123123", ForWork = false,
                                     Address = new() { Street = "phonenumberstreet" }
                                 },
-                                new PhoneNumberDto() { IsDefault = true, Value = "444444", ForWork = false }
+                                new PhoneNumberCommandDto() { IsDefault = true, Value = "444444", ForWork = false }
                             ]
                         },
                         new()
@@ -213,7 +213,7 @@ public class App
         async Task UpdateWithDto()
         {
             await context.Persons.UpdateRange([
-                    new PersonDto()
+                    new PersonCommandDto()
                     {
                         Id = 143, Name = "David", Age = 32,
                         PhoneNumbers =

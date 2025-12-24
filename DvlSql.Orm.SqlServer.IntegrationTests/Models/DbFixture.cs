@@ -27,7 +27,7 @@ public class DbFixture : IDisposable
 
                 services.AddDvlSqlMS<DbContext>(
                     new DvlSqlDbContextOptions(ConnectionString),
-                    typeof(PersonDto).Assembly);
+                    typeof(PersonCommandDto).Assembly);
             })
             .Build();
 

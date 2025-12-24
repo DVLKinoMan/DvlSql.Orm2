@@ -100,7 +100,7 @@ using IHost host = Host.CreateDefaultBuilder(args)
             builder.AddDebug();
             builder.SetMinimumLevel(LogLevel.Debug); // Set minimum level
         });
-        services.AddDvlSqlMS<DbContext>(new DvlSqlDbContextOptions(connString), typeof(PersonDto).Assembly);
+        services.AddDvlSqlMS<DbContext>(new DvlSqlDbContextOptions(connString), typeof(PersonCommandDto).Assembly);
 
         // Register app service
         services.AddScoped<App>();

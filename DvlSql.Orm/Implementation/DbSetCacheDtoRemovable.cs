@@ -14,7 +14,7 @@ internal class DbSetCacheDtoRemovable<TDto, T>(
     DvlEntityWrapper<T>? dvlEntityWrapper = null,
     IDeleteExpressionBuilder<T>? deleteExpressionBuilder = null)
     : IIncludeExecutable<T>
-    where TDto : DvlDtoBase<T>
+    where TDto : DvlCommandDtoBase<T>
     where T : DvlSqlEntityBase
 {
     protected readonly IDvlSql DvlSql = sql;
@@ -178,7 +178,7 @@ internal class DbSetCacheDtoRemovableThenIncludable<TDto, T1, T2>(
     : DbSetCacheDtoRemovable<TDto, T1>(sql, dvlSqlCache, nameProvider, dtoMapper, options, thenIncludable, null,
             deleteExpressionBuilder),
         IThenIncludeExecutable<T1, T2>
-    where TDto : DvlDtoBase<T1>
+    where TDto : DvlCommandDtoBase<T1>
     where T1 : DvlSqlEntityBase
     where T2 : DvlSqlEntityBase
 {

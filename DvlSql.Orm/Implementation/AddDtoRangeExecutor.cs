@@ -5,7 +5,7 @@ internal class AddDtoRangeExecutor<TDto, T>(
     IAddable<T> addable,
     Action<List<object>>? afterAction = null)
     : IAddRemoveExecutable
-    where TDto : DvlDtoBase<T>
+    where TDto : DvlCommandDtoBase<T>
     where T : DvlSqlEntityBase
 {
     public IEnumerable<TDto> Values { get; } = values;

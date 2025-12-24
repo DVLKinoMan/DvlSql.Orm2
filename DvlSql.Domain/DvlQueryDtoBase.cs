@@ -2,7 +2,7 @@
 
 namespace DvlSql.Domain;
 
-public abstract class DvlDtoBase<T>
+public abstract class DvlQueryDtoBase<T>
     where T : DvlSqlEntityBase
 {
     [JsonIgnore]

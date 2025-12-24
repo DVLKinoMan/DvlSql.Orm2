@@ -369,7 +369,7 @@ private readonly Fixture _fixture = new CustomAutoFixture();
         // Assert.Null(savedPerson.IgnoredName);
     }
 
-    private async Task<PersonDto> GetDbDtoPersonDtoWithIncludes(DbContext context, int id)
+    private async Task<PersonCommandDto> GetDbDtoPersonDtoWithIncludes(DbContext context, int id)
     {
         return await context.Persons.As(out var p)
             .Include(p => p.Country).ThenInclude(c => c.Address)
@@ -378,79 +378,79 @@ private readonly Fixture _fixture = new CustomAutoFixture();
             .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
             .Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories)
             .Where(p.MemberExp(p1 => p1.Id) == id)
-            .FirstOrDefaultAsync<PersonDto>();
+            .FirstOrDefaultAsync<PersonCommandDto>();
     }
 
-    private PersonDto GetDtoPerson()
+    private PersonCommandDto GetDtoPerson()
     {
-        List<PhoneNumberHistoryDto> phoneNumberHistories1 =
+        List<PhoneNumberHistoryCommandDto> phoneNumberHistories1 =
         [
-            _fixture.Build<PhoneNumberHistoryDto>()
+            _fixture.Build<PhoneNumberHistoryCommandDto>()
                 .Without(p => p.Id)
                 .Without(p => p.PhoneNumberId)
                 // .Without(p => p.ChangedAt)
                 .Create(),
-            _fixture.Build<PhoneNumberHistoryDto>()
+            _fixture.Build<PhoneNumberHistoryCommandDto>()
                 .Without(p => p.Id)
                 .Without(p => p.PhoneNumberId)
                 // .Without(p => p.ChangedAt)
                 .Create(),
         ];
-        List<PhoneNumberHistoryDto> phoneNumberHistories2 =
+        List<PhoneNumberHistoryCommandDto> phoneNumberHistories2 =
         [
-            _fixture.Build<PhoneNumberHistoryDto>()
+            _fixture.Build<PhoneNumberHistoryCommandDto>()
                 .Without(p => p.Id)
                 .Without(p => p.PhoneNumberId)
                 // .Without(p => p.ChangedAt)
                 .Create(),
         ];
 
-        List<PhoneNumberDto> phoneNumbers =
+        List<PhoneNumberCommandDto> phoneNumbers =
         [
-            _fixture.Build<PhoneNumberDto>()
+            _fixture.Build<PhoneNumberCommandDto>()
                 .Without(p => p.Id)
                 .Without(p => p.AddressId)
                 .Without(p => p.PhoneNumberHistories)
-                .With(p => p.Address, _fixture.Build<AddressDto>()
+                .With(p => p.Address, _fixture.Build<AddressCommandDto>()
                     .Without(a => a.Id)
                     .Create())
                 .Create(),
-            _fixture.Build<PhoneNumberDto>()
+            _fixture.Build<PhoneNumberCommandDto>()
                 .Without(p => p.Id)
                 .Without(p => p.AddressId)
                 .With(p => p.PhoneNumberHistories, phoneNumberHistories1)
-                .With(p => p.Address, _fixture.Build<AddressDto>()
+                .With(p => p.Address, _fixture.Build<AddressCommandDto>()
                     .Without(a => a.Id)
                     .Create())
                 .Create(),
-            _fixture.Build<PhoneNumberDto>()
+            _fixture.Build<PhoneNumberCommandDto>()
                 .Without(p => p.Id)
                 .Without(p => p.AddressId)
                 .With(p => p.PhoneNumberHistories, phoneNumberHistories2)
-                .With(p => p.Address, _fixture.Build<AddressDto>()
+                .With(p => p.Address, _fixture.Build<AddressCommandDto>()
                     .Without(a => a.Id)
                     .Create())
                 .Create(),
         ];
 
-        List<CityDto> cities =
+        List<CityCommandDto> cities =
         [
-            _fixture.Build<CityDto>()
+            _fixture.Build<CityCommandDto>()
                 .Without(p => p.Id)
                 .Without(p => p.CountryId)
                 .Create(),
-            _fixture.Build<CityDto>()
+            _fixture.Build<CityCommandDto>()
                 .Without(p => p.Id)
                 .Without(p => p.CountryId)
                 .Create(),
-            _fixture.Build<CityDto>()
+            _fixture.Build<CityCommandDto>()
                 .Without(p => p.Id)
                 .Without(p => p.CountryId)
                 .Create(),
         ];
 
-        var country = _fixture.Build<CountryDto>()
-            .With(c => c.Address, _fixture.Build<AddressDto>()
+        var country = _fixture.Build<CountryCommandDto>()
+            .With(c => c.Address, _fixture.Build<AddressCommandDto>()
                 .Without(a => a.Id)
                 .Create())
             .With(c => c.Cities, cities)
@@ -458,7 +458,7 @@ private readonly Fixture _fixture = new CustomAutoFixture();
             .Without(c => c.AddressId)
             .Create();
 
-        var person = _fixture.Build<PersonDto>()
+        var person = _fixture.Build<PersonCommandDto>()
             .With(p => p.PhoneNumbers, phoneNumbers)
             .With(p => p.Country, country)
             .Without(p => p.Id)
