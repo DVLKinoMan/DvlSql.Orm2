@@ -22,7 +22,7 @@ public static class ServiceCollectionExtensions
         });
 
         services.AddHostedService<DtoCacheWarmupHostedService>();
-        services.AddHostedService<EntityTablesCacheWarmupHostedService>();
+        services.AddHostedService<DbContextWarmupHostedService<T>>();
         services.AddScoped<T>();
         return services;
     }
