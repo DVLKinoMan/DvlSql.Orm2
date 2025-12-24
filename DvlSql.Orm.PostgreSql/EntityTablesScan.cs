@@ -14,4 +14,7 @@ internal static class EntityTablesScan
 
     public static IEnumerable<PropertyInfo> GetDvlSqlDbSetProperties(Type type) =>
         type.GetProperties().Where(prop => prop.PropertyType.BaseType == typeof(DvlSqlDbSet));
+
+    public static IEnumerable<PropertyInfo> GetDvlSqlDbSetProperties<T>() =>
+        typeof(T).GetProperties().Where(prop => prop.PropertyType.BaseType == typeof(DvlSqlDbSet));
 }

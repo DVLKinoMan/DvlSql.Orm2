@@ -1,5 +1,4 @@
-﻿using System.Reflection;
-using Microsoft.Extensions.Hosting;
+﻿using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace DvlSql.Orm.PostgreSql;
@@ -16,29 +15,11 @@ internal sealed class DbContextWarmupHostedService<T>(
     public Task StartAsync(CancellationToken ct)
     {
         var added = 0;
-        var asm = typeof(T).Assembly;
-        Type[] types;
-        try
-        {
-            types = asm.GetTypes();
-        }
-        catch (ReflectionTypeLoadException ex)
-        {
-            types = ex.Types.Where(t => t != null).Cast<Type>().ToArray();
-        }
 
-        foreach (var t in types)
+        foreach (var prop in EntityTablesScan.GetDvlSqlDbSetProperties<T>())
         {
-            if (t is not { IsClass: true })
-                continue;
-            if (!EntityTablesScan.InheritsFromDbContext(t))
-                continue;
-
-            foreach (var prop in EntityTablesScan.GetDvlSqlDbSetProperties(t))
-            {
-                _cache.AddTableName(prop);
-                added++;
-            }
+            _cache.AddTableName(prop);
+            added++;
         }
 
         _logger.LogInformation("Entity tables cache warmup finished. Added {Count} tables.", added);
