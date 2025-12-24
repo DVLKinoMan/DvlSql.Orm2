@@ -15,13 +15,14 @@ public static class ServiceCollectionExtensions
         services.AddScoped<INameProvider, NameProvider>();
         services.AddSingleton<IDtoMapper, InternalDtoMapper>();
         services.AddDvlSqlMS(new DvlSqlOptions { ConnectionString = options.ConnectionString }); 
-        services.Configure<DvlSqlDtoOptions>(o =>
+        services.Configure<DvlSqlOrmOptions>(o =>
         {
             foreach (var a in assembliesToScan)
                 o.AssembliesToScan.Add(a);
         });
 
         services.AddHostedService<DtoCacheWarmupHostedService>();
+        services.AddHostedService<EntityTablesCacheWarmupHostedService>();
         services.AddScoped<T>();
         return services;
     }

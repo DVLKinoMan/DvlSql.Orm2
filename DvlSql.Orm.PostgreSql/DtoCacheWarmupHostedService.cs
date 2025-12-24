@@ -7,12 +7,12 @@ namespace DvlSql.Orm.PostgreSql;
 
 internal sealed class DtoCacheWarmupHostedService(
     IDvlSqlCache cache,
-    IOptions<DvlSqlDtoOptions> dtoOptions,
+    IOptions<DvlSqlOrmOptions> dtoOptions,
     ILogger<DtoCacheWarmupHostedService> logger)
     : IHostedService
 {
     private readonly IDvlSqlCache _cache = cache;
-    private readonly DvlSqlDtoOptions _options = dtoOptions.Value;
+    private readonly DvlSqlOrmOptions _options = dtoOptions.Value;
     private readonly ILogger<DtoCacheWarmupHostedService> _logger = logger;
 
     public Task StartAsync(CancellationToken ct)

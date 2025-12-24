@@ -1,27 +1,20 @@
-﻿using DvlSql.Orm.Implementation;
+﻿using System.Collections.Concurrent;
+using DvlSql.Orm.Implementation;
 
 namespace DvlSql.Orm;
 
-public class DvlSqlDbContext
+public class DvlSqlDbContext(
+    DvlSqlDbContextOptions options,
+    IDvlSql dvlSql,
+    IDvlSqlCache dvlSqlCache,
+    INameProvider nameProvider,
+    IDtoMapper dtoMapper)
 {
-    private readonly DvlSqlDbContextOptions? _options;
+    private readonly ConcurrentDictionary<Type, DvlSqlDbSet> _dbSetCaches = [];
 
-    public DvlSqlDbContext(DvlSqlDbContextOptions options, IDvlSql dvlSql, IDvlSqlCache dvlSqlCache,
-        INameProvider nameProvider, IDtoMapper dtoMapper)
-    {
-        _options = options;
-        foreach (var prop in this.GetType().GetProperties())
-        {
-            if (prop.PropertyType.BaseType != typeof(DvlSqlDbSet))
-                continue;
-
-            var tp = typeof(DbSetCache<>);
-            var type = prop.PropertyType.GenericTypeArguments[0];
-            dvlSqlCache.AddTableName(prop);
-            var generic = tp.MakeGenericType(type);
-            var cache = Activator.CreateInstance(generic, dvlSql, dvlSqlCache, nameProvider, options, dtoMapper, null,
-                null, null, null);
-            prop.SetValue(this, cache);
-        }
-    }
+    protected DvlSqlDbSet<T> Set<T>() where T : DvlSqlEntityBase =>
+        (DvlSqlDbSet<T>)_dbSetCaches.GetOrAdd(
+            typeof(T),
+            _ => new DbSetCache<T>(dvlSql, dvlSqlCache, nameProvider, options, dtoMapper)
+        );
 }

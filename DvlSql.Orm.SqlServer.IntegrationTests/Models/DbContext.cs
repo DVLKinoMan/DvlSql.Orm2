@@ -1,24 +1,25 @@
 ﻿namespace DvlSql.Orm.SqlServer.IntegrationTests.Models;
 
-public class DbContext : DvlSqlDbContext
+public class DbContext(
+    DvlSqlDbContextOptions options,
+    IDvlSql dvlSql,
+    IDvlSqlCache cache,
+    INameProvider provider,
+    IDtoMapper dtoMapper)
+    : DvlSqlDbContext(options, dvlSql, cache,
+        provider, dtoMapper)
 {
-    public DbContext(DvlSqlDbContextOptions options, IDvlSql dvlSql, IDvlSqlCache cache, INameProvider provider, IDtoMapper dtoMapper) :
-        base(options, dvlSql, cache,
-            provider, dtoMapper)
-    {
-    }
+    public DvlSqlDbSet<Person> Persons => Set<Person>();
 
-    public DvlSqlDbSet<Person> Persons { get; set; } = default!;
+    public DvlSqlDbSet<Country> Countries => Set<Country>();
 
-    public DvlSqlDbSet<Country> Countries { get; set; } = default!;
-    
-    public DvlSqlDbSet<City> Cities { get; set; } = default!;
+    public DvlSqlDbSet<City> Cities => Set<City>();
 
-    public DvlSqlDbSet<Address> Addresses { get; set; } = default!;
+    public DvlSqlDbSet<Address> Addresses => Set<Address>();
 
-    public DvlSqlDbSet<PhoneNumber> PhoneNumbers { get; set; } = default!;
-    
-    public DvlSqlDbSet<PhoneNumberHistory> PhoneNumberHistories { get; set; } = default!;
+    public DvlSqlDbSet<PhoneNumber> PhoneNumbers => Set<PhoneNumber>();
+
+    public DvlSqlDbSet<PhoneNumberHistory> PhoneNumberHistories => Set<PhoneNumberHistory>();
     // public DvlSqlDbSet<Transfer> Transfers { get; set; } = default!;
     //
     // public DvlSqlDbSet<Card> Cards { get; set; } = default!;

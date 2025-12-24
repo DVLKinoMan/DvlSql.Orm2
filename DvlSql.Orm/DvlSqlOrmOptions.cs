@@ -2,7 +2,7 @@
 
 namespace DvlSql.Orm;
 
-public class DvlSqlDtoOptions
+public class DvlSqlOrmOptions
 {
     public List<Assembly> AssembliesToScan { get; } = [];
 }
