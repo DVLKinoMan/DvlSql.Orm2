@@ -12,6 +12,9 @@ public class DvlSqlDbContext(
 {
     private readonly ConcurrentDictionary<Type, DvlSqlDbSet> _dbSetCaches = [];
 
+    public DvlSqlDbSet<T> GetDbSet<T>() where T : DvlSqlEntityBase
+        => Set<T>();
+
     protected DvlSqlDbSet<T> Set<T>() where T : DvlSqlEntityBase =>
         (DvlSqlDbSet<T>)_dbSetCaches.GetOrAdd(
             typeof(T),

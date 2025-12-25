@@ -1,4 +1,4 @@
-﻿-Add getbyId method
+﻿-Getbyid with includes
 -Add firstOrDefaultAsync with func inside
 -When selecting entity with collection include collection is null, not empty
 -(note) When adding values if in include collection primary key has value it 

@@ -14,7 +14,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IDvlSqlCache, InternalCache>();
         services.AddScoped<INameProvider, NameProvider>();
         services.AddSingleton<IDtoMapper, InternalDtoMapper>();
-        services.AddDvlSqlMS(new DvlSqlOptions { ConnectionString = options.ConnectionString }); 
+        services.AddDvlSqlMS(new DvlSqlOptions { ConnectionString = options.ConnectionString });
         services.Configure<DvlSqlOrmOptions>(o =>
         {
             foreach (var a in assembliesToScan)
@@ -24,6 +24,13 @@ public static class ServiceCollectionExtensions
         services.AddHostedService<DtoCacheWarmupHostedService>();
         services.AddHostedService<DbContextWarmupHostedService<T>>();
         services.AddScoped<T>();
+        services.AddScoped(typeof(DvlSqlDbContext), typeof(T));
+        services.AddScoped(typeof(IRepositoryBase<>), typeof(RepositoryBase<>));
+        services.AddScoped(typeof(IRepositoryBase<,>), typeof(RepositoryBase<,>));
+        services.AddScoped(typeof(IQueryDtoRepositoryBase<,>), typeof(QueryDtoRepositoryBase<,>));
+        services.AddScoped(typeof(IQueryDtoRepositoryBase<,,>), typeof(QueryDtoRepositoryBase<,,>));
+        services.AddScoped(typeof(ICommandDtoRepositoryBase<,>), typeof(CommandDtoRepositoryBase<,>));
+        services.AddScoped(typeof(ICommandDtoRepositoryBase<,,>), typeof(CommandDtoRepositoryBase<,,>));
         return services;
     }
 }
