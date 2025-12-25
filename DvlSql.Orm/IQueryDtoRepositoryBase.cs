@@ -11,4 +11,5 @@ public interface IQueryDtoRepositoryBase<TDto, TEntity, TId>
     where TEntity : DvlSqlEntityBase<TId>
 {
     Task<TDto> GetByIdAsync(TId id);
+    Task<TDto> GetByIdAsync(TId id, Func<IIncludable<TEntity>, IIncludable<TEntity>> includesFunc);
 }

@@ -12,7 +12,14 @@ public class CommandDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context)
 
         return await dbSet.Add(dto).ExecuteAsync();
     }
+    
+    public async Task<List<object>> Add(TDto dto, Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>> includesFunc)
+    {
+        var dbSet = Context.GetDbSet<TEntity>();
 
+        return await includesFunc(dbSet.Add(dto)).ExecuteAsync();
+    }
+    
     public async Task<List<object>> AddRange(IEnumerable<TDto> dtos)
     {
         var dbSet = Context.GetDbSet<TEntity>();
@@ -61,7 +68,14 @@ public class CommandDtoRepositoryBase<TDto, TEntity, TId>(DvlSqlDbContext contex
 
         return await dbSet.Add(dto).ExecuteAsync();
     }
+    
+    public async Task<List<object>> Add(TDto dto, Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>> includesFunc)
+    {
+        var dbSet = Context.GetDbSet<TEntity>();
 
+        return await includesFunc(dbSet.Add(dto)).ExecuteAsync();
+    }
+    
     public async Task<List<object>> AddRange(IEnumerable<TDto> dtos)
     {
         var dbSet = Context.GetDbSet<TEntity>();

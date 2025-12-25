@@ -6,6 +6,8 @@ public interface ICommandDtoRepositoryBase<TDto, TEntity>
     where TEntity : DvlSqlEntityBase
 {
     Task<List<object>> Add(TDto dto);
+    Task<List<object>> Add(TDto dto, 
+        Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>> includesFunc);
     Task<List<object>> AddRange(IEnumerable<TDto> dtos);
     Task<List<object>> Update(TDto dto);
     Task<List<object>> UpdateRange(IEnumerable<TDto> dtos);

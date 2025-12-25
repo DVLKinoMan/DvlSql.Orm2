@@ -6,12 +6,21 @@ public class RepositoryBase<TEntity>(DvlSqlDbContext context) : IRepositoryBase<
     where TEntity : DvlSqlEntityBase
 {
     protected readonly DvlSqlDbContext Context = context;
-    
+
+
     public async Task<List<object>> Add(TEntity entity)
     {
         var dbSet = Context.GetDbSet<TEntity>();
 
         return await dbSet.Add(entity).ExecuteAsync();
+    }
+
+    public async Task<List<object>> Add(TEntity entity,
+        Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>> includesFunc)
+    {
+        var dbSet = Context.GetDbSet<TEntity>();
+
+        return await includesFunc(dbSet.Add(entity)).ExecuteAsync();
     }
 
     public async Task<List<object>> AddRange(IEnumerable<TEntity> entities)
@@ -58,6 +67,24 @@ public class RepositoryBase<T, TId>(DvlSqlDbContext context) : RepositoryBase<T>
         var dbSet = Context.GetDbSet<T>();
 
         return dbSet.As(out var set)
+            .Where(GetBinaryExpression(set))
+            .FirstAsync();
+
+        DvlSqlBinaryExpression GetBinaryExpression(DvlEntityWrapper<T> entityWrapper)
+            => id switch
+            {
+                int intId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionInt)! == intId,
+                string stringId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionString)! == stringId,
+                long longId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionLong)! == longId,
+                _ => throw new NotImplementedException()
+            };
+    }
+    
+    public Task<T> GetByIdAsync(TId id,  Func<IIncludable<T>, IIncludable<T>> includesFunc)
+    {
+        var dbSet = Context.GetDbSet<T>();
+
+        return includesFunc(dbSet.As(out var set))
             .Where(GetBinaryExpression(set))
             .FirstAsync();
 
