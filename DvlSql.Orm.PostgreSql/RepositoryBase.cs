@@ -1,0 +1,73 @@
+﻿using DvlSql.Expressions;
+
+namespace DvlSql.Orm.PostgreSql;
+
+public class RepositoryBase<TEntity>(DvlSqlDbContext context) : IRepositoryBase<TEntity>
+    where TEntity : DvlSqlEntityBase
+{
+    protected readonly DvlSqlDbContext Context = context;
+    
+    public async Task<List<object>> Add(TEntity entity)
+    {
+        var dbSet = Context.GetDbSet<TEntity>();
+
+        return await dbSet.Add(entity).ExecuteAsync();
+    }
+
+    public async Task<List<object>> AddRange(IEnumerable<TEntity> entities)
+    {
+        var dbSet = Context.GetDbSet<TEntity>();
+
+        return await dbSet.AddRange(entities).ExecuteAsync();
+    }
+
+    public async Task<List<object>> Update(TEntity entity)
+    {
+        var dbSet = Context.GetDbSet<TEntity>();
+
+        return await dbSet.Update(entity).ExecuteAsync();
+    }
+
+    public async Task<List<object>> UpdateRange(IEnumerable<TEntity> entities)
+    {
+        var dbSet = Context.GetDbSet<TEntity>();
+
+        return await dbSet.UpdateRange(entities).ExecuteAsync();
+    }
+
+    public async Task<List<object>> Remove(TEntity entity)
+    {
+        var dbSet = Context.GetDbSet<TEntity>();
+
+        return await dbSet.Remove(entity).ExecuteAsync();
+    }
+
+    public async Task<List<object>> RemoveRange(IEnumerable<TEntity> entities)
+    {
+        var dbSet = Context.GetDbSet<TEntity>();
+
+        return await dbSet.RemoveRange(entities).ExecuteAsync();
+    }
+}
+
+public class RepositoryBase<T, TId>(DvlSqlDbContext context) : RepositoryBase<T>(context), IRepositoryBase<T, TId>
+    where T : DvlSqlEntityBase<TId>
+{
+    public Task<T> GetByIdAsync(TId id)
+    {
+        var dbSet = Context.GetDbSet<T>();
+
+        return dbSet.As(out var set)
+            .Where(GetBinaryExpression(set))
+            .FirstAsync();
+
+        DvlSqlBinaryExpression GetBinaryExpression(DvlEntityWrapper<T> entityWrapper)
+            => id switch
+            {
+                int intId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionInt)! == intId,
+                string stringId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionString)! == stringId,
+                long longId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionLong)! == longId,
+                _ => throw new NotImplementedException()
+            };
+    }
+}
