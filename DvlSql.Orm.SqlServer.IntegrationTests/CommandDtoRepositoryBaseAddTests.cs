@@ -380,12 +380,13 @@ public class CommandDtoRepositoryBaseAddTests(DbFixture dbFixture)
     
     private async Task<PersonCommandDto> GetDbPersonWithIncludes(IQueryDtoRepositoryBase<PersonCommandDto, Person, int> repo, int id)
     {
-        return await repo.GetByIdAsync(id, p => p
-            .Include(p => p.Country).ThenInclude(c => c.Address)
-            .Include(p => p.Country).ThenInclude(c => c.Cities)
-            .Include(p => p.Address)
-            .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
-            .Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories));
+        // return await repo.GetByIdAsync(id, p => p
+        //     .Include(p => p.Country).ThenInclude(c => c.Address)
+        //     .Include(p => p.Country).ThenInclude(c => c.Cities)
+        //     .Include(p => p.Address)
+        //     .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
+        //     .Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories));
+        return await repo.GetByIdAsync(id, true);
     }
 
     private PersonCommandDto GetDtoPerson()

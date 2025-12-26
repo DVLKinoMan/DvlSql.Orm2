@@ -1,4 +1,5 @@
-﻿using DvlSql.Expressions;
+﻿using System.Reflection;
+using DvlSql.Expressions;
 
 namespace DvlSql.Orm.PostgreSql;
 
@@ -10,21 +11,44 @@ public class QueryDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context)
     protected readonly DvlSqlDbContext Context = context;
 }
 
-
-public class QueryDtoRepositoryBase<TDto, TEntity, TId>
-    (DvlSqlDbContext context)
-    : QueryDtoRepositoryBase<TDto, TEntity>(context), 
+public class QueryDtoRepositoryBase<TDto, TEntity, TId>(DvlSqlDbContext context)
+    : QueryDtoRepositoryBase<TDto, TEntity>(context),
         IQueryDtoRepositoryBase<TDto, TEntity, TId>
     where TDto : DvlQueryDtoBase<TEntity>
     where TEntity : DvlSqlEntityBase<TId>
 {
-    public Task<TDto> GetByIdAsync(TId id)
+    public async Task<TDto> GetByIdAsync(TId id, bool withIncludes = false)
     {
         var dbSet = Context.GetDbSet<TEntity>();
 
-        return dbSet.As(out var set)
-            .Where(GetBinaryExpression(set))
-            .FirstAsync<TDto>();
+        if (!withIncludes)
+            return await dbSet.As(out var set)
+                .Where(GetBinaryExpression(set))
+                .FirstAsync<TDto>();
+
+        var dtoType = typeof(TDto);
+
+        var implementsInterface = dtoType
+            .GetInterfaces()
+            .Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IQueryIncludable<TEntity>));
+
+        if (!implementsInterface)
+        {
+            var prop = dtoType.GetProperty(
+                nameof(IQueryIncludable<DvlSqlEntityBase>.QueryIncludesFunc),
+                BindingFlags.Public | BindingFlags.Static);
+
+            if (prop is null || prop.PropertyType != typeof(Func<IIncludable<TEntity>, IIncludable<TEntity>>))
+                throw new InvalidOperationException(
+                    $"Dto {dtoType.Name} must define public static Func {nameof(IQueryIncludable<DvlSqlEntityBase>.QueryIncludesFunc)} {{ get; }}");
+
+            var includeFunc = (Func<IIncludable<TEntity>, IIncludable<TEntity>>)prop.GetValue(null)!;
+
+            return await GetByIdAsync(id, includeFunc);
+        }
+
+        throw new InvalidOperationException(
+            $"Dto {dtoType.Name} does not implement {typeof(IQueryIncludable<>)}");
 
         DvlSqlBinaryExpression GetBinaryExpression(DvlEntityWrapper<TEntity> entityWrapper)
             => id switch
@@ -35,7 +59,7 @@ public class QueryDtoRepositoryBase<TDto, TEntity, TId>
                 _ => throw new NotImplementedException()
             };
     }
-    
+
     public Task<TDto> GetByIdAsync(TId id, Func<IIncludable<TEntity>, IIncludable<TEntity>> includesFunc)
     {
         var dbSet = Context.GetDbSet<TEntity>();
