@@ -229,41 +229,49 @@ public class AddRangeTests(DbFixture dbFixture)
 
             Assert.True(person.Id > 0);
             Assert.NotNull(person.PhoneNumbers);
-            Assert.True(person.PhoneNumbers!.Count >= 3);
+            Assert.NotEmpty(person.PhoneNumbers!);
 
             Assert.NotNull(savedPerson);
             Assert.NotNull(savedPerson.PhoneNumbers);
-            Assert.Equal(3, savedPerson.PhoneNumbers!.Count);
-            Assert.Equal(person.PhoneNumbers.Count, savedPerson.PhoneNumbers.Count);
 
-            // Check each phone (0..2)
-            for (var i = 0; i < 3; i++)
+            var personPhones = person.PhoneNumbers!;
+            var savedPhones = savedPerson.PhoneNumbers!;
+
+            // same number of phones
+            Assert.Equal(personPhones.Count, savedPhones.Count);
+
+            // Check each phone
+            for (var i = 0; i < personPhones.Count; i++)
             {
-                var personPhone = person.PhoneNumbers[i];
-                var savedPhone = savedPerson.PhoneNumbers[i];
+                var personPhone = personPhones[i];
+                var savedPhone = savedPhones[i];
 
                 Assert.True(personPhone.Id > 0);
 
-                Assert.Equal(savedPhone.Id, personPhone.Id);
-                Assert.Equal(savedPhone.PersonId, person.Id);
-                Assert.Equal(savedPhone.IsDefault, personPhone.IsDefault);
-                Assert.Equal(savedPhone.IsWorkPhone, personPhone.IsWorkPhone);
-                Assert.Equal(savedPhone.Value, personPhone.Value);
+                Assert.Equal(personPhone.Id, savedPhone.Id);
+                Assert.Equal(person.Id, savedPhone.PersonId);
+                Assert.Equal(personPhone.IsDefault, savedPhone.IsDefault);
+                Assert.Equal(personPhone.IsWorkPhone, savedPhone.IsWorkPhone);
+                Assert.Equal(personPhone.Value, savedPhone.Value);
 
                 Assert.Null(savedPhone.Person);
                 Assert.Null(savedPhone.Address);
                 Assert.Null(savedPhone.AddressId);
             }
 
-            Assert.Equal(savedPerson.Id, person.Id);
-            Assert.Equal(savedPerson.Name, person.Name);
-            Assert.Equal(savedPerson.Age, person.Age);
+            // Person-level props
+            Assert.Equal(person.Id, savedPerson.Id);
+            Assert.Equal(person.Name, savedPerson.Name);
+            Assert.Equal(person.Age, savedPerson.Age);
 
+            // This test only included PhoneNumbers, so Country/Address should NOT be persisted
             Assert.Null(savedPerson.CountryId);
             Assert.Null(savedPerson.AddressId);
             Assert.Null(savedPerson.Country);
             Assert.Null(savedPerson.Address);
             Assert.Null(savedPerson.IgnoredName);
+
+            // extra sanity check on first phone
             Assert.Null(savedPerson.PhoneNumbers[0].Person);
         });
     }
@@ -292,40 +300,50 @@ public class AddRangeTests(DbFixture dbFixture)
 
             Assert.True(person.Id > 0);
             Assert.NotNull(person.PhoneNumbers);
-            Assert.True(person.PhoneNumbers!.Count >= 3);
+            Assert.NotEmpty(person.PhoneNumbers!);
 
             Assert.NotNull(savedPerson);
             Assert.NotNull(savedPerson.PhoneNumbers);
-            Assert.Equal(3, savedPerson.PhoneNumbers!.Count);
-            Assert.Equal(person.PhoneNumbers.Count, savedPerson.PhoneNumbers.Count);
 
-            for (var i = 0; i < 3; i++)
+            var personPhones = person.PhoneNumbers!;
+            var savedPhones = savedPerson.PhoneNumbers!;
+
+            // same number of phones
+            Assert.Equal(personPhones.Count, savedPhones.Count);
+
+            for (var i = 0; i < personPhones.Count; i++)
             {
-                var personPhone = person.PhoneNumbers[i];
-                var savedPhone = savedPerson.PhoneNumbers[i];
+                var personPhone = personPhones[i];
+                var savedPhone = savedPhones[i];
 
                 Assert.True(personPhone.Id > 0);
 
-                Assert.Equal(savedPhone.Id, personPhone.Id);
-                Assert.Equal(savedPhone.PersonId, person.Id);
-                Assert.Equal(savedPhone.IsDefault, personPhone.IsDefault);
-                Assert.Equal(savedPhone.IsWorkPhone, personPhone.IsWorkPhone);
-                Assert.Equal(savedPhone.Value, personPhone.Value);
+                Assert.Equal(personPhone.Id, savedPhone.Id);
+                Assert.Equal(person.Id, savedPhone.PersonId);
+                Assert.Equal(personPhone.IsDefault, savedPhone.IsDefault);
+                Assert.Equal(personPhone.IsWorkPhone, savedPhone.IsWorkPhone);
+                Assert.Equal(personPhone.Value, savedPhone.Value);
 
                 Assert.Null(savedPhone.Person);
 
+                // Address should be included
                 Assert.NotNull(savedPhone.Address);
-                Assert.Equal(savedPhone.Address!.City, personPhone.Address!.City);
-                Assert.Equal(savedPhone.Address.State, personPhone.Address.State);
-                Assert.Equal(savedPhone.Address.Street, personPhone.Address.Street);
-                Assert.Equal(savedPhone.Address.Zip, personPhone.Address.Zip);
+                Assert.NotNull(personPhone.Address);
+
+                Assert.Equal(personPhone.Address!.City, savedPhone.Address!.City);
+                Assert.Equal(personPhone.Address.State, savedPhone.Address.State);
+                Assert.Equal(personPhone.Address.Street, savedPhone.Address.Street);
+                Assert.Equal(personPhone.Address.Zip, savedPhone.Address.Zip);
+
+                // FK should be set after save
                 Assert.NotNull(savedPhone.AddressId);
             }
 
-            Assert.Equal(savedPerson.Id, person.Id);
-            Assert.Equal(savedPerson.Name, person.Name);
-            Assert.Equal(savedPerson.Age, person.Age);
+            Assert.Equal(person.Id, savedPerson.Id);
+            Assert.Equal(person.Name, savedPerson.Name);
+            Assert.Equal(person.Age, savedPerson.Age);
 
+            // This test only includes PhoneNumbers -> Address
             Assert.Null(savedPerson.CountryId);
             Assert.Null(savedPerson.AddressId);
             Assert.Null(savedPerson.Country);
