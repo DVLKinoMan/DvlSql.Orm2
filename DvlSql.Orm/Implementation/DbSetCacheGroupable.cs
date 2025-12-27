@@ -5,9 +5,9 @@ using DvlSql.Orm.Extensions;
 
 namespace DvlSql.Orm.Implementation;
 
-internal partial class DbSetCache<T>
+internal partial class DbSetCache<TEntity>
 {
-    public override IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<int> member,
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<int> member,
         out DvlSqlGroupByMemberExpressionInt groupMemberExpression)
     {
         FullSelectExpressionBuilder.AddGroupBy(member);
@@ -16,7 +16,7 @@ internal partial class DbSetCache<T>
         return this;
     }
 
-    public override IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<long> member,
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<long> member,
         out DvlSqlGroupByMemberExpressionLong groupMemberExpression)
     {
         FullSelectExpressionBuilder.AddGroupBy(member);
@@ -25,7 +25,7 @@ internal partial class DbSetCache<T>
         return this;
     }
 
-    public override IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<string> member,
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<string> member,
         out DvlSqlGroupByMemberExpressionString groupMemberExpression)
     {
         FullSelectExpressionBuilder.AddGroupBy(member);
@@ -34,7 +34,7 @@ internal partial class DbSetCache<T>
         return this;
     }
 
-    public override IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<double> member,
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<double> member,
         out DvlSqlGroupByMemberExpressionDouble groupMemberExpression)
     {
         FullSelectExpressionBuilder.AddGroupBy(member);
@@ -43,7 +43,7 @@ internal partial class DbSetCache<T>
         return this;
     }
 
-    public override IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<bool> member,
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<bool> member,
         out DvlSqlGroupByMemberExpressionBool groupMemberExpression)
     {
         FullSelectExpressionBuilder.AddGroupBy(member);
@@ -52,7 +52,7 @@ internal partial class DbSetCache<T>
         return this;
     }
 
-    public override IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<byte> member,
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<byte> member,
         out DvlSqlGroupByMemberExpressionByte groupMemberExpression)
     {
         FullSelectExpressionBuilder.AddGroupBy(member);
@@ -61,7 +61,7 @@ internal partial class DbSetCache<T>
         return this;
     }
 
-    public override IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<DateTime> member,
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<DateTime> member,
         out DvlSqlGroupByMemberExpressionDateTime groupMemberExpression)
     {
         FullSelectExpressionBuilder.AddGroupBy(member);
@@ -70,7 +70,7 @@ internal partial class DbSetCache<T>
         return this;
     }
 
-    public override IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<int?> member,
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<int?> member,
         out DvlSqlGroupByMemberExpressionInt groupMemberExpression)
     {
         FullSelectExpressionBuilder.AddGroupBy(member);
@@ -79,7 +79,7 @@ internal partial class DbSetCache<T>
         return this;
     }
 
-    public override IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<long?> member,
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<long?> member,
         out DvlSqlGroupByMemberExpressionLong groupMemberExpression)
     {
         FullSelectExpressionBuilder.AddGroupBy(member);
@@ -88,7 +88,7 @@ internal partial class DbSetCache<T>
         return this;
     }
 
-    public override IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<double?> member,
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<double?> member,
         out DvlSqlGroupByMemberExpressionDouble groupMemberExpression)
     {
         FullSelectExpressionBuilder.AddGroupBy(member);
@@ -97,7 +97,7 @@ internal partial class DbSetCache<T>
         return this;
     }
 
-    public override IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<bool?> member,
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<bool?> member,
         out DvlSqlGroupByMemberExpressionBool groupMemberExpression)
     {
         FullSelectExpressionBuilder.AddGroupBy(member);
@@ -106,7 +106,7 @@ internal partial class DbSetCache<T>
         return this;
     }
 
-    public override IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<byte?> member,
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<byte?> member,
         out DvlSqlGroupByMemberExpressionByte groupMemberExpression)
     {
         FullSelectExpressionBuilder.AddGroupBy(member);
@@ -115,7 +115,7 @@ internal partial class DbSetCache<T>
         return this;
     }
 
-    public override IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<DateTime?> member,
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<DateTime?> member,
         out DvlSqlGroupByMemberExpressionDateTime groupMemberExpression)
     {
         FullSelectExpressionBuilder.AddGroupBy(member);
@@ -134,7 +134,7 @@ internal partial class DbSetCache<T>
             Includes);
     }
 
-    public IGroupingPrimitiveSelectable<T> Having(DvlSqlGroupByBinaryExpression binaryExpression)
+    public IGroupingPrimitiveSelectable<TEntity> Having(DvlSqlGroupByBinaryExpression binaryExpression)
     {
         FullSelectExpressionBuilder.AddGroupByHaving(binaryExpression);
 
@@ -188,25 +188,25 @@ internal partial class DbSetCache<T>
             FullSelectExpressionBuilder);
     }
 
-    public ISkipTakable<T> SelectKey()
+    public ISkipTakable<TEntity> SelectKey()
     {
         FullSelectExpressionBuilder.AddSelect(CurrentEntityWrapper);
 
-        return new DbSetCacheExecutable<T>(DvlSql, FullSelectExpressionBuilder);
+        return new DbSetCacheExecutable<TEntity>(DvlSql, FullSelectExpressionBuilder);
     }
 
-    public ISkipTakable<(T, TResult)> SelectWithKey<TResult>(DvlSqlGroupBySelectableExpression<TResult> result)
+    public ISkipTakable<(TEntity, TResult)> SelectWithKey<TResult>(DvlSqlGroupBySelectableExpression<TResult> result)
     {
         FullSelectExpressionBuilder.AddSelect(CurrentEntityWrapper);
         FullSelectExpressionBuilder.AddSelect(result);
 
         var secondaryIncludes = Includes.Values.Where(inc => inc is { IsRoot: true, Depth: > 0 }).ToArray();
 
-        return new DbSetCacheExecutable<(T, TResult)>(DvlSql, FullSelectExpressionBuilder,
+        return new DbSetCacheExecutable<(TEntity, TResult)>(DvlSql, FullSelectExpressionBuilder,
             secondaryIncludes: secondaryIncludes);
     }
 
-    public ISkipTakable<(T, TResult1, TResult2)> SelectWithKey<TResult1, TResult2>(
+    public ISkipTakable<(TEntity, TResult1, TResult2)> SelectWithKey<TResult1, TResult2>(
         DvlSqlGroupBySelectableExpression<TResult1> result1,
         DvlSqlGroupBySelectableExpression<TResult2> result2)
     {
@@ -215,11 +215,11 @@ internal partial class DbSetCache<T>
 
         var secondaryIncludes = Includes.Values.Where(inc => inc is { IsRoot: true, Depth: > 0 }).ToArray();
 
-        return new DbSetCacheExecutable<(T, TResult1, TResult2)>(DvlSql, FullSelectExpressionBuilder,
+        return new DbSetCacheExecutable<(TEntity, TResult1, TResult2)>(DvlSql, FullSelectExpressionBuilder,
             secondaryIncludes: secondaryIncludes);
     }
 
-    public ISkipTakable<(T, TResult1, TResult2, TResult3)> SelectWithKey<TResult1, TResult2, TResult3>(
+    public ISkipTakable<(TEntity, TResult1, TResult2, TResult3)> SelectWithKey<TResult1, TResult2, TResult3>(
         DvlSqlGroupBySelectableExpression<TResult1> result1,
         DvlSqlGroupBySelectableExpression<TResult2> result2, DvlSqlGroupBySelectableExpression<TResult3> result3)
     {
@@ -228,11 +228,11 @@ internal partial class DbSetCache<T>
 
         var secondaryIncludes = Includes.Values.Where(inc => inc is { IsRoot: true, Depth: > 0 }).ToArray();
 
-        return new DbSetCacheExecutable<(T, TResult1, TResult2, TResult3)>(DvlSql, FullSelectExpressionBuilder,
+        return new DbSetCacheExecutable<(TEntity, TResult1, TResult2, TResult3)>(DvlSql, FullSelectExpressionBuilder,
             secondaryIncludes: secondaryIncludes);
     }
 
-    public ISkipTakable<(T, TResult1, TResult2, TResult3, TResult4)> SelectWithKey<TResult1, TResult2, TResult3,
+    public ISkipTakable<(TEntity, TResult1, TResult2, TResult3, TResult4)> SelectWithKey<TResult1, TResult2, TResult3,
         TResult4>(DvlSqlGroupBySelectableExpression<TResult1> result1,
         DvlSqlGroupBySelectableExpression<TResult2> result2, DvlSqlGroupBySelectableExpression<TResult3> result3,
         DvlSqlGroupBySelectableExpression<TResult4> result4)
@@ -242,12 +242,12 @@ internal partial class DbSetCache<T>
 
         var secondaryIncludes = Includes.Values.Where(inc => inc is { IsRoot: true, Depth: > 0 }).ToArray();
 
-        return new DbSetCacheExecutable<(T, TResult1, TResult2, TResult3, TResult4)>(DvlSql,
+        return new DbSetCacheExecutable<(TEntity, TResult1, TResult2, TResult3, TResult4)>(DvlSql,
             FullSelectExpressionBuilder,
             secondaryIncludes: secondaryIncludes);
     }
 
-    public ISkipTakable<(T, TResult1, TResult2, TResult3, TResult4, TResult5)> SelectWithKey<TResult1, TResult2,
+    public ISkipTakable<(TEntity, TResult1, TResult2, TResult3, TResult4, TResult5)> SelectWithKey<TResult1, TResult2,
         TResult3, TResult4, TResult5>(DvlSqlGroupBySelectableExpression<TResult1> result1,
         DvlSqlGroupBySelectableExpression<TResult2> result2, DvlSqlGroupBySelectableExpression<TResult3> result3,
         DvlSqlGroupBySelectableExpression<TResult4> result4, DvlSqlGroupBySelectableExpression<TResult5> result5)
@@ -257,12 +257,12 @@ internal partial class DbSetCache<T>
 
         var secondaryIncludes = Includes.Values.Where(inc => inc is { IsRoot: true, Depth: > 0 }).ToArray();
 
-        return new DbSetCacheExecutable<(T, TResult1, TResult2, TResult3, TResult4, TResult5)>(DvlSql,
+        return new DbSetCacheExecutable<(TEntity, TResult1, TResult2, TResult3, TResult4, TResult5)>(DvlSql,
             FullSelectExpressionBuilder,
             secondaryIncludes: secondaryIncludes);
     }
 
-    IThenIncludeGrouping<T, TThen> IIncludeGrouping<T>.Include<TThen>(Expression<Func<T, TThen>> propertyExpression)
+    IThenIncludeGrouping<TEntity, TThen> IIncludeGrouping<TEntity>.Include<TThen>(Expression<Func<TEntity, TThen>> propertyExpression)
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
 
@@ -272,22 +272,22 @@ internal partial class DbSetCache<T>
             new Include(propInfo, entityWrapper, true, 1, nameProvider: NameProvider.GetNew(), dtoMapper: DtoMapper));
         LastIncludedKey = propInfo.Name;
 
-        return new DbSetCacheGroupThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+        return new DbSetCacheGroupThenIncludable<TEntity, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
             entityWrapper, Includes,
             LastIncludedKey,
             FullSelectExpressionBuilder,
             CurrentEntityWrapper);
     }
 
-    IThenIncludeGrouping<T, TThen> IIncludeGrouping<T>.Include<TThen>(
-        Expression<Func<T, IEnumerable<TThen>>> propertyExpression)
+    IThenIncludeGrouping<TEntity, TThen> IIncludeGrouping<TEntity>.Include<TThen>(
+        Expression<Func<TEntity, IEnumerable<TThen>>> propertyExpression)
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
         var genericEntityWrapper = DvlEntityWrapper<TThen>.Create(NameProvider);
         var entityWrapper = genericEntityWrapper.GetStruct();
         AddCollectionInclude(propInfo, entityWrapper);
 
-        return new DbSetCacheGroupThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+        return new DbSetCacheGroupThenIncludable<TEntity, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
             entityWrapper, Includes,
             LastIncludedKey!,
             FullSelectExpressionBuilder,

@@ -11,10 +11,32 @@ public interface ICommandDtoRepository<TDto, TEntity>
     Task<List<object>> AddAsync(TDto dto, 
         Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>> includesFunc);
     Task<List<object>> AddRangeAsync(IEnumerable<TDto> dtos);
+    Task<List<object>> AddRangeWithIncludesAsync<TInclude>(IEnumerable<TInclude> dto)
+        where TInclude : DvlCommandDtoBaseIncludable<TEntity>;
+    Task<List<object>> AddRangeAsync(IEnumerable<TDto> dtos, 
+        Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>> includesFunc);
+    
     Task<List<object>> UpdateAsync(TDto dto);
+    Task<List<object>> UpdateWithIncludesAsync<TInclude>(TInclude dto)
+        where TInclude : DvlCommandDtoBaseIncludable<TEntity>;
+    Task<List<object>> UpdateAsync(TDto dto, 
+        Func<IUpdateIncludeExecutable<TEntity>, IUpdateIncludeExecutable<TEntity>> includesFunc);
     Task<List<object>> UpdateRangeAsync(IEnumerable<TDto> dtos);
+    Task<List<object>> UpdateRangeWithIncludesAsync<TInclude>(IEnumerable<TInclude> dtos)
+        where TInclude : DvlCommandDtoBaseIncludable<TEntity>;
+    Task<List<object>> UpdateRangeAsync(IEnumerable<TDto> dtos, 
+        Func<IUpdateIncludeExecutable<TEntity>, IUpdateIncludeExecutable<TEntity>> includesFunc);
+    
     Task<List<object>> RemoveAsync(TDto dto);
+    Task<List<object>> RemoveWithIncludesAsync<TInclude>(TInclude dto)
+        where TInclude : DvlCommandDtoBaseIncludable<TEntity>;
+    Task<List<object>> RemoveAsync(TDto dto, 
+        Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>> includesFunc);
     Task<List<object>> RemoveRangeAsync(IEnumerable<TDto> dtos);
+    Task<List<object>> RemoveRangeWithIncludesAsync<TInclude>(IEnumerable<TInclude> dtos)
+        where TInclude : DvlCommandDtoBaseIncludable<TEntity>;
+    Task<List<object>> RemoveRangeAsync(IEnumerable<TDto> dtos, 
+        Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>> includesFunc);
 }
 
 public interface ICommandDtoRepository<TDto, TEntity, TId>

@@ -4,7 +4,7 @@ using static DvlSql.Orm.Extensions.DataReaders;
 
 namespace DvlSql.Orm.Implementation;
 
-internal partial class DbSetCache<T>
+internal partial class DbSetCache<TEntity>
 {
     public override async Task<List<TDto>> ToListAsync<TDto>(int? timeout = null,
         CommandBehavior behavior = CommandBehavior.Default,
@@ -12,7 +12,7 @@ internal partial class DbSetCache<T>
     {
         //Add selects for current entity because select was not called manually
         //It will only add such selects that are from TDto
-        FullSelectExpressionBuilder.InitiateBeforeExecuting<T, TDto>(CurrentEntityWrapper);
+        FullSelectExpressionBuilder.InitiateBeforeExecuting<TEntity, TDto>(CurrentEntityWrapper);
 
         //Add selects for Includes which are in joins in first select
         var (includes, otherIncludes) = Includes.Values.PartitionByPredicate(v => v is { IsRoot: true, Depth: 0 });
@@ -33,7 +33,7 @@ internal partial class DbSetCache<T>
         if (ReverseOrdering)
             result.Reverse();
 
-        await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, T>(result, DvlSql, DvlSqlCache, timeout, token);
+        await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, TEntity>(result, DvlSql, DvlSqlCache, timeout, token);
 
         return result;
     }
@@ -42,7 +42,7 @@ internal partial class DbSetCache<T>
     {
         //Add selects for current entity because select was not called manually
         //It will only add such selects that are from TDto
-        FullSelectExpressionBuilder.InitiateBeforeExecuting<T, TDto>(CurrentEntityWrapper);
+        FullSelectExpressionBuilder.InitiateBeforeExecuting<TEntity, TDto>(CurrentEntityWrapper);
 
         //Add selects for Includes which are in joins in first select
         var (includes, otherIncludes) = Includes.Values.PartitionByPredicate(v => v is { IsRoot: true, Depth: 0 });
@@ -62,7 +62,7 @@ internal partial class DbSetCache<T>
         // .GetEntityIncludes<T>();
 
         if (result != null)
-            await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, T>(result, DvlSql, DvlSqlCache, timeout,
+            await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, TEntity>(result, DvlSql, DvlSqlCache, timeout,
                 token);
 
         return result;
@@ -72,7 +72,7 @@ internal partial class DbSetCache<T>
     {
         //Add selects for current entity because select was not called manually
         //It will only add such selects that are from TDto
-        FullSelectExpressionBuilder.InitiateBeforeExecuting<T, TDto>(CurrentEntityWrapper);
+        FullSelectExpressionBuilder.InitiateBeforeExecuting<TEntity, TDto>(CurrentEntityWrapper);
 
         //Add selects for Includes which are in joins in first select
         var (includes, otherIncludes) = Includes.Values.PartitionByPredicate(v => v is { IsRoot: true, Depth: 0 });
@@ -92,7 +92,7 @@ internal partial class DbSetCache<T>
         // .GetEntityIncludes<T>();
 
         if (result != null)
-            await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, T>(result, DvlSql, DvlSqlCache, timeout,
+            await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, TEntity>(result, DvlSql, DvlSqlCache, timeout,
                 token);
 
         return result;

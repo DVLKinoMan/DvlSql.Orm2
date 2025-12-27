@@ -1,28 +1,29 @@
 ﻿using System.Collections;
 using System.Linq.Expressions;
+using System.Reflection;
 using DvlSql.Expressions;
 using DvlSql.Orm.Extensions;
 
 namespace DvlSql.Orm.Implementation;
 
-internal class DbSetCacheRemovable<T> : IIncludeExecutable<T>, IRemovable<T>
-    where T : DvlSqlEntityBase
+internal class DbSetCacheRemovable<TEntity> : IIncludeExecutable<TEntity>, IRemovable<TEntity>
+    where TEntity : DvlSqlEntityBase
 {
     protected readonly IDvlSql DvlSql;
     protected readonly IDvlSqlCache DvlSqlCache;
     protected readonly INameProvider NameProvider;
     protected readonly IDtoMapper DtoMapper;
     protected readonly DvlSqlDbContextOptions Options;
-    protected readonly IDeleteExpressionBuilder<T> DeleteExpressionBuilder;
+    protected readonly IDeleteExpressionBuilder<TEntity> DeleteExpressionBuilder;
 
-    private readonly IIncludable<T>? _includable;
+    private readonly IIncludable<TEntity>? _includable;
 
     public DbSetCacheRemovable(IDvlSql sql, IDvlSqlCache dvlSqlCache, INameProvider nameProvider,
         IDtoMapper dtoMapper,
         DvlSqlDbContextOptions options,
-        IIncludable<T>? includable,
-        DvlEntityWrapper<T>? dvlEntityWrapper = null,
-        IDeleteExpressionBuilder<T>? deleteExpressionBuilder = null)
+        IIncludable<TEntity>? includable,
+        DvlEntityWrapper<TEntity>? dvlEntityWrapper = null,
+        IDeleteExpressionBuilder<TEntity>? deleteExpressionBuilder = null)
     {
         DvlSql = sql;
         DvlSqlCache = dvlSqlCache;
@@ -30,40 +31,96 @@ internal class DbSetCacheRemovable<T> : IIncludeExecutable<T>, IRemovable<T>
         DtoMapper = dtoMapper;
         Options = options;
         DeleteExpressionBuilder = deleteExpressionBuilder ??
-                                  IDeleteExpressionBuilder<T>.CreateDefault(sql, dvlSqlCache, nameProvider, dtoMapper,
+                                  IDeleteExpressionBuilder<TEntity>.CreateDefault(sql, dvlSqlCache, nameProvider, dtoMapper,
                                       options,
                                       dvlEntityWrapper);
         _includable = includable;
     }
 
-    public IIncludeExecutable<T> Remove(T value)
+    public IIncludeExecutable<TEntity> Remove(TEntity value)
     {
         DeleteExpressionBuilder.VisitDelete(value);
         return this;
     }
 
-    public IIncludeExecutable<T> RemoveRange(IEnumerable<T> values)
+    public IIncludeExecutable<TEntity> RemoveRange(IEnumerable<TEntity> values)
     {
         DeleteExpressionBuilder.VisitDeleteRange(values);
         return this;
     }
 
-    public IIncludeExecutable<T> Remove(DvlSqlBinaryExpression binaryExpression)
+    public IIncludeExecutable<TEntity> Remove(DvlSqlBinaryExpression binaryExpression)
     {
         DeleteExpressionBuilder.VisitWhere(binaryExpression);
         return this;
     }
 
-    public IIncludeExecutable<T> Remove<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>
+    public IIncludeExecutable<TEntity> Remove<TDto>(TDto value) where TDto : DvlCommandDtoBase<TEntity>
     {
         DeleteExpressionBuilder.VisitDelete(value);
         return this;
     }
 
-    public IIncludeExecutable<T> RemoveRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>
+    public IIncludeExecutable<TEntity> RemoveRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<TEntity>
     {
         DeleteExpressionBuilder.VisitDeleteRange(values);
         return this;
+    }
+
+    public IAddRemoveExecutable RemoveWithIncludes<TDto>(TDto value) where TDto : DvlCommandDtoBaseIncludable<TEntity>
+    {
+        DeleteExpressionBuilder.VisitDelete(value);
+        
+        var dtoType = typeof(TDto);
+
+        var implementsInterface = 
+            typeof(ICommandIncludable<TEntity>).IsAssignableFrom(dtoType);
+
+        if (implementsInterface)
+        {
+            var prop = dtoType.GetProperty(
+                nameof(ICommandIncludable<DvlSqlEntityBase>.CommandIncludesFunc),
+                BindingFlags.Public | BindingFlags.Static);
+
+            if (prop is null || prop.PropertyType != typeof(Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>>))
+                throw new InvalidOperationException(
+                    $"Dto {dtoType.Name} must define public static Func {nameof(ICommandIncludable<DvlSqlEntityBase>.CommandIncludesFunc)} {{ get; }}");
+
+            var includeFunc = (Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>>)prop.GetValue(null)!;
+
+            return includeFunc(this);
+        }
+
+        throw new InvalidOperationException(
+            $"Dto {dtoType.Name} does not implement {typeof(ICommandIncludable<>)}");
+    }
+
+    public IAddRemoveExecutable RemoveRangeWithIncludes<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBaseIncludable<TEntity>
+    {
+        DeleteExpressionBuilder.VisitDeleteRange(values);
+        
+        var dtoType = typeof(TDto);
+
+        var implementsInterface = 
+            typeof(ICommandIncludable<TEntity>).IsAssignableFrom(dtoType);
+
+        if (implementsInterface)
+        {
+            var prop = dtoType.GetProperty(
+                nameof(ICommandIncludable<DvlSqlEntityBase>.CommandIncludesFunc),
+                BindingFlags.Public | BindingFlags.Static);
+
+            if (prop is null || prop.PropertyType != typeof(Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>>))
+                throw new InvalidOperationException(
+                    $"Dto {dtoType.Name} must define public static Func {nameof(ICommandIncludable<DvlSqlEntityBase>.CommandIncludesFunc)} {{ get; }}");
+
+            var includeFunc = (Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>>)prop.GetValue(null)!;
+
+            return includeFunc(this);
+        }
+
+        throw new InvalidOperationException(
+            $"Dto {dtoType.Name} does not implement {typeof(ICommandIncludable<>)}");
     }
 
     public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = null,
@@ -94,7 +151,7 @@ internal class DbSetCacheRemovable<T> : IIncludeExecutable<T>, IRemovable<T>
             result = [];
             foreach (var executable in GetExecutableCollection(
                          EnumerableHelpers.ConvertToObjectList(DeleteExpressionBuilder.Values),
-                         TypeHelpers.GetRealType(typeof(T)),
+                         TypeHelpers.GetRealType(typeof(TEntity)),
                          includes))
                 result.AddRange(await executable.ExecuteAsync(connection, timeout, cancellationToken));
         }
@@ -204,20 +261,20 @@ internal class DbSetCacheRemovable<T> : IIncludeExecutable<T>, IRemovable<T>
                     yield return item;
     }
 
-    public IThenIncludeExecutable<T, TThen> Include<TThen>(Expression<Func<T, TThen>> propertyExpression)
+    public IThenIncludeExecutable<TEntity, TThen> Include<TThen>(Expression<Func<TEntity, TThen>> propertyExpression)
         where TThen : DvlSqlEntityBase
     {
         var include = _includable!.Include(propertyExpression);
-        return new DbSetCacheRemovableThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options,
+        return new DbSetCacheRemovableThenIncludable<TEntity, TThen>(DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options,
             include,
             DeleteExpressionBuilder);
     }
 
-    public IThenIncludeExecutable<T, TThen> Include<TThen>(Expression<Func<T, IEnumerable<TThen>>> propertyExpression)
+    public IThenIncludeExecutable<TEntity, TThen> Include<TThen>(Expression<Func<TEntity, IEnumerable<TThen>>> propertyExpression)
         where TThen : DvlSqlEntityBase
     {
         var include = _includable!.Include(propertyExpression);
-        return new DbSetCacheRemovableThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options,
+        return new DbSetCacheRemovableThenIncludable<TEntity, TThen>(DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options,
             include,
             DeleteExpressionBuilder);
     }

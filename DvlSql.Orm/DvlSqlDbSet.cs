@@ -222,15 +222,32 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
     public abstract IIncludeExecutable<T> Add<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>;
     public abstract IIncludeExecutable<T> AddRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>;
     public abstract IAddRemoveExecutable AddWithIncludes<TDto>(TDto value) where TDto : DvlCommandDtoBaseIncludable<T>;
-    public abstract IAddRemoveExecutable AddRangeWithIncludes<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBaseIncludable<T>;
+    public abstract IAddRemoveExecutable AddRangeWithIncludes<TDto>(IEnumerable<TDto> values)
+        where TDto : DvlCommandDtoBaseIncludable<T>;
+
     public abstract IIncludeExecutable<T> Remove(T value);
     public abstract IIncludeExecutable<T> RemoveRange(IEnumerable<T> values);
     public abstract IIncludeExecutable<T> Remove(DvlSqlBinaryExpression binaryExpression);
     public abstract IIncludeExecutable<T> Remove<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>;
     public abstract IIncludeExecutable<T> RemoveRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>;
+
+    public abstract IAddRemoveExecutable RemoveWithIncludes<TDto>(TDto value)
+        where TDto : DvlCommandDtoBaseIncludable<T>;
+
+    public abstract IAddRemoveExecutable RemoveRangeWithIncludes<TDto>(IEnumerable<TDto> value)
+        where TDto : DvlCommandDtoBaseIncludable<T>;
+
     public abstract IUpdateIncludeExecutable<T> Update(T value);
     public abstract IUpdateIncludeExecutable<T> UpdateRange(IEnumerable<T> values);
     public abstract IUpdateSettable<T> Update(DvlSqlBinaryExpression binaryExpression);
     public abstract IUpdateIncludeExecutable<T> Update<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>;
-    public abstract IUpdateIncludeExecutable<T> UpdateRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>;
+
+    public abstract IUpdateIncludeExecutable<T> UpdateRange<TDto>(IEnumerable<TDto> values)
+        where TDto : DvlCommandDtoBase<T>;
+
+    public abstract IAddRemoveExecutable UpdateWithIncludes<TDto>(TDto value)
+        where TDto : DvlCommandDtoBaseIncludable<T>;
+
+    public abstract IAddRemoveExecutable UpdateRangeWithIncludes<TDto>(IEnumerable<TDto> value)
+        where TDto : DvlCommandDtoBaseIncludable<T>;
 }

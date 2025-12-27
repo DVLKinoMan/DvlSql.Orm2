@@ -3,9 +3,9 @@ using DvlSql.Orm.Extensions;
 
 namespace DvlSql.Orm.Implementation;
 
-internal partial class DbSetCache<T>
+internal partial class DbSetCache<TEntity>
 {
-    public override IDvlQueryableWithoutAlias<T> Where(DvlSqlBinaryExpression binaryExpression)
+    public override IDvlQueryableWithoutAlias<TEntity> Where(DvlSqlBinaryExpression binaryExpression)
     {
         FullSelectExpressionBuilder.AddWhere(binaryExpression);
         return this;
@@ -123,28 +123,28 @@ internal partial class DbSetCache<T>
             FullSelectExpressionBuilder, resultIncludes, collectionIncludes);
     }
 
-    public override IEntitySkipTakable<T> OrderBy<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
+    public override IEntitySkipTakable<TEntity> OrderBy<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
         bool nullValuesFirst = false)
     {
         FullSelectExpressionBuilder.AddOrderBy(memberExpression, nullValuesFirst);
         return this;
     }
 
-    public override IEntitySkipTakable<T> OrderByDescending<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
+    public override IEntitySkipTakable<TEntity> OrderByDescending<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
         bool nullValuesLast = true)
     {
         FullSelectExpressionBuilder.AddOrderByDescending(memberExpression, nullValuesLast);
         return this;
     }
 
-    public override IEntitySkipTakable<T> OrderBy<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression,
+    public override IEntitySkipTakable<TEntity> OrderBy<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression,
         bool nullValuesFirst = false)
     {
         FullSelectExpressionBuilder.AddOrderBy(memberExpression, nullValuesFirst);
         return this;
     }
 
-    public override IEntitySkipTakable<T> OrderByDescending<TKey>(
+    public override IEntitySkipTakable<TEntity> OrderByDescending<TKey>(
         DvlSqlGroupBySelectableExpression<TKey> memberExpression, bool nullValuesLast = true)
     {
         FullSelectExpressionBuilder.AddOrderByDescending(memberExpression, nullValuesLast);

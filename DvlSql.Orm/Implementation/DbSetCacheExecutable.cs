@@ -5,10 +5,10 @@ using static DvlSql.Orm.Extensions.DataReaders;
 
 namespace DvlSql.Orm.Implementation;
 
-internal partial class DbSetCache<T>
+internal partial class DbSetCache<TEntity>
 {
 
-    public override async Task<List<T?>> ToListAsync(int? timeout = null,
+    public override async Task<List<TEntity?>> ToListAsync(int? timeout = null,
         CommandBehavior behavior = CommandBehavior.Default, CancellationToken token = default)
     {
         //Add selects for current entity because select was not called manually
@@ -22,7 +22,7 @@ internal partial class DbSetCache<T>
         var result = await FullSelectExpressionBuilder.GetFullSelect().ExecuteAsync(DvlSql,
             executable =>
                 executable.ToListAsync(
-                    RecordReaderFunc<T>(IncludeHelpers.GetOrderedIncludedPropertiesForRecord(includes.ToArray())
+                    RecordReaderFunc<TEntity>(IncludeHelpers.GetOrderedIncludedPropertiesForRecord(includes.ToArray())
                         .ToList()),
                     timeout, CommandBehavior.Default, token));
 
@@ -37,7 +37,7 @@ internal partial class DbSetCache<T>
         return result;
     }
 
-    public override IEntityExecutable<T> Take(Range range)
+    public override IEntityExecutable<TEntity> Take(Range range)
     {
         var (offsetRows, nextFetchRows, reverseOrdering) = (range.Start.Value, range.Start.IsFromEnd,
                 range.End.Value, range.End.IsFromEnd) switch
@@ -60,13 +60,13 @@ internal partial class DbSetCache<T>
         return this;
     }
 
-    public override IEntityExecutable<T> Take(int count)
+    public override IEntityExecutable<TEntity> Take(int count)
     {
         FullSelectExpressionBuilder.AddTake(count);
         return this;
     }
 
-    public override IEntityTakeable<T> Skip(int offsetRows, int? nextFetchRows = null)
+    public override IEntityTakeable<TEntity> Skip(int offsetRows, int? nextFetchRows = null)
     {
         FullSelectExpressionBuilder.AddSkip(offsetRows, nextFetchRows);
         return this;
@@ -82,7 +82,7 @@ internal partial class DbSetCache<T>
         return res;
     }
 
-    public override async Task<T?> FirstOrDefaultAsync(int? timeout = null, CancellationToken token = default)
+    public override async Task<TEntity?> FirstOrDefaultAsync(int? timeout = null, CancellationToken token = default)
     {
         //Add selects for current entity because select was not called manually
         FullSelectExpressionBuilder.InitiateBeforeExecuting(CurrentEntityWrapper);
@@ -95,7 +95,7 @@ internal partial class DbSetCache<T>
         var result = await FullSelectExpressionBuilder.GetFullSelect()
             .ExecuteAsync(DvlSql,
                 executable => executable.FirstOrDefaultAsync(
-                    RecordReaderFunc<T>(IncludeHelpers.GetOrderedIncludedPropertiesForRecord(includes.ToArray())
+                    RecordReaderFunc<TEntity>(IncludeHelpers.GetOrderedIncludedPropertiesForRecord(includes.ToArray())
                         .ToList()),
                     timeout, token));
 
@@ -107,7 +107,7 @@ internal partial class DbSetCache<T>
         return result;
     }
     
-    public override async Task<T> FirstAsync(int? timeout = null, CancellationToken token = default)
+    public override async Task<TEntity> FirstAsync(int? timeout = null, CancellationToken token = default)
     {
         //Add selects for current entity because select was not called manually
         FullSelectExpressionBuilder.InitiateBeforeExecuting(CurrentEntityWrapper);
@@ -120,7 +120,7 @@ internal partial class DbSetCache<T>
         var result = await FullSelectExpressionBuilder.GetFullSelect()
             .ExecuteAsync(DvlSql,
                 executable => executable.FirstAsync(
-                    RecordReaderFunc<T>(IncludeHelpers.GetOrderedIncludedPropertiesForRecord(includes.ToArray())
+                    RecordReaderFunc<TEntity>(IncludeHelpers.GetOrderedIncludedPropertiesForRecord(includes.ToArray())
                         .ToList()),
                     timeout, token));
 

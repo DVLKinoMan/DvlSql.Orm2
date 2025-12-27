@@ -5,7 +5,7 @@ using static DvlSql.ExpressionHelpers;
 
 namespace DvlSql.Orm.Implementation;
 
-internal partial class DbSetCache<T>
+internal partial class DbSetCache<TEntity>
 {
     protected enum JoinType
     {

@@ -4,9 +4,9 @@ using DvlSql.Orm.Extensions;
 
 namespace DvlSql.Orm.Implementation;
 
-internal partial class DbSetCache<T>
+internal partial class DbSetCache<TEntity>
 {
-    public override IThenIncludable<T, TThen> Include<TThen>(Expression<Func<T, TThen>> propertyExpression)
+    public override IThenIncludable<TEntity, TThen> Include<TThen>(Expression<Func<TEntity, TThen>> propertyExpression)
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
         string includeKey = GenerateIncludeKey(propInfo.Name);
@@ -20,14 +20,14 @@ internal partial class DbSetCache<T>
         }
         else LastIncludedKey = includeKey;
 
-        return new DbSetCacheThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+        return new DbSetCacheThenIncludable<TEntity, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
             entityWrapper, Includes,
             LastIncludedKey!,
             FullSelectExpressionBuilder,
             CurrentEntityWrapper);
     }
 
-    public override IThenIncludable<T, TThen> Include<TThen>(Expression<Func<T, IEnumerable<TThen>>> propertyExpression)
+    public override IThenIncludable<TEntity, TThen> Include<TThen>(Expression<Func<TEntity, IEnumerable<TThen>>> propertyExpression)
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
         string includeKey = GenerateIncludeKey(propInfo.Name);
@@ -40,7 +40,7 @@ internal partial class DbSetCache<T>
         }
         else LastIncludedKey = includeKey;
 
-        return new DbSetCacheThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+        return new DbSetCacheThenIncludable<TEntity, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
             entityWrapper, Includes,
             LastIncludedKey!,
             FullSelectExpressionBuilder,
