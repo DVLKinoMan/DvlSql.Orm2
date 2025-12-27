@@ -5,15 +5,15 @@ using DvlSql.Orm.Extensions;
 
 namespace DvlSql.Orm.Implementation;
 
-internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
-    where T : DvlSqlEntityBase
+internal class DbSetCacheAddable<TEntity> : IAddable<TEntity>, IIncludeExecutable<TEntity>
+    where TEntity : DvlSqlEntityBase
 {
     protected readonly IDvlSql DvlSql;
     protected readonly IDvlSqlCache DvlSqlCache;
     protected readonly INameProvider NameProvider;
     protected readonly DvlSqlDbContextOptions Options;
     protected readonly IDtoMapper DtoMapper;
-    protected readonly IInsertExpressionBuilder<T> InsertExpressionBuilder;
+    protected readonly IInsertExpressionBuilder<TEntity> InsertExpressionBuilder;
 
     protected readonly Dictionary<string, Include> Includes;
 
@@ -23,7 +23,7 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
         DvlSqlDbContextOptions options,
         IDtoMapper dtoMapper,
         Dictionary<string, Include>? includes = null,
-        IInsertExpressionBuilder<T>? insertExpressionBuilder = null,
+        IInsertExpressionBuilder<TEntity>? insertExpressionBuilder = null,
         string? lastIncludedKey = null)
     {
         DvlSql = sql;
@@ -32,7 +32,7 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
         Options = options;
         DtoMapper = dtoMapper;
         InsertExpressionBuilder = insertExpressionBuilder ??
-                                  IInsertExpressionBuilder<T>.CreateDefault(sql, DvlSqlCache, nameProvider,
+                                  IInsertExpressionBuilder<TEntity>.CreateDefault(sql, DvlSqlCache, nameProvider,
                                       dtoMapper, options);
         Includes = includes ?? [];
         LastIncludedKey = lastIncludedKey;
@@ -42,7 +42,7 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
         DvlSqlDbContextOptions options,
         IDtoMapper dtoMapper,
         List<Include> includes,
-        IInsertExpressionBuilder<T>? insertExpressionBuilder = null,
+        IInsertExpressionBuilder<TEntity>? insertExpressionBuilder = null,
         string? lastIncludedKey = null) : this(sql, cache, nameProvider, options, dtoMapper,
         (Dictionary<string, Include>?)null,
         insertExpressionBuilder, lastIncludedKey)
@@ -51,30 +51,90 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
             GenerateIncludeKey(inc.PropertyInfo.Name)); // Inside includes will not be in this dictionary keys
     }
 
-    public IIncludeExecutable<T> Add(T value)
+    public IIncludeExecutable<TEntity> Add(TEntity value)
     {
         InsertExpressionBuilder.VisitAdd(value);
         return this;
     }
 
-    public IIncludeExecutable<T> AddRange(IEnumerable<T> values)
+    public IIncludeExecutable<TEntity> AddRange(IEnumerable<TEntity> values)
     {
         InsertExpressionBuilder.VisitAddRange(values);
         return this;
     }
 
-    public IIncludeExecutable<T> Add<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>
+    public IIncludeExecutable<TEntity> Add<TDto>(TDto value) where TDto : DvlCommandDtoBase<TEntity>
     {
         InsertExpressionBuilder.VisitAdd(value);
-        return new DbSetCacheDtoAddable<TDto, T>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, Includes,
+        return new DbSetCacheDtoAddable<TDto, TEntity>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, Includes,
             InsertExpressionBuilder);
     }
 
-    public IIncludeExecutable<T> AddRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>
+    public IIncludeExecutable<TEntity> AddRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<TEntity>
     {
         InsertExpressionBuilder.VisitAddRange(values);
-        return new DbSetCacheDtoAddable<TDto, T>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, Includes,
+        return new DbSetCacheDtoAddable<TDto, TEntity>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, Includes,
             InsertExpressionBuilder);
+    }
+
+    public IAddRemoveExecutable AddWithIncludes<TDto>(TDto value) where TDto : DvlCommandDtoBaseIncludable<TEntity>
+    {
+        InsertExpressionBuilder.VisitAdd(value);
+        var addable = new DbSetCacheDtoAddable<TDto, TEntity>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, Includes,
+            InsertExpressionBuilder);
+        
+        var dtoType = typeof(TDto);
+
+        var implementsInterface =
+            typeof(ICommandIncludable<TEntity>).IsAssignableFrom(dtoType);
+
+        if (implementsInterface)
+        {
+            var prop = dtoType.GetProperty(
+                nameof(ICommandIncludable<DvlSqlEntityBase>.CommandIncludesFunc),
+                BindingFlags.Public | BindingFlags.Static);
+
+            if (prop is null || prop.PropertyType != typeof(Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>>))
+                throw new InvalidOperationException(
+                    $"Dto {dtoType.Name} must define public static Func {nameof(ICommandIncludable<DvlSqlEntityBase>.CommandIncludesFunc)} {{ get; }}");
+
+            var includeFunc = (Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>>)prop.GetValue(null)!;
+
+            return includeFunc(addable);
+        }
+
+        throw new InvalidOperationException(
+            $"Dto {dtoType.Name} does not implement {typeof(ICommandIncludable<>)}");
+    }
+
+    public IAddRemoveExecutable AddRangeWithIncludes<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBaseIncludable<TEntity>
+    { 
+        InsertExpressionBuilder.VisitAddRange(values);
+        var addable = new DbSetCacheDtoAddable<TDto, TEntity>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper, Includes,
+            InsertExpressionBuilder);
+        
+        var dtoType = typeof(TDto);
+
+        var implementsInterface = 
+            typeof(ICommandIncludable<TEntity>).IsAssignableFrom(dtoType);
+
+        if (implementsInterface)
+        {
+            var prop = dtoType.GetProperty(
+                nameof(ICommandIncludable<DvlSqlEntityBase>.CommandIncludesFunc),
+                BindingFlags.Public | BindingFlags.Static);
+
+            if (prop is null || prop.PropertyType != typeof(Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>>))
+                throw new InvalidOperationException(
+                    $"Dto {dtoType.Name} must define public static Func {nameof(ICommandIncludable<DvlSqlEntityBase>.CommandIncludesFunc)} {{ get; }}");
+
+            var includeFunc = (Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>>)prop.GetValue(null)!;
+
+            return includeFunc(addable);
+        }
+
+        throw new InvalidOperationException(
+            $"Dto {dtoType.Name} does not implement {typeof(ICommandIncludable<>)}");
     }
 
     public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = default,
@@ -95,13 +155,13 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
             result = [];
             foreach (var executable in GetExecutableCollection(
                          EnumerableHelpers.ConvertToObjectList(InsertExpressionBuilder.Values),
-                         TypeHelpers.GetRealType(typeof(T)),
+                         TypeHelpers.GetRealType(typeof(TEntity)),
                          Includes.Values.Where(
                              inc => inc is { IsRoot: true, PreviousInclude: null }).ToList(),
                              primaryKeyValues =>
                              {
                                  var primaryKeyProp =
-                                     EntityRelationshipHelper.GetPrimaryKeyProperty<T>(Options.PrimaryKeyPattern) ??
+                                     EntityRelationshipHelper.GetPrimaryKeyProperty<TEntity>(Options.PrimaryKeyPattern) ??
                                      throw new NotSupportedException(
                                          "The Primary Key Property was not found");
 
@@ -209,7 +269,7 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
                     yield return item;
     }
 
-    public IThenIncludeExecutable<T, TThen> Include<TThen>(Expression<Func<T, TThen>> propertyExpression)
+    public IThenIncludeExecutable<TEntity, TThen> Include<TThen>(Expression<Func<TEntity, TThen>> propertyExpression)
         where TThen : DvlSqlEntityBase
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
@@ -223,7 +283,7 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
         }
         else LastIncludedKey = includeKey;
 
-        return new DbSetCacheAddableThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+        return new DbSetCacheAddableThenIncludable<TEntity, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
             Includes,
             LastIncludedKey!,
             InsertExpressionBuilder);
@@ -238,7 +298,7 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
         LastIncludedKey = propertyInfo.Name;
     }
 
-    public IThenIncludeExecutable<T, TThen> Include<TThen>(Expression<Func<T, IEnumerable<TThen>>> propertyExpression)
+    public IThenIncludeExecutable<TEntity, TThen> Include<TThen>(Expression<Func<TEntity, IEnumerable<TThen>>> propertyExpression)
         where TThen : DvlSqlEntityBase
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
@@ -252,7 +312,7 @@ internal class DbSetCacheAddable<T> : IAddable<T>, IIncludeExecutable<T>
         }
         else LastIncludedKey = includeKey;
 
-        return new DbSetCacheAddableThenIncludable<T, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
+        return new DbSetCacheAddableThenIncludable<TEntity, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
             Includes,
             LastIncludedKey!,
             InsertExpressionBuilder);

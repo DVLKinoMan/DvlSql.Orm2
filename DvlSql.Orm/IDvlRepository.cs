@@ -1,0 +1,21 @@
+﻿namespace DvlSql.Orm;
+
+public interface IDvlRepository<T>
+    where T : DvlSqlEntityBase
+{
+    Task<List<object>> AddAsync(T entity);
+    Task<List<object>> AddAsync(T entity,
+        Func<IIncludeExecutable<T>, IIncludeExecutable<T>> includesFunc);
+    Task<List<object>> AddRangeAsync(IEnumerable<T> entities);
+    Task<List<object>> UpdateAsync(T entity);
+    Task<List<object>> UpdateRangeAsync(IEnumerable<T> entities);
+    Task<List<object>> RemoveAsync(T entity);
+    Task<List<object>> RemoveRangeAsync(IEnumerable<T> entities);
+}
+
+public interface IDvlRepository<T, TId> : IDvlRepository<T>
+    where T : DvlSqlEntityBase<TId>
+{
+    Task<T> GetByIdAsync(TId id);
+    Task<T> GetByIdAsync(TId id, Func<IIncludable<T>, IIncludable<T>> includesFunc);
+}

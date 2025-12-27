@@ -117,7 +117,7 @@ public static class DataReaders
                    propertiesIndex < includingProperties.Count)
             {
                 var currProp = includingProperties[propertiesIndex++];
-                if (currProp.DeclaringType != objectType)
+                if (currProp.DeclaringType == null || !currProp.DeclaringType.IsAssignableFrom(objectType))
                 {
                     propertiesIndex--;
                     break;

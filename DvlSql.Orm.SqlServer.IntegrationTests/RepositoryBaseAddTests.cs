@@ -14,7 +14,7 @@ public class RepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetPerson();
 
         // Action
-        await repo.Add(person);
+        await repo.AddAsync(person);
 
         // Assert
         Assert.True(person.Id > 0);
@@ -28,7 +28,7 @@ public class RepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetPerson();
 
         // Action
-        await repo.Add(person);
+        await repo.AddAsync(person);
 
         var savedPerson = await GetDbPersonWithIncludes(repo, person.Id);
 
@@ -54,7 +54,7 @@ public class RepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetPerson();
 
         // Action
-        await repo.Add(person, s => s.Include(p => p.Country));
+        await repo.AddAsync(person, s => s.Include(p => p.Country));
 
         var savedPerson = await GetDbPersonWithIncludes(repo, person.Id);
 
@@ -85,7 +85,7 @@ public class RepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetPerson();
 
         // Action
-        await repo.Add(person, s => s.Include(p => p.Country).ThenInclude(c => c.Address));
+        await repo.AddAsync(person, s => s.Include(p => p.Country).ThenInclude(c => c.Address));
 
         var savedPerson = await GetDbPersonWithIncludes(repo, person.Id);
 
@@ -120,7 +120,7 @@ public class RepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetPerson();
 
         // Action
-        await repo.Add(person, s => s.Include(p => p.Country).ThenInclude(c => c.Cities));
+        await repo.AddAsync(person, s => s.Include(p => p.Country).ThenInclude(c => c.Cities));
 
         var savedPerson = await GetDbPersonWithIncludes(repo, person.Id);
 
@@ -170,7 +170,7 @@ public class RepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetPerson();
 
         // Action
-        await repo.Add(person, s => s.Include(p => p.PhoneNumbers));
+        await repo.AddAsync(person, s => s.Include(p => p.PhoneNumbers));
 
         var savedPerson = await GetDbPersonWithIncludes(repo, person.Id);
 
@@ -226,7 +226,7 @@ public class RepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetPerson();
 
         // Action
-        await repo.Add(person, s => s.Include(p => p.PhoneNumbers).ThenInclude(p => p.Address));
+        await repo.AddAsync(person, s => s.Include(p => p.PhoneNumbers).ThenInclude(p => p.Address));
 
         var savedPerson = await GetDbPersonWithIncludes(repo, person.Id);
 
@@ -294,7 +294,7 @@ public class RepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetPerson();
 
         // Action
-        await repo.Add(person, s => s.Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories));
+        await repo.AddAsync(person, s => s.Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories));
 
         var savedPerson = await GetDbPersonWithIncludes(repo, person.Id);
 
@@ -364,7 +364,7 @@ public class RepositoryBaseAddTests(DbFixture dbFixture)
         Assert.Null(savedPerson.IgnoredName);
     }
 
-    private async Task<Person> GetDbPersonWithIncludes(IRepositoryBase<Person, int> repo, int id)
+    private async Task<Person> GetDbPersonWithIncludes(IDvlRepository<Person, int> repo, int id)
     {
         return await repo.GetByIdAsync(id, p => p
             .Include(p => p.Country).ThenInclude(c => c.Address)

@@ -25,12 +25,12 @@ public static class ServiceCollectionExtensions
         services.AddHostedService<DbContextWarmupHostedService<T>>();
         services.AddScoped<T>();
         services.AddScoped(typeof(DvlSqlDbContext), typeof(T));
-        services.AddScoped(typeof(IRepositoryBase<>), typeof(RepositoryBase<>));
-        services.AddScoped(typeof(IRepositoryBase<,>), typeof(RepositoryBase<,>));
-        services.AddScoped(typeof(IQueryDtoRepositoryBase<,>), typeof(QueryDtoRepositoryBase<,>));
-        services.AddScoped(typeof(IQueryDtoRepositoryBase<,,>), typeof(QueryDtoRepositoryBase<,,>));
-        services.AddScoped(typeof(ICommandDtoRepositoryBase<,>), typeof(CommandDtoRepositoryBase<,>));
-        services.AddScoped(typeof(ICommandDtoRepositoryBase<,,>), typeof(CommandDtoRepositoryBase<,,>));
+        services.AddScoped(typeof(IDvlRepository<>), typeof(DvlRepositoryBase<>));
+        services.AddScoped(typeof(IDvlRepository<,>), typeof(DvlRepositoryBase<,>));
+        services.AddScoped(typeof(IQueryDtoRepository<,>), typeof(QueryDtoRepositoryBase<,>));
+        services.AddScoped(typeof(IQueryDtoRepository<,,>), typeof(QueryDtoRepositoryBase<,,>));
+        services.AddScoped(typeof(ICommandDtoRepository<,>), typeof(CommandDtoRepositoryBase<,>));
+        services.AddScoped(typeof(ICommandDtoRepository<,,>), typeof(CommandDtoRepositoryBase<,,>));
         return services;
     }
 }

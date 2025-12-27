@@ -2,19 +2,19 @@
 
 namespace DvlSql.Orm.PostgreSql;
 
-public class RepositoryBase<TEntity>(DvlSqlDbContext context) : IRepositoryBase<TEntity>
+public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context) : IDvlRepository<TEntity>
     where TEntity : DvlSqlEntityBase
 {
     protected readonly DvlSqlDbContext Context = context;
 
-    public async Task<List<object>> Add(TEntity entity)
+    public async Task<List<object>> AddAsync(TEntity entity)
     {
         var dbSet = Context.GetDbSet<TEntity>();
 
         return await dbSet.Add(entity).ExecuteAsync();
     }
 
-    public async Task<List<object>> Add(TEntity entity,
+    public async Task<List<object>> AddAsync(TEntity entity,
         Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>> skipTakeableFunc)
     {
         var dbSet = Context.GetDbSet<TEntity>();
@@ -22,35 +22,35 @@ public class RepositoryBase<TEntity>(DvlSqlDbContext context) : IRepositoryBase<
         return await skipTakeableFunc(dbSet.Add(entity)).ExecuteAsync();
     }
 
-    public async Task<List<object>> AddRange(IEnumerable<TEntity> entities)
+    public async Task<List<object>> AddRangeAsync(IEnumerable<TEntity> entities)
     {
         var dbSet = Context.GetDbSet<TEntity>();
 
         return await dbSet.AddRange(entities).ExecuteAsync();
     }
 
-    public async Task<List<object>> Update(TEntity entity)
+    public async Task<List<object>> UpdateAsync(TEntity entity)
     {
         var dbSet = Context.GetDbSet<TEntity>();
 
         return await dbSet.Update(entity).ExecuteAsync();
     }
 
-    public async Task<List<object>> UpdateRange(IEnumerable<TEntity> entities)
+    public async Task<List<object>> UpdateRangeAsync(IEnumerable<TEntity> entities)
     {
         var dbSet = Context.GetDbSet<TEntity>();
 
         return await dbSet.UpdateRange(entities).ExecuteAsync();
     }
 
-    public async Task<List<object>> Remove(TEntity entity)
+    public async Task<List<object>> RemoveAsync(TEntity entity)
     {
         var dbSet = Context.GetDbSet<TEntity>();
 
         return await dbSet.Remove(entity).ExecuteAsync();
     }
 
-    public async Task<List<object>> RemoveRange(IEnumerable<TEntity> entities)
+    public async Task<List<object>> RemoveRangeAsync(IEnumerable<TEntity> entities)
     {
         var dbSet = Context.GetDbSet<TEntity>();
 
@@ -58,7 +58,7 @@ public class RepositoryBase<TEntity>(DvlSqlDbContext context) : IRepositoryBase<
     }
 }
 
-public class RepositoryBase<T, TId>(DvlSqlDbContext context) : RepositoryBase<T>(context), IRepositoryBase<T, TId>
+public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context) : DvlRepositoryBase<T>(context), IDvlRepository<T, TId>
     where T : DvlSqlEntityBase<TId>
 {
     public Task<T> GetByIdAsync(TId id)

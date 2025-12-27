@@ -6,7 +6,7 @@ namespace DvlSql.Orm.SqlServer.IntegrationTests.Models;
 
 public class DbFixture : IDisposable
 {
-    private const string ConnectionString = true
+    private const string ConnectionString = false
         ? "Server=localhost;User ID=sa;Password=xxxxxxxxxxx;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true"
         : "Server=xxxxxxxxxxxxxxx\\LOCALHOST;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true;Integrated Security=True;";
 
@@ -54,47 +54,47 @@ public class DbFixture : IDisposable
         return scope.ServiceProvider.GetRequiredService<DbContext>();
     }
 
-    public IRepositoryBase<TEntity> GetRepositoryBase<TEntity>()
+    public IDvlRepository<TEntity> GetRepositoryBase<TEntity>()
         where TEntity : DvlSqlEntityBase
     {
         // Each call gives a fresh context, from the host's ServiceProvider
         var scope = _host.Services.CreateScope();
-        return scope.ServiceProvider.GetRequiredService<IRepositoryBase<TEntity>>();
+        return scope.ServiceProvider.GetRequiredService<IDvlRepository<TEntity>>();
     }
 
-    public IRepositoryBase<TEntity, TId> GetRepositoryBase<TEntity, TId>()
+    public IDvlRepository<TEntity, TId> GetRepositoryBase<TEntity, TId>()
         where TEntity : DvlSqlEntityBase<TId>
     {
         // Each call gives a fresh context, from the host's ServiceProvider
         var scope = _host.Services.CreateScope();
-        return scope.ServiceProvider.GetRequiredService<IRepositoryBase<TEntity, TId>>();
+        return scope.ServiceProvider.GetRequiredService<IDvlRepository<TEntity, TId>>();
     }
 
-    public IQueryDtoRepositoryBase<TDto, TEntity, TId> GetQueryDtoRepositoryBase<TDto, TEntity, TId>()
+    public IQueryDtoRepository<TDto, TEntity, TId> GetQueryDtoRepositoryBase<TDto, TEntity, TId>()
         where TDto : DvlQueryDtoBase<TEntity>
         where TEntity : DvlSqlEntityBase<TId>
     {
         // Each call gives a fresh context, from the host's ServiceProvider
         var scope = _host.Services.CreateScope();
-        return scope.ServiceProvider.GetRequiredService<IQueryDtoRepositoryBase<TDto, TEntity, TId>>();
+        return scope.ServiceProvider.GetRequiredService<IQueryDtoRepository<TDto, TEntity, TId>>();
     }
 
-    public ICommandDtoRepositoryBase<TDto, TEntity> GetCommandDtoRepositoryBase<TDto, TEntity>()
+    public ICommandDtoRepository<TDto, TEntity> GetCommandDtoRepositoryBase<TDto, TEntity>()
         where TDto : DvlCommandDtoBase<TEntity>
         where TEntity : DvlSqlEntityBase
     {
         // Each call gives a fresh context, from the host's ServiceProvider
         var scope = _host.Services.CreateScope();
-        return scope.ServiceProvider.GetRequiredService<ICommandDtoRepositoryBase<TDto, TEntity>>();
+        return scope.ServiceProvider.GetRequiredService<ICommandDtoRepository<TDto, TEntity>>();
     }
 
-    public ICommandDtoRepositoryBase<TDto, TEntity, TId> GetCommandDtoRepositoryBase<TDto, TEntity, TId>()
+    public ICommandDtoRepository<TDto, TEntity, TId> GetCommandDtoRepositoryBase<TDto, TEntity, TId>()
         where TDto : DvlCommandDtoBase<TEntity>
         where TEntity : DvlSqlEntityBase<TId>
     {
         // Each call gives a fresh context, from the host's ServiceProvider
         var scope = _host.Services.CreateScope();
-        return scope.ServiceProvider.GetRequiredService<ICommandDtoRepositoryBase<TDto, TEntity, TId>>();
+        return scope.ServiceProvider.GetRequiredService<ICommandDtoRepository<TDto, TEntity, TId>>();
     }
 
     public void Dispose()

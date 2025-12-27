@@ -4,7 +4,7 @@ using DvlSql.Expressions;
 namespace DvlSql.Orm.SqlServer;
 
 public class QueryDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context)
-    : IQueryDtoRepositoryBase<TDto, TEntity>
+    : IQueryDtoRepository<TDto, TEntity>
     where TDto : DvlQueryDtoBase<TEntity>
     where TEntity : DvlSqlEntityBase
 {
@@ -13,7 +13,7 @@ public class QueryDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context)
 
 public class QueryDtoRepositoryBase<TDto, TEntity, TId>(DvlSqlDbContext context)
     : QueryDtoRepositoryBase<TDto, TEntity>(context),
-        IQueryDtoRepositoryBase<TDto, TEntity, TId>
+        IQueryDtoRepository<TDto, TEntity, TId>
     where TDto : DvlQueryDtoBase<TEntity>
     where TEntity : DvlSqlEntityBase<TId>
 {
@@ -28,11 +28,10 @@ public class QueryDtoRepositoryBase<TDto, TEntity, TId>(DvlSqlDbContext context)
 
         var dtoType = typeof(TDto);
 
-        var implementsInterface = dtoType
-            .GetInterfaces()
-            .Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IQueryIncludable<TEntity>));
+        var implementsInterface = 
+            typeof(IQueryIncludable<TEntity>).IsAssignableFrom(dtoType);
 
-        if (!implementsInterface)
+        if (implementsInterface)
         {
             var prop = dtoType.GetProperty(
                 nameof(IQueryIncludable<DvlSqlEntityBase>.QueryIncludesFunc),

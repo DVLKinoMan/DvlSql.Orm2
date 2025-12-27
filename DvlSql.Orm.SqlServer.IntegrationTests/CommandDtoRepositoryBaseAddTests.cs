@@ -15,7 +15,7 @@ public class CommandDtoRepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetDtoPerson();
 
         // Action
-        await repo.Add(person);
+        await repo.AddAsync(person);
 
         // Assert
         Assert.True(person.Id > 0);
@@ -30,7 +30,7 @@ public class CommandDtoRepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetDtoPerson();
 
         // Action
-        await repo.Add(person);
+        await repo.AddAsync(person);
 
         var savedPerson = await repo.GetByIdAsync(person.Id);
 
@@ -57,7 +57,7 @@ public class CommandDtoRepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetDtoPerson();
 
         // Action
-        await repo.Add(person, s => s.Include(p => p.Country));
+        await repo.AddAsync(person, s => s.Include(p => p.Country));
 
         var savedPerson = await GetDbPersonWithIncludes(repo, person.Id);
 
@@ -89,7 +89,7 @@ public class CommandDtoRepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetDtoPerson();
 
         // Action
-        await repo.Add(person, s => s.Include(p => p.Country).ThenInclude(c => c.Address));
+        await repo.AddAsync(person, s => s.Include(p => p.Country).ThenInclude(c => c.Address));
 
         var savedPerson = await GetDbPersonWithIncludes(repo, person.Id);
 
@@ -125,7 +125,7 @@ public class CommandDtoRepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetDtoPerson();
 
         // Action
-        await repo.Add(person, s => s.Include(p => p.Country).ThenInclude(c => c.Cities));
+        await repo.AddAsync(person, s => s.Include(p => p.Country).ThenInclude(c => c.Cities));
 
         var savedPerson = await GetDbPersonWithIncludes(repo, person.Id);
 
@@ -176,7 +176,7 @@ public class CommandDtoRepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetDtoPerson();
 
         // Action
-        await repo.Add(person, s => s.Include(p => p.PhoneNumbers));
+        await repo.AddAsync(person, s => s.Include(p => p.PhoneNumbers));
 
         var savedPerson = await GetDbPersonWithIncludes(repo, person.Id);
 
@@ -233,7 +233,7 @@ public class CommandDtoRepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetDtoPerson();
 
         // Action
-        await repo.Add(person, s => s.Include(p => p.PhoneNumbers).ThenInclude(p => p.Address));
+        await repo.AddAsync(person, s => s.Include(p => p.PhoneNumbers).ThenInclude(p => p.Address));
 
         var savedPerson = await GetDbPersonWithIncludes(repo, person.Id);
 
@@ -302,7 +302,7 @@ public class CommandDtoRepositoryBaseAddTests(DbFixture dbFixture)
         var person = GetDtoPerson();
 
         // Action
-        await repo.Add(person, s => s.Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories));
+        await repo.AddAsync(person, s => s.Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories));
 
         var savedPerson = await GetDbPersonWithIncludes(repo, person.Id);
 
@@ -378,15 +378,14 @@ public class CommandDtoRepositoryBaseAddTests(DbFixture dbFixture)
         // Assert.Null(savedPerson.IgnoredName);
     }
     
-    private async Task<PersonCommandDto> GetDbPersonWithIncludes(IQueryDtoRepositoryBase<PersonCommandDto, Person, int> repo, int id)
+    private async Task<PersonCommandDto> GetDbPersonWithIncludes(IQueryDtoRepository<PersonCommandDto, Person, int> repo, int id)
     {
-        // return await repo.GetByIdAsync(id, p => p
-        //     .Include(p => p.Country).ThenInclude(c => c.Address)
-        //     .Include(p => p.Country).ThenInclude(c => c.Cities)
-        //     .Include(p => p.Address)
-        //     .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
-        //     .Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories));
-        return await repo.GetByIdAsync(id, true);
+        return await repo.GetByIdAsync(id, p => p
+            .Include(p => p.Country).ThenInclude(c => c.Address)
+            .Include(p => p.Country).ThenInclude(c => c.Cities)
+            .Include(p => p.Address)
+            .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
+            .Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories));
     }
 
     private PersonCommandDto GetDtoPerson()

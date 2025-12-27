@@ -1,0 +1,9 @@
+﻿namespace DvlSql.Orm;
+
+public abstract class DvlCommandDtoBaseIncludable<T>
+    : DvlCommandDtoBase<T>, ICommandIncludable<T>, IQueryIncludable<T>
+    where T : DvlSqlEntityBase
+{
+    public static Func<IIncludeExecutable<T>, IIncludeExecutable<T>>? CommandIncludesFunc { get; }
+    public static Func<IIncludable<T>, IIncludable<T>>? QueryIncludesFunc { get; }
+}
