@@ -6,7 +6,7 @@ public interface IAliasable<T>
     IAliasResult<T> As(out DvlEntityWrapper<T> entity);
 }
 
-public interface IAliasResult<T> : IJoinable<T>, ISelectable<T>, IIncludable<T>, IGroupable<T>
+public interface IAliasResult<T> : IJoinable<T>, ISelectable<T>, IIncludable<T>, IGroupable<T>, IRemovable<T>
     where T : DvlSqlEntityBase
 {
     DvlEntityWrapper<T> GetCurrentEntityWrapper();

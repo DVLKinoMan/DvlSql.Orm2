@@ -34,7 +34,7 @@ internal class DeleteExpressionBuilder<T>(
 
     public List<T> Values { get; private set; } = [];
     public List<object> DtoValues { get; private set; } = [];
-    
+
     public DvlSqlBinaryExpression WhereExpression { get; private set; } = EmptyExp();
 
     public void VisitWhere(DvlSqlBinaryExpression binaryExpression)
@@ -123,8 +123,10 @@ internal class DeleteExpressionBuilder<T>(
             return [];
 
         return await _dvlSql.SetConnection(connection)
-            .DeleteFrom(_dvlSqlCache.GetTableName<T>())
-            .Output(AsList(r => r[_primaryKeyPropName]), $"{_nameProvider.DeletedName}{_primaryKeyPropName}")
+            .DeleteFrom(FromExp(_dvlSqlCache.GetTableName<T>(),
+                entityWrapper is not null ? _nameProvider.GetName(entityWrapper) : string.Empty))
+            .Output(AsList(r => r[nameProvider.GetPrimitiveMemberName(_primaryKeyProp)]),
+                $"{_nameProvider.DeletedName}{nameProvider.GetPrimitiveMemberName(_primaryKeyProp)}")
             .Where(WhereExpression, WhereExpression.Parameters)
             .ExecuteAsync(timeout, cancellationToken);
     }
