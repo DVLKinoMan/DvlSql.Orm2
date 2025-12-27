@@ -1,7 +1,7 @@
 ﻿namespace DvlSql.Orm.SqlServer.IntegrationTests;
 
 [Collection("DbCollection")]
-public class CommandDtoIncludableRepositoryBaseAddTests(DbFixture dbFixture)
+public class RepoCommandDtoIncludeAddTests(DbFixture dbFixture)
 {
     private readonly DbFixture _dbFixture = dbFixture;
     private readonly Fixture _fixture = new CustomAutoFixture();
