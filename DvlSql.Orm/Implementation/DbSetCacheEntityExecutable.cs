@@ -91,8 +91,7 @@ internal partial class DbSetCache<TEntity>
         var collectionIncludes = otherIncludes.Where(inc => inc is { IsRoot: true, Depth: > 0 });
         // .GetEntityIncludes<T>();
 
-        if (result != null)
-            await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, TEntity>(result, DvlSql, DvlSqlCache, timeout,
+        await collectionIncludes.SetSecondaryIncludeResultsForDto<TDto, TEntity>(result, DvlSql, DvlSqlCache, timeout,
                 token);
 
         return result;
