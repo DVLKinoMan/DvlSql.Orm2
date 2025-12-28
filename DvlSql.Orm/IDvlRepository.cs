@@ -17,5 +17,7 @@ public interface IDvlRepository<T, TId> : IDvlRepository<T>
     where T : DvlSqlEntityBase<TId>
 {
     Task<T> GetByIdAsync(TId id);
+    Task<T?> GetByIdOrDefaultAsync(TId id);
     Task<T> GetByIdAsync(TId id, Func<IIncludable<T>, IIncludable<T>> includesFunc);
+    Task<T?> GetByIdOrDefaultAsync(TId id, Func<IIncludable<T>, IIncludable<T>> includesFunc);
 }

@@ -7,3 +7,4 @@ treates as if already exists in database
 -When getting for entity list values are null instead of being empty and on dto it works
 -SoftDelete implementation
 -Guid primary key problem (not implemented) on adds and gets or so
+-Add AnyAsync() method for dbcontext

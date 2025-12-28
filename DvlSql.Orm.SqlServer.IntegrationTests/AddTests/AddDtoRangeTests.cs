@@ -1,7 +1,7 @@
-﻿namespace DvlSql.Orm.SqlServer.IntegrationTests;
+﻿namespace DvlSql.Orm.SqlServer.IntegrationTests.AddTests;
 
 [Collection("DbCollection")]
-public class AddRangeDtoTests(DbFixture dbFixture)
+public class AddDtoRangeTests(DbFixture dbFixture)
 {
     private readonly Fixture _fixture = new CustomAutoFixture();
 

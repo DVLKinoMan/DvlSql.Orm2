@@ -1,51 +1,36 @@
-﻿namespace DvlSql.Orm.SqlServer.IntegrationTests;
+﻿namespace DvlSql.Orm.SqlServer.IntegrationTests.RepositoryTests.Remove;
 
 [Collection("DbCollection")]
-public class RemoveTests(DbFixture dbFixture)
+public class RepositoryBaseRemoveTests(DbFixture dbFixture)
 {
     private readonly DbFixture _dbFixture = dbFixture;
     private readonly Fixture _fixture = new CustomAutoFixture();
-
+    
     [Fact]
     public async Task RemoveWithoutIncludes()
     {
         // Arrange
-        var context = _dbFixture.CreateContext();
+        var repo = _dbFixture.GetRepositoryBase<Person, int>();
         var person = GetPerson();
-        await context.Persons.Add(person).ExecuteAsync();
+        await repo.AddAsync(person);
 
         // Action
-        await context.Persons.Remove(person).ExecuteAsync();
+        await repo.RemoveAsync(person);
 
-        var savedPerson = await context
-            .Persons.As(out var p)
-            .Where(p.MemberExp(p1 => p1.Id) == person.Id)
-            .FirstOrDefaultAsync();
+        var savedPerson = await GetDbPersonWithIncludes(repo, person.Id);
 
         // Assert
         Assert.Null(savedPerson);
     }
     
-    [Fact]
-    public async Task RemoveWithWhereWithoutIncludes()
+    private async Task<Person> GetDbPersonWithIncludes(IDvlRepository<Person, int> repo, int id)
     {
-        // Arrange
-        var context = _dbFixture.CreateContext();
-        var person = GetPerson();
-        await context.Persons.Add(person).ExecuteAsync();
-
-        // Action
-        await context.Persons.As(out var per)
-            .Remove(per.MemberExp(p1 => p1.Name) == person.Name)
-            .ExecuteAsync();
-
-        var savedPerson = await context
-            .Persons.As(out var p)
-            .Where(p.MemberExp(p1 => p1.Name) == person.Name)
-            .FirstOrDefaultAsync();
-
-        // Assert
-        Assert.Null(savedPerson);
+        return await repo.GetByIdOrDefaultAsync(id, p => p
+            .Include(p => p.Country).ThenInclude(c => c.Address)
+            .Include(p => p.Country).ThenInclude(c => c.Cities)
+            .Include(p => p.Address)
+            .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
+            .Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories));
     }
 
     private Person GetPerson()

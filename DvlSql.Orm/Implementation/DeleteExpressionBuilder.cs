@@ -65,9 +65,10 @@ internal class DeleteExpressionBuilder<T>(
     public void VisitDelete<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>
     {
         Values = [_dtoMapper.MapToEntity<TDto, T>(value)];
+        var dtoPrimaryKeyProp = _dvlSqlCache.GetDtoProperty<TDto>(_primaryKeyProp);
         WhereExpression &= InExp(_primaryKeyPropName,
             value.AsEnumerable()
-                .Select(v => ConstantExp(_primaryKeyProp.GetValue(v)))
+                .Select(v => ConstantExp(dtoPrimaryKeyProp.GetValue(v)))
                 .ToArray<DvlSqlExpression>());
     }
 

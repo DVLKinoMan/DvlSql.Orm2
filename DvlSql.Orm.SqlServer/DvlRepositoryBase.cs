@@ -79,7 +79,25 @@ public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context) : DvlRepositoryB
                 _ => throw new NotImplementedException()
             };
     }
-    
+
+    public Task<T?> GetByIdOrDefaultAsync(TId id)
+    {
+        var dbSet = Context.GetDbSet<T>();
+
+        return dbSet.As(out var set)
+            .Where(GetBinaryExpression(set))
+            .FirstOrDefaultAsync();
+
+        DvlSqlBinaryExpression GetBinaryExpression(DvlEntityWrapper<T> entityWrapper)
+            => id switch
+            {
+                int intId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionInt)! == intId,
+                string stringId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionString)! == stringId,
+                long longId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionLong)! == longId,
+                _ => throw new NotImplementedException()
+            };
+    }
+
     public Task<T> GetByIdAsync(TId id,  Func<IIncludable<T>, IIncludable<T>> includesFunc)
     {
         var dbSet = Context.GetDbSet<T>();
@@ -87,6 +105,24 @@ public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context) : DvlRepositoryB
         return includesFunc(dbSet.As(out var set))
             .Where(GetBinaryExpression(set))
             .FirstAsync();
+
+        DvlSqlBinaryExpression GetBinaryExpression(DvlEntityWrapper<T> entityWrapper)
+            => id switch
+            {
+                int intId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionInt)! == intId,
+                string stringId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionString)! == stringId,
+                long longId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionLong)! == longId,
+                _ => throw new NotImplementedException()
+            };
+    }
+
+    public Task<T?> GetByIdOrDefaultAsync(TId id, Func<IIncludable<T>, IIncludable<T>> includesFunc)
+    {
+        var dbSet = Context.GetDbSet<T>();
+
+        return includesFunc(dbSet.As(out var set))
+            .Where(GetBinaryExpression(set))
+            .FirstOrDefaultAsync();
 
         DvlSqlBinaryExpression GetBinaryExpression(DvlEntityWrapper<T> entityWrapper)
             => id switch

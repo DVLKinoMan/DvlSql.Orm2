@@ -1,4 +1,4 @@
-﻿namespace DvlSql.Orm.SqlServer.IntegrationTests;
+﻿namespace DvlSql.Orm.SqlServer.IntegrationTests.AddTests;
 
 [Collection("DbCollection")]
 public class AddRangeTests(DbFixture dbFixture)
@@ -7,7 +7,7 @@ public class AddRangeTests(DbFixture dbFixture)
     private readonly Fixture _fixture = new CustomAutoFixture();
 
     [Fact]
-    public async Task AddWithoutIncludes()
+    public async Task AddRangeWithoutIncludes()
     {
         // Arrange
         var context = _dbFixture.CreateContext();
@@ -40,7 +40,7 @@ public class AddRangeTests(DbFixture dbFixture)
     }
 
     [Fact]
-    public async Task AddWithEntityInclude()
+    public async Task AddRangeWithEntityInclude()
     {
         // Arrange
         var context = _dbFixture.CreateContext();
@@ -86,7 +86,7 @@ public class AddRangeTests(DbFixture dbFixture)
     }
 
     [Fact]
-    public async Task AddWithEntityIncludeAndThenInclude()
+    public async Task AddRangeWithEntityIncludeAndThenInclude()
     {
         // Arrange
         var context = _dbFixture.CreateContext();
@@ -137,7 +137,7 @@ public class AddRangeTests(DbFixture dbFixture)
     }
 
     [Fact]
-    public async Task AddWithEntityIncludeAndThenCollectionInclude()
+    public async Task AddRangeWithEntityIncludeAndThenCollectionInclude()
     {
         // Arrange
         var context = _dbFixture.CreateContext();
@@ -206,7 +206,7 @@ public class AddRangeTests(DbFixture dbFixture)
     }
 
     [Fact]
-    public async Task AddWithCollectionInclude()
+    public async Task AddRangeWithCollectionInclude()
     {
         // Arrange
         var context = _dbFixture.CreateContext();
@@ -277,7 +277,7 @@ public class AddRangeTests(DbFixture dbFixture)
     }
 
     [Fact]
-    public async Task AddWithCollectionIncludeAndThenInclude()
+    public async Task AddRangeWithCollectionIncludeAndThenInclude()
     {
         // Arrange
         var context = _dbFixture.CreateContext();
@@ -353,7 +353,7 @@ public class AddRangeTests(DbFixture dbFixture)
     }
 
     [Fact]
-    public async Task AddWithCollectionIncludeAndThenCollectionInclude()
+    public async Task AddRangeWithCollectionIncludeAndThenCollectionInclude()
     {
         // Arrange
         var context = _dbFixture.CreateContext();

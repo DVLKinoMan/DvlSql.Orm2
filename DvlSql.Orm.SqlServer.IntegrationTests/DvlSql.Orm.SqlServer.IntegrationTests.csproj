@@ -28,4 +28,8 @@
       <ProjectReference Include="..\DvlSql.Orm.SqlServer\DvlSql.Orm.SqlServer.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="RepositoryTests\Get\" />
+    </ItemGroup>
+
 </Project>

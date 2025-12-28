@@ -1,4 +1,4 @@
-﻿namespace DvlSql.Orm.SqlServer.IntegrationTests;
+﻿namespace DvlSql.Orm.SqlServer.IntegrationTests.AddTests;
 
 [Collection("DbCollection")]
 public class AddTests(DbFixture dbFixture)

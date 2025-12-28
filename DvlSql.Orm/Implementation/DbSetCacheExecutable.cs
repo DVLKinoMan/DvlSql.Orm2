@@ -7,7 +7,6 @@ namespace DvlSql.Orm.Implementation;
 
 internal partial class DbSetCache<TEntity>
 {
-
     public override async Task<List<TEntity?>> ToListAsync(int? timeout = null,
         CommandBehavior behavior = CommandBehavior.Default, CancellationToken token = default)
     {
@@ -49,14 +48,14 @@ internal partial class DbSetCache<TEntity>
                 (var stValue, true, var endValue, true) => (endValue, stValue - endValue, true),
                 _ => throw new InvalidOperationException("Range is not valid.")
             };
-        
+
         if (reverseOrdering)
             FullSelectExpressionBuilder.ReverseOrdering("Range is not valid, because OrderBy was not applied.");
-        
+
         FullSelectExpressionBuilder.AddSkip(offsetRows, nextFetchRows);
-        
+
         ReverseOrdering = reverseOrdering;
-        
+
         return this;
     }
 
@@ -102,11 +101,12 @@ internal partial class DbSetCache<TEntity>
         var collectionIncludes = otherIncludes.Where(inc => inc is { IsRoot: true, Depth: > 0 });
         // .GetEntityIncludes<T>();
 
-        await collectionIncludes.SetSecondaryIncludeResults(result, DvlSql, timeout, token);
+        if (result is not null)
+            await collectionIncludes.SetSecondaryIncludeResults(result, DvlSql, timeout, token);
 
         return result;
     }
-    
+
     public override async Task<TEntity> FirstAsync(int? timeout = null, CancellationToken token = default)
     {
         //Add selects for current entity because select was not called manually
@@ -181,7 +181,6 @@ internal class DbSetCacheExecutable<T>(
 
     public IExecutable<T> Take(Range range)
     {
-        
         var (offsetRows, nextFetchRows, reverseOrdering) = (range.Start.Value, range.Start.IsFromEnd,
                 range.End.Value, range.End.IsFromEnd) switch
             {
@@ -222,7 +221,7 @@ internal class DbSetCacheExecutable<T>(
 
         return result;
     }
-    
+
     public async Task<T> FirstAsync(int? timeout = null, CancellationToken token = default)
     {
         var result = await _fullSelectExpressionBuilder.GetFullSelect().ExecuteAsync(_dvlSql,
