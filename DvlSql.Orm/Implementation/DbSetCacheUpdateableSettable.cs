@@ -7,29 +7,32 @@ using static DvlSql.ExpressionHelpers;
 
 namespace DvlSql.Orm.Implementation;
 
-internal class DbSetCacheUpdateableSettable<T> : DbSetCacheUpdateableBase<T>, IUpdateSettable<T>
-    where T : DvlSqlEntityBase
+internal class DbSetCacheUpdateableSettable<TEntity> : DbSetCacheUpdateableBase<TEntity>, IUpdateSettable<TEntity>
+    where TEntity : DvlSqlEntityBase
 {
     private readonly DvlSqlBinaryExpression _dvlSqlBinaryExpression;
+    private readonly DvlEntityWrapper<TEntity>? _entityWrapper;
 
     public DbSetCacheUpdateableSettable(DvlSqlBinaryExpression dvlSqlBinaryExpression,
         IDvlSql dvlSql,
         IDvlSqlCache dvlSqlCache,
         INameProvider nameProvider,
         DvlSqlDbContextOptions options,
-        IDtoMapper dtoMapper) : base(dvlSql, dvlSqlCache, nameProvider, options, dtoMapper)
+        IDtoMapper dtoMapper,
+        DvlEntityWrapper<TEntity>? dvlEntityWrapper = null) : base(dvlSql, dvlSqlCache, nameProvider, options, dtoMapper)
     {
         _dvlSqlBinaryExpression = dvlSqlBinaryExpression;
+        _entityWrapper = dvlEntityWrapper;
     }
 
-    public DbSetCacheUpdateableSettable(T value,
+    public DbSetCacheUpdateableSettable(TEntity value,
         IDvlSql dvlSql,
         IDvlSqlCache dvlSqlCache,
         INameProvider nameProvider,
         DvlSqlDbContextOptions options,
         IDtoMapper dtoMapper) : base(dvlSql, dvlSqlCache, nameProvider, options, dtoMapper)
     {
-        var primaryKeyProp = EntityRelationshipHelper.GetPrimaryKeyProperty<T>(Options.PrimaryKeyPattern);
+        var primaryKeyProp = EntityRelationshipHelper.GetPrimaryKeyProperty<TEntity>(Options.PrimaryKeyPattern);
         _dvlSqlBinaryExpression =
             primaryKeyProp.GetValue(value) switch
             {
@@ -42,7 +45,7 @@ internal class DbSetCacheUpdateableSettable<T> : DbSetCacheUpdateableBase<T>, IU
             };
     }
 
-    public IUpdateSettable<T> Set<TVal>(Expression<Func<T, TVal>> selector, TVal value)
+    public IUpdateSettable<TEntity> Set<TVal>(Expression<Func<TEntity, TVal>> selector, TVal value)
     {
         _dvlSqlBinaryExpression.Parameters.Add(Param(NameProvider.GetPrimitiveMemberName(selector), value));
         return this;
@@ -65,7 +68,8 @@ internal class DbSetCacheUpdateableSettable<T> : DbSetCacheUpdateableBase<T>, IU
 
         try
         {
-            var updateSettable = DvlSql.Update(DvlSqlCache.GetTableName(typeof(T)));
+            var updateSettable = DvlSql.Update(FromExp(DvlSqlCache.GetTableName<TEntity>(),
+                _entityWrapper is not null ? NameProvider.GetName(_entityWrapper) : null));
             var updateable = (IUpdateable)_dvlSqlBinaryExpression
                 .Parameters
                 .Skip(1)

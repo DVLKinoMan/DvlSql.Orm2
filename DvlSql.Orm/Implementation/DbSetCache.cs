@@ -112,7 +112,7 @@ internal partial class DbSetCache<TEntity> : DvlSqlDbSet<TEntity>, IAliasResult<
 
     public override IUpdateSettable<TEntity> Update(DvlSqlBinaryExpression binaryExpression) =>
         new DbSetCacheUpdateableSettable<TEntity>(binaryExpression, DvlSql, DvlSqlCache, NameProvider, Options,
-            DtoMapper);
+            DtoMapper, CurrentEntityWrapper);
 
     public override IUpdateIncludeExecutable<TEntity> Update<TDto>(TDto value) =>
         new DbSetCacheDtoUpdateable<TDto, TEntity>(DvlSql, DvlSqlCache, NameProvider, value.AsEnumerable(),
