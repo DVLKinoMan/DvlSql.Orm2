@@ -29,6 +29,13 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context) : IDvlRepositor
         return await dbSet.AddRange(entities).ExecuteAsync();
     }
 
+    public async Task<List<object>> AddRangeAsync(IEnumerable<TEntity> entities, Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>> includesFunc)
+    {
+        var dbSet = Context.GetDbSet<TEntity>();
+
+        return await includesFunc(dbSet.AddRange(entities)).ExecuteAsync();
+    }
+
     public async Task<List<object>> UpdateAsync(TEntity entity)
     {
         var dbSet = Context.GetDbSet<TEntity>();
@@ -61,11 +68,11 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context) : IDvlRepositor
 public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context) : DvlRepositoryBase<T>(context), IDvlRepository<T, TId>
     where T : DvlSqlEntityBase<TId>
 {
-    public Task<T> GetByIdAsync(TId id)
+    public async Task<T> GetByIdAsync(TId id)
     {
         var dbSet = Context.GetDbSet<T>();
 
-        return dbSet.As(out var set)
+        return await dbSet.As(out var set)
             .Where(GetBinaryExpression(set))
             .FirstAsync();
 
@@ -79,11 +86,20 @@ public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context) : DvlRepositoryB
             };
     }
 
-    public Task<T?> GetByIdOrDefaultAsync(TId id)
+    public async Task<List<T?>> GetByIdsAsync(IEnumerable<TId> ids)
     {
         var dbSet = Context.GetDbSet<T>();
 
-        return dbSet.As(out var set)
+        return await dbSet.As(out var set)
+            .Where(set.InExp(s => s.Id, ids.ToArray()))
+            .ToListAsync();
+    }
+
+    public async Task<T?> GetByIdOrDefaultAsync(TId id)
+    {
+        var dbSet = Context.GetDbSet<T>();
+
+        return await dbSet.As(out var set)
             .Where(GetBinaryExpression(set))
             .FirstOrDefaultAsync();
 
@@ -97,11 +113,11 @@ public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context) : DvlRepositoryB
             };
     }
 
-    public Task<T> GetByIdAsync(TId id, Func<IIncludable<T>, IIncludable<T>> includesFunc)
+    public async Task<T> GetByIdAsync(TId id, Func<IIncludable<T>, IIncludable<T>> includesFunc)
     {
         var dbSet = Context.GetDbSet<T>();
 
-        return includesFunc(dbSet.As(out var set))
+        return await includesFunc(dbSet.As(out var set))
             .Where(GetBinaryExpression(set))
             .FirstAsync();
 
@@ -115,11 +131,20 @@ public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context) : DvlRepositoryB
             };
     }
 
-    public Task<T?> GetByIdOrDefaultAsync(TId id, Func<IIncludable<T>, IIncludable<T>> includesFunc)
+    public async Task<List<T?>> GetByIdsAsync(IEnumerable<TId> ids, Func<IIncludable<T>, IIncludable<T>> includesFunc)
     {
         var dbSet = Context.GetDbSet<T>();
 
-        return includesFunc(dbSet.As(out var set))
+        return await includesFunc(dbSet.As(out var set))
+            .Where(set.InExp(s => s.Id, ids.ToArray()))
+            .ToListAsync();
+    }
+
+    public async Task<T?> GetByIdOrDefaultAsync(TId id, Func<IIncludable<T>, IIncludable<T>> includesFunc)
+    {
+        var dbSet = Context.GetDbSet<T>();
+
+        return await includesFunc(dbSet.As(out var set))
             .Where(GetBinaryExpression(set))
             .FirstOrDefaultAsync();
 

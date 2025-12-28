@@ -7,6 +7,8 @@ public interface IDvlRepository<T>
     Task<List<object>> AddAsync(T entity,
         Func<IIncludeExecutable<T>, IIncludeExecutable<T>> includesFunc);
     Task<List<object>> AddRangeAsync(IEnumerable<T> entities);
+    Task<List<object>> AddRangeAsync(IEnumerable<T> entities,
+        Func<IIncludeExecutable<T>, IIncludeExecutable<T>> includesFunc);
     Task<List<object>> UpdateAsync(T entity);
     Task<List<object>> UpdateRangeAsync(IEnumerable<T> entities);
     Task<List<object>> RemoveAsync(T entity);
@@ -17,7 +19,9 @@ public interface IDvlRepository<T, TId> : IDvlRepository<T>
     where T : DvlSqlEntityBase<TId>
 {
     Task<T> GetByIdAsync(TId id);
+    Task<List<T?>> GetByIdsAsync(IEnumerable<TId> ids);
     Task<T?> GetByIdOrDefaultAsync(TId id);
     Task<T> GetByIdAsync(TId id, Func<IIncludable<T>, IIncludable<T>> includesFunc);
+    Task<List<T?>> GetByIdsAsync(IEnumerable<TId> ids, Func<IIncludable<T>, IIncludable<T>> includesFunc);
     Task<T?> GetByIdOrDefaultAsync(TId id, Func<IIncludable<T>, IIncludable<T>> includesFunc);
 }
