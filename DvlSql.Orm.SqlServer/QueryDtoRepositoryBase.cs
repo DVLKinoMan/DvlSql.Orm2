@@ -28,7 +28,7 @@ public class QueryDtoRepositoryBase<TDto, TEntity, TId>(DvlSqlDbContext context)
 
         var dtoType = typeof(TDto);
 
-        var implementsInterface = 
+        var implementsInterface =
             typeof(IQueryIncludable<TEntity>).IsAssignableFrom(dtoType);
 
         if (implementsInterface)
@@ -59,6 +59,39 @@ public class QueryDtoRepositoryBase<TDto, TEntity, TId>(DvlSqlDbContext context)
             };
     }
 
+    public async Task<List<TDto?>> GetByIdsAsync(IEnumerable<TId> ids, bool withIncludes = false)
+    {
+        var dbSet = Context.GetDbSet<TEntity>();
+
+        if (!withIncludes)
+            return await dbSet.As(out var set)
+                .Where(set.InExp(p => p.Id, ids.ToArray()))
+                .ToListAsync<TDto>();
+
+        var dtoType = typeof(TDto);
+
+        var implementsInterface =
+            typeof(IQueryIncludable<TEntity>).IsAssignableFrom(dtoType);
+
+        if (implementsInterface)
+        {
+            var prop = dtoType.GetProperty(
+                nameof(IQueryIncludable<DvlSqlEntityBase>.QueryIncludesFunc),
+                BindingFlags.Public | BindingFlags.Static);
+
+            if (prop is null || prop.PropertyType != typeof(Func<IIncludable<TEntity>, IIncludable<TEntity>>))
+                throw new InvalidOperationException(
+                    $"Dto {dtoType.Name} must define public static Func {nameof(IQueryIncludable<DvlSqlEntityBase>.QueryIncludesFunc)} {{ get; }}");
+
+            var includeFunc = (Func<IIncludable<TEntity>, IIncludable<TEntity>>)prop.GetValue(null)!;
+
+            return await GetByIdsAsync(ids, includeFunc);
+        }
+
+        throw new InvalidOperationException(
+            $"Dto {dtoType.Name} does not implement {typeof(IQueryIncludable<>)}");
+    }
+
     public async Task<TDto?> GetByIdOrDefaultAsync(TId id, bool withIncludes = false)
     {
         var dbSet = Context.GetDbSet<TEntity>();
@@ -70,7 +103,7 @@ public class QueryDtoRepositoryBase<TDto, TEntity, TId>(DvlSqlDbContext context)
 
         var dtoType = typeof(TDto);
 
-        var implementsInterface = 
+        var implementsInterface =
             typeof(IQueryIncludable<TEntity>).IsAssignableFrom(dtoType);
 
         if (implementsInterface)
@@ -119,7 +152,18 @@ public class QueryDtoRepositoryBase<TDto, TEntity, TId>(DvlSqlDbContext context)
             };
     }
 
-    public async Task<TDto?> GetByIdOrDefaultAsync(TId id, Func<IIncludable<TEntity>, IIncludable<TEntity>> includesFunc)
+    public async Task<List<TDto?>> GetByIdsAsync(IEnumerable<TId> ids,
+        Func<IIncludable<TEntity>, IIncludable<TEntity>> includesFunc)
+    {
+        var dbSet = Context.GetDbSet<TEntity>();
+
+        return await includesFunc(dbSet.As(out var set))
+            .Where(set.InExp(p => p.Id, ids.ToArray()))
+            .ToListAsync<TDto>();
+    }
+
+    public async Task<TDto?> GetByIdOrDefaultAsync(TId id,
+        Func<IIncludable<TEntity>, IIncludable<TEntity>> includesFunc)
     {
         var dbSet = Context.GetDbSet<TEntity>();
 
