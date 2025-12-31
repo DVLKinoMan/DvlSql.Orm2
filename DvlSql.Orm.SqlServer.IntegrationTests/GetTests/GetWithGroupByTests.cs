@@ -45,9 +45,8 @@ public class GetWithGroupByTests(DbFixture dbFixture)
             .Where(p.InExp(k => k.Id, persons.Select(p => p.Id).ToArray()))
             .GroupBy(p)
             .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
-            // .Include(p => p.Country).ThenInclude(p => p.Address)
+            .Include(p => p.Country).ThenInclude(p => p.Address)
             .SelectKey()
-            // .SelectWithKey(p.AverageExp(p=>p.Age))
             .ToListAsync();
 
         // Assert
@@ -60,14 +59,14 @@ public class GetWithGroupByTests(DbFixture dbFixture)
         Assert.Equal(persons[0].PhoneNumbers[0].AddressId, persons[0].PhoneNumbers[0].Address.Id);
         Assert.Equal(savedPersons[0].PhoneNumbers[0].Address.Id, persons[0].PhoneNumbers[0].AddressId);
         Assert.Equal(savedPersons[0].PhoneNumbers[0].AddressId, persons[0].PhoneNumbers[0].AddressId);
-        // Assert.NotNull(savedPersons[0].Country);
-        // Assert.Equal(savedPersons[0].Country.Id, persons[0].Country.Id);
-        // Assert.Equal(savedPersons[0].CountryId, persons[0].CountryId);
-        // Assert.Equal(persons[0].CountryId, persons[0].Country.Id);
-        // Assert.NotNull(savedPersons[0].Country.Address);
-        // Assert.Equal(savedPersons[0].Country.Address.Id, persons[0].Country.Address.Id);
-        // Assert.Equal(savedPersons[0].Country.AddressId, persons[0].Country.AddressId);
-        // Assert.Equal(persons[0].Country.AddressId, persons[0].Country.Address.Id);
+        Assert.NotNull(savedPersons[0].Country);
+        Assert.Equal(savedPersons[0].Country.Id, persons[0].Country.Id);
+        Assert.Equal(savedPersons[0].CountryId, persons[0].CountryId);
+        Assert.Equal(persons[0].CountryId, persons[0].Country.Id);
+        Assert.NotNull(savedPersons[0].Country.Address);
+        Assert.Equal(savedPersons[0].Country.Address.Id, persons[0].Country.Address.Id);
+        Assert.Equal(savedPersons[0].Country.AddressId, persons[0].Country.AddressId);
+        Assert.Equal(persons[0].Country.AddressId, persons[0].Country.Address.Id);
     }
 
     private Person GetPerson()

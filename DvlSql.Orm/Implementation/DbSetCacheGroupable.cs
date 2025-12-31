@@ -273,7 +273,8 @@ internal partial class DbSetCache<TEntity>
         var genericEntityWrapper = DvlEntityWrapper<TThen>.Create(NameProvider);
         var entityWrapper = genericEntityWrapper.GetStruct();
         Includes.TryAdd(propInfo.Name,
-            new Include(propInfo, entityWrapper, true, 1, nameProvider: NameProvider.GetNew(), dtoMapper: DtoMapper));
+            new Include(propInfo, entityWrapper, true, 1, nameProvider: NameProvider.GetNew(), dtoMapper: DtoMapper,
+                cache: DvlSqlCache));
         LastIncludedKey = propInfo.Name;
 
         return new DbSetCacheGroupThenIncludable<TEntity, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
