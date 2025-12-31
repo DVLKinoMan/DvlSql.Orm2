@@ -7,7 +7,6 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context) : IDvlRepositor
 {
     protected readonly DvlSqlDbContext Context = context;
 
-
     public async Task<List<object>> AddAsync(TEntity entity)
     {
         var dbSet = Context.GetDbSet<TEntity>();
@@ -64,7 +63,14 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context) : IDvlRepositor
         var dbSet = Context.GetDbSet<TEntity>();
 
         return await dbSet.RemoveRange(entities).ExecuteAsync();
-    }
+    } 
+    
+    // public async Task<List<TEntity>> GetByQueryAsync(DvlQueryList query)
+    // {
+    //     var dbSet = Context.GetDbSet<TEntity>();
+    //     
+    //     dbSet.Join().GroupBy()
+    // }
 }
 
 public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context) : DvlRepositoryBase<T>(context), IDvlRepository<T, TId>

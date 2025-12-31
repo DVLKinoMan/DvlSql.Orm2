@@ -192,7 +192,10 @@ internal partial class DbSetCache<TEntity>
     {
         FullSelectExpressionBuilder.AddSelect(CurrentEntityWrapper);
 
-        return new DbSetCacheExecutable<TEntity>(DvlSql, FullSelectExpressionBuilder);
+        var secondaryIncludes = Includes.Values.Where(inc => inc is { IsRoot: true, Depth: > 0 }).ToArray();
+
+        return new DbSetCacheExecutable<TEntity>(DvlSql, FullSelectExpressionBuilder,
+            secondaryIncludes: secondaryIncludes);
     }
 
     public ISkipTakable<(TEntity, TResult)> SelectWithKey<TResult>(DvlSqlGroupBySelectableExpression<TResult> result)
@@ -262,7 +265,8 @@ internal partial class DbSetCache<TEntity>
             secondaryIncludes: secondaryIncludes);
     }
 
-    IThenIncludeGrouping<TEntity, TThen> IIncludeGrouping<TEntity>.Include<TThen>(Expression<Func<TEntity, TThen>> propertyExpression)
+    IThenIncludeGrouping<TEntity, TThen> IIncludeGrouping<TEntity>.Include<TThen>(
+        Expression<Func<TEntity, TThen>> propertyExpression)
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
 
