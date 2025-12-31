@@ -13,7 +13,7 @@ internal partial class DbSetCache<TEntity>
         out DvlEntityWrapper<TThen>? genericEntityWrapper)
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
-        string includeKey = GenerateIncludeKey(propInfo.Name);
+        string includeKey = propInfo.Name;
         var entityWrapper = Includes.TryGetValue(includeKey, out var include) ? include.Entity : null;
         genericEntityWrapper = null;
         if (entityWrapper == null)
@@ -36,7 +36,7 @@ internal partial class DbSetCache<TEntity>
         Expression<Func<TEntity, IEnumerable<TThen>>> propertyExpression)
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
-        string includeKey = GenerateIncludeKey(propInfo.Name);
+        string includeKey = propInfo.Name;
         var entityWrapper = Includes.TryGetValue(includeKey, out var include) ? include.Entity : null;
         if (entityWrapper == null)
         {
