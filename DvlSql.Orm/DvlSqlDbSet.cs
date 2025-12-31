@@ -172,6 +172,9 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
     public abstract IThenIncludable<T, TThen> Include<TThen>(Expression<Func<T, TThen>> propertyExpression)
         where TThen : DvlSqlEntityBase;
 
+    public abstract IThenIncludable<T, TThen> Include<TThen>(Expression<Func<T, TThen?>> propertyExpression,
+        out DvlEntityWrapper<TThen>? entityWrapper) where TThen : DvlSqlEntityBase;
+
     public abstract IThenIncludable<T, TThen> Include<TThen>(Expression<Func<T, IEnumerable<TThen>>> propertyExpression)
         where TThen : DvlSqlEntityBase;
 
@@ -222,6 +225,7 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
     public abstract IIncludeExecutable<T> Add<TDto>(TDto value) where TDto : DvlCommandDtoBase<T>;
     public abstract IIncludeExecutable<T> AddRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>;
     public abstract IAddRemoveExecutable AddWithIncludes<TDto>(TDto value) where TDto : DvlCommandDtoBaseIncludable<T>;
+
     public abstract IAddRemoveExecutable AddRangeWithIncludes<TDto>(IEnumerable<TDto> values)
         where TDto : DvlCommandDtoBaseIncludable<T>;
 

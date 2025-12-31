@@ -6,14 +6,19 @@ namespace DvlSql.Orm.Implementation;
 
 internal partial class DbSetCache<TEntity>
 {
-    public override IThenIncludable<TEntity, TThen> Include<TThen>(Expression<Func<TEntity, TThen>> propertyExpression)
+    public override IThenIncludable<TEntity, TThen>
+        Include<TThen>(Expression<Func<TEntity, TThen>> propertyExpression) => Include(propertyExpression, out _);
+
+    public override IThenIncludable<TEntity, TThen> Include<TThen>(Expression<Func<TEntity, TThen>> propertyExpression,
+        out DvlEntityWrapper<TThen>? genericEntityWrapper)
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
         string includeKey = GenerateIncludeKey(propInfo.Name);
         var entityWrapper = Includes.TryGetValue(includeKey, out var include) ? include.Entity : null;
+        genericEntityWrapper = null;
         if (entityWrapper == null)
         {
-            var genericEntityWrapper = DvlEntityWrapper<TThen>.Create(NameProvider);
+            genericEntityWrapper = DvlEntityWrapper<TThen>.Create(NameProvider);
             entityWrapper = genericEntityWrapper.GetStruct();
             AddAutomaticJoin(CurrentEntityWrapper, genericEntityWrapper, JoinType.Left);
             AddInclude(propInfo, entityWrapper);
@@ -27,7 +32,8 @@ internal partial class DbSetCache<TEntity>
             CurrentEntityWrapper);
     }
 
-    public override IThenIncludable<TEntity, TThen> Include<TThen>(Expression<Func<TEntity, IEnumerable<TThen>>> propertyExpression)
+    public override IThenIncludable<TEntity, TThen> Include<TThen>(
+        Expression<Func<TEntity, IEnumerable<TThen>>> propertyExpression)
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
         string includeKey = GenerateIncludeKey(propInfo.Name);
@@ -98,14 +104,20 @@ internal class DbSetCacheThenIncludable<T1, T2>(
         : includeEntityWrapper;
 
     public IThenIncludable<T1, TThen> ThenInclude<TThen>(Expression<Func<T2, TThen>> propertyExpression)
-        where TThen : DvlSqlEntityBase
+        where TThen : DvlSqlEntityBase =>
+        ThenInclude(propertyExpression, out _);
+
+    public IThenIncludable<T1, TThen> ThenInclude<TThen>(Expression<Func<T2, TThen?>> propertyExpression,
+        out DvlEntityWrapper<TThen>? genericEntityWrapper) where TThen : DvlSqlEntityBase
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
         string includeKey = GenerateIncludeKey(propInfo.Name);
         var entityWrapper = Includes.TryGetValue(includeKey, out var include) ? include.Entity : null;
+        genericEntityWrapper = null;
         if (entityWrapper == null)
         {
-            entityWrapper = DvlEntityWrapper<TThen>.Create(NameProvider).GetStruct();
+            genericEntityWrapper = DvlEntityWrapper<TThen>.Create(NameProvider);
+            entityWrapper = genericEntityWrapper.GetStruct();
 
             //If this include is not happening after collection was involved in include chain
             if (Includes[LastIncludedKey!].Depth == 0)
@@ -117,6 +129,7 @@ internal class DbSetCacheThenIncludable<T1, T2>(
             }
             else
             {
+                genericEntityWrapper = null;
                 var lastInclude = Includes[LastIncludedKey!];
                 AddAutomaticJoin(_includeEntityWrapper, entityWrapper, lastInclude.FullSelectExpressionBuilder!,
                     DvlSqlCache,
