@@ -69,6 +69,55 @@ public class GetWithGroupByTests(DbFixture dbFixture)
         Assert.Equal(persons[0].Country.AddressId, persons[0].Country.Address.Id);
     }
 
+    [Fact]
+    public async Task GetWithGroupByEntityWrapperWithJoinsAndIncludes()
+    {
+        // Arrange
+        var context = _dbFixture.CreateContext();
+        var persons = Enumerable.Range(0, 3).Select(p => GetPerson()).ToList();
+        await context.Persons.AddRange(persons)
+            .Include(p => p.Country!).ThenInclude(p => p.Address)
+            .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address!)
+            .ExecuteAsync();
+
+        var phoneNumber = persons[0].PhoneNumbers[0].Value;
+        var address = persons[0].PhoneNumbers[0].Address!.City;
+        var countryName = persons[0].Country!.Name;
+
+        // Action
+        var savedPersons = await context.Persons.As(out var p)
+            .LeftJoin(p, context.PhoneNumbers, out var ph)
+            .LeftJoin(p, context.Countries, out var country)
+            .LeftJoin(ph, context.Addresses, out var phAddress)
+            .Where(ph.MemberExp(p => p.Value) == phoneNumber &
+                   country.MemberExp(c => c.Name) == countryName &
+                   phAddress.MemberExp(a => a.City!) == address!)
+            .GroupBy(p)
+            .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address!)
+            .Include(p => p.Country!).ThenInclude(p => p.Address)
+            .SelectKey()
+            .ToListAsync();
+
+        // Assert
+        Assert.NotNull(savedPersons);
+        Assert.True(savedPersons.Count == 1);
+        Assert.NotNull(savedPersons[0].PhoneNumbers);
+        Assert.Equal(savedPersons[0].PhoneNumbers[0].Id, persons[0].PhoneNumbers[0].Id);
+        Assert.Equal(savedPersons[0].PhoneNumbers[0].PersonId, persons[0].Id);
+        Assert.NotNull(savedPersons[0].PhoneNumbers[0].Address);
+        Assert.Equal(persons[0].PhoneNumbers[0].AddressId, persons[0].PhoneNumbers[0].Address.Id);
+        Assert.Equal(savedPersons[0].PhoneNumbers[0].Address.Id, persons[0].PhoneNumbers[0].AddressId);
+        Assert.Equal(savedPersons[0].PhoneNumbers[0].AddressId, persons[0].PhoneNumbers[0].AddressId);
+        Assert.NotNull(savedPersons[0].Country);
+        Assert.Equal(savedPersons[0].Country.Id, persons[0].Country.Id);
+        Assert.Equal(savedPersons[0].CountryId, persons[0].CountryId);
+        Assert.Equal(persons[0].CountryId, persons[0].Country.Id);
+        Assert.NotNull(savedPersons[0].Country.Address);
+        Assert.Equal(savedPersons[0].Country.Address.Id, persons[0].Country.Address.Id);
+        Assert.Equal(savedPersons[0].Country.AddressId, persons[0].Country.AddressId);
+        Assert.Equal(persons[0].Country.AddressId, persons[0].Country.Address.Id);
+    }
+
     private Person GetPerson()
     {
         List<PhoneNumberHistory> phoneNumberHistories1 =
