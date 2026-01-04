@@ -1,7 +1,6 @@
 ﻿namespace DvlSql.Domain;
 
-public class DvlRangeFilter<T, TValue> : DvlFilter
-    where T : class
+public class DvlRangeFilter<TValue> : DvlFilter
     where TValue : struct
 {
     public TValue? Exact { get; set; }
@@ -10,6 +9,7 @@ public class DvlRangeFilter<T, TValue> : DvlFilter
     public bool IncludingEnds { get; set; }
 
     public override DvlFilterType FilterType => DvlFilterType.Range;
+    public override void Accept(IOrmFilterVisitor visitor) => visitor.Visit(this);
 
     public override bool IsValid => Exact != null || Start != null || End != null;
 

@@ -1,13 +1,13 @@
 ﻿namespace DvlSql.Domain;
 
-public class DvlContainsCollectionFilter<T, TValue> : DvlFilter
-    where T : class
+public class DvlContainsCollectionFilter<TValue> : DvlFilter
 {
     public IEnumerable<TValue> ChooseFrom { get; set; }
     public List<TValue> Values { get; set; }
     public bool ContainsAll { get; set; } = false;
 
     public override DvlFilterType FilterType => DvlFilterType.ContainsCollection;
+    public override void Accept(IOrmFilterVisitor visitor) => visitor.Visit(this);
 
     public override bool IsValid => Values.Any();
 

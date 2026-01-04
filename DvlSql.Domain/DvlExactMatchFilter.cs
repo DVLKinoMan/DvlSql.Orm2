@@ -1,11 +1,11 @@
 ﻿namespace DvlSql.Domain;
 
-public class DvlExactMatchFilter<T, TValue> : DvlFilter
-    where T : class
+public class DvlExactMatchFilter<TValue> : DvlFilter
 {
     public TValue? Exact { get; set; }
 
     public override DvlFilterType FilterType => DvlFilterType.ExactValue;
+    public override void Accept(IOrmFilterVisitor visitor) => visitor.Visit(this);
 
     public override bool IsValid => Exact != null;
 
