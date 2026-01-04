@@ -10,17 +10,20 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
     private readonly DvlSqlBinaryExpression _binaryExpression = new DvlSqlBinaryEmptyExpression();
     private readonly Dictionary<Type, IReadOnlyDictionary<string, PropertyInfo>> _dictCache = [];
     private readonly IReadOnlyDictionary<string, PropertyInfo> _rootDict;
-    private readonly Queue<(PropertyInfo? Outer, PropertyInfo Inner)> _joins = [];
     private readonly DvlSqlDbContext _context;
     private readonly DvlEntityWrapper<TEntity> _entityWrapper;
-    private IAliasResult<TEntity> _aliasResult;
+    private readonly Dictionary<(PropertyInfo, PropertyInfo), object> _wrappersDict = [];
+    private readonly Dictionary<PropertyInfo, object> _propertyWrappersDict = [];
+    private object _queryableWithoutAliasObject;
+    private Type _queryableWithoutAliasObjectType;
 
     public OrmSelectBuilder(DvlSqlDbContext context)
     {
         _rootDict = GetDict(typeof(TEntity), _dictCache);
         _context = context;
         var dbSet = _context.GetDbSet<TEntity>();
-        _aliasResult = dbSet.As(out _entityWrapper);
+        _queryableWithoutAliasObject = dbSet.As(out _entityWrapper);
+        _queryableWithoutAliasObjectType = typeof(TEntity);
     }
 
     public void Visit<TValue>(DvlContainsCollectionFilter<TValue> filter)
@@ -41,28 +44,25 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
 
         if (filter.Exact != null)
         {
-            _binaryExpression&=
+            _binaryExpression &=
         }
     }
 
     public ISkipTakable<TEntity> GetExecutable()
     {
-        Dictionary<(PropertyInfo, PropertyInfo), object> wrappersDict = [];
-        Dictionary<PropertyInfo, object> propertyWrappersDict = [];
-        
-        if (_joins.TryDequeue(out var nextJoin))
-            _aliasResult = (IAliasResult<TEntity>)ReflectionHelpers.CallGenericMethod(this,
-                nameof(AddJoins),
-                _ => true,
-                [
-                    typeof(TEntity), typeof(TEntity),
-                    nextJoin.Inner.GetRealType(), _joins.Last().Outer!.GetRealType()
-                ],
-                _aliasResult, _entityWrapper, null, nextJoin.Inner,
-                propertyWrappersDict,
-                wrappersDict)!;
+        return (ISkipTakable<TEntity>)ReflectionHelpers.CallGenericMethod(this,
+            nameof(SelectKey),
+            _ => true,
+            [
+                _queryableWithoutAliasObjectType
+            ],
+            _queryableWithoutAliasObject)!;
+    }
 
-        return _aliasResult.Where(_binaryExpression)
+    private ISkipTakable<TEntity> SelectKey<TCurrEntity>(IDvlQueryableWithoutAlias<TCurrEntity> queryableWithoutAlias)
+        where TCurrEntity : DvlSqlEntityBase
+    {
+        return queryableWithoutAlias.Where(_binaryExpression)
             .GroupBy(_entityWrapper)
             .SelectKey();
     }
@@ -77,8 +77,15 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
             throw new InvalidOperationException(
                 $"Property with the name: {filter.PropertyNames[0]} was not found");
 
-        _joins.Enqueue((null, outer));
-        _aliasResult.LeftJoin(outerEntityWrapper, dbSet, out var innerEntityWrapper);
+        ReflectionHelpers.CallGenericMethod(this,
+            nameof(AddGenericJoin),
+            _ => true,
+            [
+                _queryableWithoutAliasObjectType, typeof(TEntity), outer.GetRealType()
+            ],
+            _queryableWithoutAliasObject, _entityWrapper, null, outer,
+            _propertyWrappersDict,
+            _wrappersDict);
 
         for (int i = 1; i < filter.PropertyNames.Length; i++)
         {
@@ -89,68 +96,44 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
                 throw new InvalidOperationException(
                     $"Property with the name: {filter.PropertyNames[i]} was not found");
 
-            _joins.Enqueue((outer, inner));
+            ReflectionHelpers.CallGenericMethod(this,
+                nameof(AddGenericJoin),
+                _ => true,
+                [
+                    _queryableWithoutAliasObjectType, outerType, inner.GetRealType()
+                ],
+                _queryableWithoutAliasObject,
+                _propertyWrappersDict[outer],
+                outer,
+                inner,
+                _propertyWrappersDict,
+                _wrappersDict);
             outer = inner;
         }
     }
-    
-    private IFilterable<TFilterable> AddJoins<TSelect, TOuter, TInner, TFilterable>(
+
+    private void AddGenericJoin<TSelect, TOuter, TInner>(
         IDvlQueryableWithoutAlias<TSelect> select,
         DvlEntityWrapper<TOuter> outerEntityWrapper,
         PropertyInfo? outerProperty,
         PropertyInfo innerProperty,
         Dictionary<PropertyInfo, object> propertyWrappersDict,
         Dictionary<(PropertyInfo?, PropertyInfo), object> wrappersDict)
+        where TSelect : DvlSqlEntityBase
         where TOuter : DvlSqlEntityBase
         where TInner : DvlSqlEntityBase
-        where TFilterable : DvlSqlEntityBase
-        where TSelect : DvlSqlEntityBase
     {
         var dbSet = _context.GetDbSet<TInner>();
         var dictKey = (outerProperty, innerProperty);
         if (!wrappersDict.ContainsKey(dictKey))
         {
-            var result = select.LeftJoin(outerEntityWrapper, dbSet, out var innerEntityWrapper);
+            _queryableWithoutAliasObject = select.LeftJoin(outerEntityWrapper, dbSet, out var innerEntityWrapper);
+            _queryableWithoutAliasObjectType = typeof(TInner);
             wrappersDict[dictKey] = innerEntityWrapper;
             propertyWrappersDict[innerProperty] = innerEntityWrapper;
-
-            if (!_joins.TryDequeue(out var nextJoin))
-                return (IFilterable<TFilterable>)result;
-
-            var (nextJoinOuterProp, nextJoinInnerProp) = nextJoin;
-
-            return (IFilterable<TFilterable>)ReflectionHelpers.CallGenericMethod(this,
-                nameof(AddJoins),
-                _ => true,
-                [
-                    typeof(TInner), nextJoinOuterProp?.GetRealType() ?? typeof(TEntity),
-                    nextJoinInnerProp.GetRealType(), typeof(TFilterable)
-                ],
-                result, innerEntityWrapper, nextJoinOuterProp, nextJoinInnerProp, propertyWrappersDict,
-                wrappersDict)!;
-        }
-        else
-        {
-            if (!_joins.TryDequeue(out var nextJoin))
-                return (IFilterable<TFilterable>)select;
-
-            var (nextJoinOuterProp, nextJoinInnerProp) = nextJoin;
-
-            return (IFilterable<TFilterable>)ReflectionHelpers.CallGenericMethod(this,
-                nameof(AddJoins),
-                _ => true,
-                [
-                    typeof(TSelect), nextJoinOuterProp?.GetRealType() ?? typeof(TEntity),
-                    nextJoinInnerProp.GetRealType(), typeof(TFilterable)
-                ],
-                select,
-                nextJoinOuterProp == null ? _entityWrapper : propertyWrappersDict[nextJoinOuterProp],
-                nextJoinOuterProp,
-                nextJoinInnerProp,
-                propertyWrappersDict, wrappersDict)!;
         }
     }
-     
+
     private static IReadOnlyDictionary<string, PropertyInfo> GetDict(
         Type type,
         Dictionary<Type, IReadOnlyDictionary<string, PropertyInfo>> cache)
