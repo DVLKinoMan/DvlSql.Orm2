@@ -72,7 +72,7 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
             filter.Accept(ormFilterVisitor);
 
         return await ormFilterVisitor.GetExecutable()
-            .OrderBy(new memberexpression query.OrderBy)
+            // .OrderBy(new memberexpression query.OrderBy)
             .Skip(query.PageIndex * query.PageSize)
             .Take(query.PageSize)
             .ToListAsync();

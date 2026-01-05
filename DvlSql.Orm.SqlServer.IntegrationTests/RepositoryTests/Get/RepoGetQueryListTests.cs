@@ -1,0 +1,161 @@
+﻿namespace DvlSql.Orm.SqlServer.IntegrationTests.RepositoryTests.Get;
+
+[Collection("DbCollection")]
+public class RepoGetQueryListTests(DbFixture dbFixture)
+{
+    private readonly Fixture _fixture = new CustomAutoFixture();
+
+    [Fact]
+    public async Task GetQueryListWithRangeFilterWithoutIncludingEnds()
+    {
+        // Arrange
+        var repo = dbFixture.GetRepositoryBase<Person>();
+        var persons = Enumerable.Range(0, 3)
+            .Select(_ => GetPerson())
+            .ToList();
+        await repo.AddRangeAsync(persons);
+
+        int minAge = persons.Min(p => p.Age);
+        int maxAge = persons.Max(p => p.Age);
+        var query = new DvlQueryList()
+        {
+            Filters =
+            [
+                new DvlRangeFilter<int>()
+                {
+                    Start = minAge,
+                    End = maxAge,
+                    IncludingEnds = false,
+                    PropertyPath = "Age"
+                }
+            ]
+        };
+
+        // Action
+        var dbPersons = await repo.GetByQueryAsync(query);
+
+        // Assert
+        Assert.All(dbPersons, p => Assert.True(p.Age > minAge && p.Age < maxAge));
+    }
+
+    [Fact]
+    public async Task GetQueryListWithRangeFilterAndIncludes()
+    {
+        // Arrange
+        var repo = dbFixture.GetRepositoryBase<Person>();
+        var persons = Enumerable.Range(0, 3)
+            .Select(_ => GetPerson())
+            .ToList();
+        await repo.AddRangeAsync(persons, p => p.Include(p => p.Country).ThenInclude(c => c.Cities));
+
+        int minDensity = persons.Min(p => p.Country.Cities.Min(c => c.Density));
+        int maxDensity = persons.Max(p => p.Country.Cities.Max(c => c.Density));
+        var query = new DvlQueryList()
+        {
+            Filters =
+            [
+                new DvlRangeFilter<int>()
+                {
+                    Start = minDensity,
+                    End = maxDensity,
+                    IncludingEnds = false,
+                    PropertyPath = "Country/Cities/Density"
+                }
+            ]
+        };
+
+        // Action
+        var dbPersons = await repo.GetByQueryAsync(query);
+
+        // Assert
+        // Assert.All(dbPersons, p => Assert.True(p.Age > minDensity && p.Age < maxDensity));
+    }
+
+    private Person GetPerson()
+    {
+        List<PhoneNumberHistory> phoneNumberHistories1 =
+        [
+            _fixture.Build<PhoneNumberHistory>()
+                .Without(p => p.Id)
+                .Without(p => p.PhoneNumberId)
+                .Without(p => p.ChangedAt)
+                .Create(),
+            _fixture.Build<PhoneNumberHistory>()
+                .Without(p => p.Id)
+                .Without(p => p.PhoneNumberId)
+                .Without(p => p.ChangedAt)
+                .Create(),
+        ];
+        List<PhoneNumberHistory> phoneNumberHistories2 =
+        [
+            _fixture.Build<PhoneNumberHistory>()
+                .Without(p => p.Id)
+                .Without(p => p.PhoneNumberId)
+                .Without(p => p.ChangedAt)
+                .Create(),
+        ];
+
+        List<PhoneNumber> phoneNumbers =
+        [
+            _fixture.Build<PhoneNumber>()
+                .Without(p => p.Id)
+                .Without(p => p.AddressId)
+                .Without(p => p.PhoneNumberHistories)
+                .With(p => p.Address, _fixture.Build<Address>()
+                    .Without(a => a.Id)
+                    .Create())
+                .Create(),
+            _fixture.Build<PhoneNumber>()
+                .Without(p => p.Id)
+                .Without(p => p.AddressId)
+                .With(p => p.PhoneNumberHistories, phoneNumberHistories1)
+                .With(p => p.Address, _fixture.Build<Address>()
+                    .Without(a => a.Id)
+                    .Create())
+                .Create(),
+            _fixture.Build<PhoneNumber>()
+                .Without(p => p.Id)
+                .Without(p => p.AddressId)
+                .With(p => p.PhoneNumberHistories, phoneNumberHistories2)
+                .With(p => p.Address, _fixture.Build<Address>()
+                    .Without(a => a.Id)
+                    .Create())
+                .Create(),
+        ];
+
+        List<City> cities =
+        [
+            _fixture.Build<City>()
+                .Without(p => p.Id)
+                .Without(p => p.CountryId)
+                .Create(),
+            _fixture.Build<City>()
+                .Without(p => p.Id)
+                .Without(p => p.CountryId)
+                .Create(),
+            _fixture.Build<City>()
+                .Without(p => p.Id)
+                .Without(p => p.CountryId)
+                .Create(),
+        ];
+
+        var country = _fixture.Build<Country>()
+            .With(c => c.Address, _fixture.Build<Address>()
+                .Without(a => a.Id)
+                .Create())
+            .With(c => c.Cities, cities)
+            .Without(c => c.Id)
+            .Without(c => c.AddressId)
+            .Create();
+
+        var person = _fixture.Build<Person>()
+            .With(p => p.PhoneNumbers, phoneNumbers)
+            .With(p => p.Country, country)
+            .Without(p => p.Id)
+            .Without(p => p.CountryId)
+            .Without(p => p.AddressId)
+            .Create();
+
+        return person;
+    }
+}

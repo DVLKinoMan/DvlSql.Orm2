@@ -9,3 +9,4 @@ treates as if already exists in database
 -Guid primary key problem (not implemented) on adds and gets or so
 -Add AnyAsync() method for dbcontext
 -Select with includes with entitywrapper demands the actual first entity to have alias
+-Add all expression in expressionhelpers and in repositorybase DvlContainsCollectionFilter

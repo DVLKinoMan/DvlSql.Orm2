@@ -1,21 +1,15 @@
 ﻿namespace DvlSql.Orm.SqlServer.IntegrationTests.RepositoryTests.Add;
 
 [Collection("DbCollection")]
-public class RepositoryBaseAddRangeTests
+public class RepositoryBaseAddRangeTests(DbFixture dbFixture)
 {
-    private readonly DbFixture _dbFixture;
     private readonly Fixture _fixture = new CustomAutoFixture();
-
-    public RepositoryBaseAddRangeTests(DbFixture dbFixture)
-    {
-        _dbFixture = dbFixture;
-    }
 
     [Fact]
     public async Task AddRangeNotThrowsException()
     {
         // Arrange
-        var repo = _dbFixture.GetRepositoryBase<Person>();
+        var repo = dbFixture.GetRepositoryBase<Person>();
         var persons = Enumerable.Range(0, 3)
             .Select(_ => GetPerson())
             .ToList();
@@ -31,7 +25,7 @@ public class RepositoryBaseAddRangeTests
     public async Task AddRangeWithoutIncludes()
     {
         // Arrange
-        var repo = _dbFixture.GetRepositoryBase<Person, int>();
+        var repo = dbFixture.GetRepositoryBase<Person, int>();
         var persons = Enumerable.Range(0, 3)
             .Select(_ => GetPerson())
             .ToList();
@@ -66,7 +60,7 @@ public class RepositoryBaseAddRangeTests
     public async Task AddRangeWithEntityInclude()
     {
         // Arrange
-        var repo = _dbFixture.GetRepositoryBase<Person, int>();
+        var repo = dbFixture.GetRepositoryBase<Person, int>();
         var persons = Enumerable.Range(0, 3)
             .Select(_ => GetPerson())
             .ToList();
@@ -106,7 +100,7 @@ public class RepositoryBaseAddRangeTests
     public async Task AddRangeWithEntityIncludeAndThenInclude()
     {
         // Arrange
-        var repo = _dbFixture.GetRepositoryBase<Person, int>();
+        var repo = dbFixture.GetRepositoryBase<Person, int>();
         var persons = Enumerable.Range(0, 3)
             .Select(_ => GetPerson())
             .ToList();
@@ -152,7 +146,7 @@ public class RepositoryBaseAddRangeTests
     public async Task AddRangeWithEntityIncludeAndThenCollectionInclude()
     {
         // Arrange
-        var repo = _dbFixture.GetRepositoryBase<Person, int>();
+        var repo = dbFixture.GetRepositoryBase<Person, int>();
         var persons = Enumerable.Range(0, 3)
             .Select(_ => GetPerson())
             .ToList();
@@ -215,7 +209,7 @@ public class RepositoryBaseAddRangeTests
     public async Task AddRangeWithCollectionInclude()
     {
         // Arrange
-        var repo = _dbFixture.GetRepositoryBase<Person, int>();
+        var repo = dbFixture.GetRepositoryBase<Person, int>();
         var persons = Enumerable.Range(0, 3)
             .Select(_ => GetPerson())
             .ToList();
@@ -281,7 +275,7 @@ public class RepositoryBaseAddRangeTests
     public async Task AddRangeWithCollectionIncludeAndThenInclude()
     {
         // Arrange
-        var repo = _dbFixture.GetRepositoryBase<Person, int>();
+        var repo = dbFixture.GetRepositoryBase<Person, int>();
         var persons = Enumerable.Range(0, 3)
             .Select(_ => GetPerson())
             .ToList();
@@ -364,7 +358,7 @@ public class RepositoryBaseAddRangeTests
     public async Task AddRangeWithCollectionIncludeAndThenCollectionInclude()
     {
         // Arrange
-        var repo = _dbFixture.GetRepositoryBase<Person, int>();
+        var repo = dbFixture.GetRepositoryBase<Person, int>();
         var persons = Enumerable.Range(0, 3)
             .Select(_ => GetPerson())
             .ToList();

@@ -13,6 +13,7 @@ public interface IDvlRepository<T>
     Task<List<object>> UpdateRangeAsync(IEnumerable<T> entities);
     Task<List<object>> RemoveAsync(T entity);
     Task<List<object>> RemoveRangeAsync(IEnumerable<T> entities);
+    Task<List<T>> GetByQueryAsync(DvlQueryList query);
 }
 
 public interface IDvlRepository<T, TId> : IDvlRepository<T>

@@ -7,20 +7,23 @@ namespace DvlSql.Orm.SqlServer;
 internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
     where TEntity : DvlSqlEntityBase
 {
-    private readonly DvlSqlBinaryExpression _binaryExpression = new DvlSqlBinaryEmptyExpression();
+    private DvlSqlBinaryExpression _binaryExpression = new DvlSqlBinaryEmptyExpression();
     private readonly Dictionary<Type, IReadOnlyDictionary<string, PropertyInfo>> _dictCache = [];
     private readonly IReadOnlyDictionary<string, PropertyInfo> _rootDict;
     private readonly DvlSqlDbContext _context;
+    private readonly INameProvider _nameProvider;
     private readonly DvlEntityWrapper<TEntity> _entityWrapper;
-    private readonly Dictionary<(PropertyInfo, PropertyInfo), object> _wrappersDict = [];
+    private readonly Dictionary<(PropertyInfo, PropertyInfo), DvlEntityWrapper> _wrappersDict = [];
     private readonly Dictionary<PropertyInfo, object> _propertyWrappersDict = [];
     private object _queryableWithoutAliasObject;
     private Type _queryableWithoutAliasObjectType;
+    private readonly Dictionary<DvlFilter, PropertyInfo> _filterProps = [];
 
-    public OrmSelectBuilder(DvlSqlDbContext context)
+    public OrmSelectBuilder(DvlSqlDbContext context, INameProvider nameProvider)
     {
         _rootDict = GetDict(typeof(TEntity), _dictCache);
         _context = context;
+        _nameProvider = nameProvider;
         var dbSet = _context.GetDbSet<TEntity>();
         _queryableWithoutAliasObject = dbSet.As(out _entityWrapper);
         _queryableWithoutAliasObjectType = typeof(TEntity);
@@ -28,24 +31,136 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
 
     public void Visit<TValue>(DvlContainsCollectionFilter<TValue> filter)
     {
-        AddJoin(filter);
-        throw new NotImplementedException();
+        var entityWrapper = AddJoin(filter);
+
+        if (!filter.ContainsAll)
+            _binaryExpression &= ExpressionHelpers.InExp(_nameProvider.GetName(entityWrapper, _filterProps[filter]),
+                filter.ChooseFrom.Select(v => ExpressionHelpers.ConstantExp(v)).ToArray<DvlSqlExpression>());
+        // else
+        //     _binaryExpression &= ExpressionHelpers.AllExp(_nameProvider.GetName(entityWrapper, _filterProps[filter]),
+        //         filter.ChooseFrom.Select(v => ExpressionHelpers.ConstantExp(v)).ToArray<DvlSqlExpression>());
     }
 
     public void Visit<TValue>(DvlExactMatchFilter<TValue> filter)
     {
-        AddJoin(filter);
-        throw new NotImplementedException();
+        var entityWrapper = AddJoin(filter);
+
+        // if (filter.Exact != null)
+        // {
+        _binaryExpression &= filter.Exact switch
+        {
+            int intValue => ExpressionHelpers.MemberExpInt(_nameProvider.GetName(entityWrapper,
+                _filterProps[filter])) == intValue,
+            string stringValue => ExpressionHelpers.MemberExpString(_nameProvider.GetName(entityWrapper,
+                _filterProps[filter])) == stringValue,
+            long longValue => ExpressionHelpers.MemberExpLong(_nameProvider.GetName(entityWrapper,
+                _filterProps[filter])) == longValue,
+            double doubleValue => ExpressionHelpers.MemberExpDouble(_nameProvider.GetName(entityWrapper,
+                _filterProps[filter])) == doubleValue,
+            decimal decimalValue => ExpressionHelpers.MemberExpDecimal(_nameProvider.GetName(entityWrapper,
+                _filterProps[filter])) == decimalValue,
+            DateTime datetimeValue => ExpressionHelpers.MemberExpDateTime(_nameProvider.GetName(entityWrapper,
+                _filterProps[filter])) == datetimeValue,
+            bool booleanValue => ExpressionHelpers.MemberExpBool(_nameProvider.GetName(entityWrapper,
+                _filterProps[filter])) == booleanValue,
+            byte byteValue => ExpressionHelpers.MemberExpByte(_nameProvider.GetName(entityWrapper,
+                _filterProps[filter])) == byteValue,
+            _ => throw new NotImplementedException()
+        };
+        //}
     }
 
     public void Visit<TValue>(DvlRangeFilter<TValue> filter) where TValue : struct
     {
-        AddJoin(filter);
+        var entityWrapper = AddJoin(filter);
 
         if (filter.Exact != null)
         {
-            _binaryExpression &=
+            _binaryExpression &= filter.Exact switch
+            {
+                int intValue => ExpressionHelpers.MemberExpInt(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) == intValue,
+                long longValue => ExpressionHelpers.MemberExpLong(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) == longValue,
+                double doubleValue => ExpressionHelpers.MemberExpDouble(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) == doubleValue,
+                decimal decimalValue => ExpressionHelpers.MemberExpDecimal(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) == decimalValue,
+                DateTime datetimeValue => ExpressionHelpers.MemberExpDateTime(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) == datetimeValue,
+                bool booleanValue => ExpressionHelpers.MemberExpBool(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) == booleanValue,
+                byte byteValue => ExpressionHelpers.MemberExpByte(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) == byteValue,
+                _ => throw new NotImplementedException()
+            };
+
+            return;
         }
+
+        if (filter.Start != null)
+            _binaryExpression &= (filter.Start, filter.IncludingEnds) switch
+            {
+                (int intValue, true) => ExpressionHelpers.MemberExpInt(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) >= intValue,
+                (int intValue, false) => ExpressionHelpers.MemberExpInt(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) > intValue,
+                (long longValue, true) => ExpressionHelpers.MemberExpLong(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) >= longValue,
+                (long longValue, false) => ExpressionHelpers.MemberExpLong(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) > longValue,
+                (double doubleValue, true) => ExpressionHelpers.MemberExpDouble(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) >= doubleValue,
+                (double doubleValue, false) => ExpressionHelpers.MemberExpDouble(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) > doubleValue,
+                (decimal decimalValue, true) => ExpressionHelpers.MemberExpDecimal(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) >= decimalValue,
+                (decimal decimalValue, false) => ExpressionHelpers.MemberExpDecimal(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) > decimalValue,
+                (DateTime datetimeValue, true) => ExpressionHelpers.MemberExpDateTime(_nameProvider.GetName(
+                    entityWrapper,
+                    _filterProps[filter])) >= datetimeValue,
+                (DateTime datetimeValue, false) => ExpressionHelpers.MemberExpDateTime(_nameProvider.GetName(
+                    entityWrapper,
+                    _filterProps[filter])) > datetimeValue,
+                (byte byteValue, true) => ExpressionHelpers.MemberExpByte(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) >= byteValue,
+                (byte byteValue, false) => ExpressionHelpers.MemberExpByte(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) > byteValue,
+                _ => throw new NotImplementedException()
+            };
+
+        if (filter.End != null)
+            _binaryExpression &= (filter.End, filter.IncludingEnds) switch
+            {
+                (int intValue, true) => ExpressionHelpers.MemberExpInt(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) <= intValue,
+                (int intValue, false) => ExpressionHelpers.MemberExpInt(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) < intValue,
+                (long longValue, true) => ExpressionHelpers.MemberExpLong(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) <= longValue,
+                (long longValue, false) => ExpressionHelpers.MemberExpLong(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) < longValue,
+                (double doubleValue, true) => ExpressionHelpers.MemberExpDouble(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) <= doubleValue,
+                (double doubleValue, false) => ExpressionHelpers.MemberExpDouble(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) < doubleValue,
+                (decimal decimalValue, true) => ExpressionHelpers.MemberExpDecimal(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) <= decimalValue,
+                (decimal decimalValue, false) => ExpressionHelpers.MemberExpDecimal(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) < decimalValue,
+                (DateTime datetimeValue, true) => ExpressionHelpers.MemberExpDateTime(_nameProvider.GetName(
+                    entityWrapper,
+                    _filterProps[filter])) <= datetimeValue,
+                (DateTime datetimeValue, false) => ExpressionHelpers.MemberExpDateTime(_nameProvider.GetName(
+                    entityWrapper,
+                    _filterProps[filter])) < datetimeValue,
+                (byte byteValue, true) => ExpressionHelpers.MemberExpByte(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) <= byteValue,
+                (byte byteValue, false) => ExpressionHelpers.MemberExpByte(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) < byteValue,
+                _ => throw new NotImplementedException()
+            };
     }
 
     public ISkipTakable<TEntity> GetExecutable()
@@ -67,17 +182,20 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
             .SelectKey();
     }
 
-    private void AddJoin(DvlFilter filter)
+    private DvlEntityWrapper AddJoin(DvlFilter filter)
     {
         if (filter.PropertyNames.Length < 2)
-            return;
+        {
+            _filterProps[filter] = _rootDict[filter.PropertyNames[0]];
+            return _entityWrapper.GetStruct();
+        }
 
         // first hop from TEntity
         if (!_rootDict.TryGetValue(filter.PropertyNames[0], out var outer))
             throw new InvalidOperationException(
                 $"Property with the name: {filter.PropertyNames[0]} was not found");
 
-        ReflectionHelpers.CallGenericMethod(this,
+        var entityWrapper = (DvlEntityWrapper)ReflectionHelpers.CallGenericMethod(this,
             nameof(AddGenericJoin),
             _ => true,
             [
@@ -85,9 +203,9 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
             ],
             _queryableWithoutAliasObject, _entityWrapper, null, outer,
             _propertyWrappersDict,
-            _wrappersDict);
+            _wrappersDict)!;
 
-        for (int i = 1; i < filter.PropertyNames.Length; i++)
+        for (int i = 1; i < filter.PropertyNames.Length - 1; i++)
         {
             var outerType = outer.GetRealType();
             var dict = GetDict(outerType, _dictCache);
@@ -96,7 +214,7 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
                 throw new InvalidOperationException(
                     $"Property with the name: {filter.PropertyNames[i]} was not found");
 
-            ReflectionHelpers.CallGenericMethod(this,
+            entityWrapper = (DvlEntityWrapper)ReflectionHelpers.CallGenericMethod(this,
                 nameof(AddGenericJoin),
                 _ => true,
                 [
@@ -107,31 +225,37 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
                 outer,
                 inner,
                 _propertyWrappersDict,
-                _wrappersDict);
+                _wrappersDict)!;
             outer = inner;
         }
+
+        _filterProps[filter] = GetDict(outer.GetRealType(), _dictCache)[filter.PropertyNames[^1]];
+
+        return entityWrapper;
     }
 
-    private void AddGenericJoin<TSelect, TOuter, TInner>(
+    private DvlEntityWrapper AddGenericJoin<TSelect, TOuter, TInner>(
         IDvlQueryableWithoutAlias<TSelect> select,
         DvlEntityWrapper<TOuter> outerEntityWrapper,
         PropertyInfo? outerProperty,
         PropertyInfo innerProperty,
         Dictionary<PropertyInfo, object> propertyWrappersDict,
-        Dictionary<(PropertyInfo?, PropertyInfo), object> wrappersDict)
+        Dictionary<(PropertyInfo?, PropertyInfo), DvlEntityWrapper> wrappersDict)
         where TSelect : DvlSqlEntityBase
         where TOuter : DvlSqlEntityBase
         where TInner : DvlSqlEntityBase
     {
         var dbSet = _context.GetDbSet<TInner>();
         var dictKey = (outerProperty, innerProperty);
-        if (!wrappersDict.ContainsKey(dictKey))
+        if (!wrappersDict.TryGetValue(dictKey, out var eWrapper))
         {
             _queryableWithoutAliasObject = select.LeftJoin(outerEntityWrapper, dbSet, out var innerEntityWrapper);
             _queryableWithoutAliasObjectType = typeof(TInner);
-            wrappersDict[dictKey] = innerEntityWrapper;
             propertyWrappersDict[innerProperty] = innerEntityWrapper;
+            return wrappersDict[dictKey] = innerEntityWrapper.GetStruct();
         }
+
+        return eWrapper;
     }
 
     private static IReadOnlyDictionary<string, PropertyInfo> GetDict(
