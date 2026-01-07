@@ -31,6 +31,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped(typeof(IQueryDtoRepository<,,>), typeof(QueryDtoRepositoryBase<,,>));
         services.AddScoped(typeof(ICommandDtoRepository<,>), typeof(CommandDtoRepositoryBase<,>));
         services.AddScoped(typeof(ICommandDtoRepository<,,>), typeof(CommandDtoRepositoryBase<,,>));
+        services.AddTransient(typeof(IOrmFilterVisitor<>), typeof(OrmSelectBuilder<>));
         return services;
     }
 }

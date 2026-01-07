@@ -2,7 +2,7 @@
 
 namespace DvlSql.Orm.PostgreSql;
 
-public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context) : IDvlRepository<TEntity>
+public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisitor<TEntity> ormFilterVisitor) : IDvlRepository<TEntity>
     where TEntity : DvlSqlEntityBase
 {
     protected readonly DvlSqlDbContext Context = context;
@@ -63,9 +63,27 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context) : IDvlRepositor
 
         return await dbSet.RemoveRange(entities).ExecuteAsync();
     }
+
+    public async Task<List<TEntity>> GetByQueryAsync(DvlQueryList query)
+    {
+        foreach (var filter in query.Filters)
+            filter.Accept(ormFilterVisitor);
+
+        return query.Includes.Count != 0
+            ? await ormFilterVisitor.GetExecutable(query.Includes)
+                // .OrderBy(new memberexpression query.OrderBy)
+                .Skip(query.PageIndex * query.PageSize)
+                .Take(query.PageSize)
+                .ToListAsync()
+            : await ormFilterVisitor.GetExecutable()
+                // .OrderBy(new memberexpression query.OrderBy)
+                .Skip(query.PageIndex * query.PageSize)
+                .Take(query.PageSize)
+                .ToListAsync();
+    }
 }
 
-public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context) : DvlRepositoryBase<T>(context), IDvlRepository<T, TId>
+public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context, IOrmFilterVisitor<T> ormFilterVisitor) : DvlRepositoryBase<T>(context, ormFilterVisitor), IDvlRepository<T, TId>
     where T : DvlSqlEntityBase<TId>
 {
     public async Task<T> GetByIdAsync(TId id)
