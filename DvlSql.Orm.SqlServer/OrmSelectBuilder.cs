@@ -174,12 +174,39 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
             _queryableWithoutAliasObject)!;
     }
 
-    private ISkipTakable<TEntity> SelectKey<TCurrEntity>(IDvlQueryableWithoutAlias<TCurrEntity> queryableWithoutAlias)
+    public ISkipTakable<TEntity> GetExecutable(List<string> includes)
+    {
+        return (ISkipTakable<TEntity>)ReflectionHelpers.CallGenericMethod(this,
+            nameof(SelectKeyWithIncludes),
+            _ => true,
+            [
+                _queryableWithoutAliasObjectType
+            ],
+            _queryableWithoutAliasObject,
+            includes)!;
+    }
+
+    private ISkipTakable<TEntity> SelectKey<TCurrEntity>(
+        IDvlQueryableWithoutAlias<TCurrEntity> queryableWithoutAlias)
         where TCurrEntity : DvlSqlEntityBase
     {
         return queryableWithoutAlias.Where(_binaryExpression)
             .GroupBy(_entityWrapper)
             .SelectKey();
+    }
+
+    private ISkipTakable<TEntity> SelectKeyWithIncludes<TCurrEntity>(
+        IDvlQueryableWithoutAlias<TCurrEntity> queryableWithoutAlias,
+        List<string> includes)
+        where TCurrEntity : DvlSqlEntityBase
+    {
+        var gr = queryableWithoutAlias.Where(_binaryExpression)
+            .GroupBy(_entityWrapper);
+
+        foreach (var include in includes)
+            gr = gr.Include(include);
+
+        return gr.SelectKey();
     }
 
     private DvlEntityWrapper AddJoin(DvlFilter filter)

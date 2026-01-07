@@ -270,6 +270,12 @@ internal partial class DbSetCache<TEntity>
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
 
+        return IncludeProperty<TThen>(propInfo);
+    }
+
+    private IThenIncludeGrouping<TEntity, TThen> IncludeProperty<TThen>(PropertyInfo propInfo)
+        where TThen : DvlSqlEntityBase
+    {
         var genericEntityWrapper = DvlEntityWrapper<TThen>.Create(NameProvider);
         var entityWrapper = genericEntityWrapper.GetStruct();
         Includes.TryAdd(propInfo.Name,
@@ -288,6 +294,13 @@ internal partial class DbSetCache<TEntity>
         Expression<Func<TEntity, IEnumerable<TThen>>> propertyExpression)
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
+
+        return CollectionIncludeProperty<TThen>(propInfo);
+    }
+
+    private DbSetCacheGroupThenIncludable<TEntity, TThen> CollectionIncludeProperty<TThen>(PropertyInfo propInfo)
+        where TThen : DvlSqlEntityBase
+    {
         var genericEntityWrapper = DvlEntityWrapper<TThen>.Create(NameProvider);
         var entityWrapper = genericEntityWrapper.GetStruct();
         AddCollectionInclude(propInfo, entityWrapper);
@@ -297,6 +310,59 @@ internal partial class DbSetCache<TEntity>
             LastIncludedKey!,
             FullSelectExpressionBuilder,
             CurrentEntityWrapper);
+    }
+
+    public IIncludeGrouping<TEntity> Include(string include)
+    {
+        var props = include.Split('/');
+
+        var lastProp = typeof(TEntity).GetProperty(props[0])
+                       ?? throw new InvalidOperationException($"Property {props[0]} does not exist");
+        var lastType = lastProp.GetRealType();
+        object thenIncludeGrouping;
+
+        if (TypeHelpers.IsIEnumerable(lastProp.PropertyType))
+            thenIncludeGrouping = ReflectionHelpers.CallGenericMethod(
+                this,
+                nameof(CollectionIncludeProperty),
+                _ => true,
+                [lastType],
+                lastProp)!;
+        else
+            thenIncludeGrouping = ReflectionHelpers.CallGenericMethod(
+                this, 
+                nameof(IncludeProperty),
+                _ => true,
+                [lastType],
+                lastProp)!;
+        
+        for (int i = 1; i < props.Length; i++)
+        {
+            var constructedType = typeof(DbSetCacheGroupThenIncludable<,>).MakeGenericType(typeof(TEntity), lastType);
+            
+            lastProp = lastType.GetProperty(props[i])
+                       ?? throw new InvalidOperationException($"Property {props[i]} does not exist");
+            lastType = lastProp.GetRealType();
+
+            if (TypeHelpers.IsIEnumerable(lastProp.PropertyType))
+                thenIncludeGrouping = ReflectionHelpers.CallGenericMethod(
+                    thenIncludeGrouping,
+                    constructedType,
+                    nameof(DbSetCacheGroupThenIncludable<DvlSqlEntityBase,DvlSqlEntityBase>.ThenCollectionIncludeProperty),
+                    _ => true,
+                    [lastType],
+                    lastProp)!;
+            else
+                thenIncludeGrouping = ReflectionHelpers.CallGenericMethod(
+                    thenIncludeGrouping,
+                    constructedType,
+                    nameof(DbSetCacheGroupThenIncludable<DvlSqlEntityBase,DvlSqlEntityBase>.ThenIncludeProperty),
+                    _ => true,
+                    [lastType],
+                    lastProp)!;
+        }
+
+        return (IIncludeGrouping<TEntity>)thenIncludeGrouping;
     }
 }
 
@@ -325,24 +391,31 @@ internal class DbSetCacheGroupThenIncludable<T1, T2>(
         where TThen : DvlSqlEntityBase
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
+
+        return ThenIncludeProperty<TThen>(propInfo);
+    }
+
+    public DbSetCacheGroupThenIncludable<T1, TThen> ThenIncludeProperty<TThen>(PropertyInfo propInfo)
+        where TThen : DvlSqlEntityBase
+    {
         string includeKey = GenerateIncludeKey(propInfo.Name);
-        var entityWrapper = Includes.TryGetValue(includeKey, out var include) ? include.Entity : null;
-        if (entityWrapper == null)
+        var eWrapper = Includes.TryGetValue(includeKey, out var include) ? include.Entity : null;
+        if (eWrapper == null)
         {
-            entityWrapper = DvlEntityWrapper<TThen>.Create(NameProvider).GetStruct();
+            eWrapper = DvlEntityWrapper<TThen>.Create(NameProvider).GetStruct();
 
             var lastInclude = Includes[LastIncludedKey!];
-            AddAutomaticJoin(_includeEntityWrapper, entityWrapper, lastInclude.FullSelectExpressionBuilder!,
+            AddAutomaticJoin(_includeEntityWrapper, eWrapper, lastInclude.FullSelectExpressionBuilder!,
                 DvlSqlCache,
                 lastInclude.NameProvider!,
                 Options, JoinType.Left);
-            AddThenInclude(propInfo, entityWrapper, includeKey, lastInclude.FullSelectExpressionBuilder,
+            AddThenInclude(propInfo, eWrapper, includeKey, lastInclude.FullSelectExpressionBuilder,
                 lastInclude.NameProvider);
         }
         else LastIncludedKey = includeKey;
 
         return new DbSetCacheGroupThenIncludable<T1, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
-            entityWrapper, Includes,
+            eWrapper, Includes,
             LastIncludedKey!,
             FullSelectExpressionBuilder,
             CurrentEntityWrapper);
@@ -352,17 +425,24 @@ internal class DbSetCacheGroupThenIncludable<T1, T2>(
         Expression<Func<T2, IEnumerable<TThen>>> propertyExpression) where TThen : DvlSqlEntityBase
     {
         var propInfo = PropertyHelpers.GetPropertyInfo(propertyExpression);
+
+        return ThenCollectionIncludeProperty<TThen>(propInfo);
+    }
+
+    public DbSetCacheGroupThenIncludable<T1, TThen> ThenCollectionIncludeProperty<TThen>(PropertyInfo propInfo)
+        where TThen : DvlSqlEntityBase
+    {
         string includeKey = GenerateIncludeKey(propInfo.Name);
-        var entityWrapper = Includes.TryGetValue(includeKey, out var include) ? include.Entity : null;
-        if (entityWrapper == null)
+        var eWrapper = Includes.TryGetValue(includeKey, out var include) ? include.Entity : null;
+        if (eWrapper == null)
         {
-            entityWrapper = DvlEntityWrapper<TThen>.Create(NameProvider).GetStruct();
-            AddThenCollectionInclude(propInfo, entityWrapper, includeKey);
+            eWrapper = DvlEntityWrapper<TThen>.Create(NameProvider).GetStruct();
+            AddThenCollectionInclude(propInfo, eWrapper, includeKey);
         }
         else LastIncludedKey = includeKey;
 
         return new DbSetCacheGroupThenIncludable<T1, TThen>(DvlSql, DvlSqlCache, NameProvider, Options, DtoMapper,
-            entityWrapper, Includes,
+            eWrapper, Includes,
             LastIncludedKey!,
             FullSelectExpressionBuilder,
             CurrentEntityWrapper);

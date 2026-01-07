@@ -19,6 +19,8 @@ public interface IIncludeGrouping<T> : IGroupingPrimitiveSelectable<T>, IGroupin
     IThenIncludeGrouping<T, TThen> Include<TThen>(
         Expression<Func<T, IEnumerable<TThen>>> propertyExpression)
         where TThen : DvlSqlEntityBase;
+
+    IIncludeGrouping<T> Include(string include);
 }
 
 public interface IThenIncludeGrouping<T1, T2> : IIncludeGrouping<T1>

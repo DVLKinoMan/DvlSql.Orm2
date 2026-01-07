@@ -71,11 +71,17 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
         foreach (var filter in query.Filters)
             filter.Accept(ormFilterVisitor);
 
-        return await ormFilterVisitor.GetExecutable()
-            // .OrderBy(new memberexpression query.OrderBy)
-            .Skip(query.PageIndex * query.PageSize)
-            .Take(query.PageSize)
-            .ToListAsync();
+        return query.Includes.Count != 0
+            ? await ormFilterVisitor.GetExecutable(query.Includes)
+                // .OrderBy(new memberexpression query.OrderBy)
+                .Skip(query.PageIndex * query.PageSize)
+                .Take(query.PageSize)
+                .ToListAsync()
+            : await ormFilterVisitor.GetExecutable()
+                // .OrderBy(new memberexpression query.OrderBy)
+                .Skip(query.PageIndex * query.PageSize)
+                .Take(query.PageSize)
+                .ToListAsync();
     }
 }
 

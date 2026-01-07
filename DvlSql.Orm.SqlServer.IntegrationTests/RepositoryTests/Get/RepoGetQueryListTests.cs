@@ -61,14 +61,15 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
                     IncludingEnds = false,
                     PropertyPath = "Country/Cities/Density"
                 }
-            ]
+            ],
+            Includes = ["Country/Cities"]
         };
 
         // Action
         var dbPersons = await repo.GetByQueryAsync(query);
 
         // Assert
-        // Assert.All(dbPersons, p => Assert.True(p.Age > minDensity && p.Age < maxDensity));
+        Assert.All(dbPersons, p => Assert.Contains(p.Country!.Cities, c => c.Density > minDensity && c.Density < maxDensity));
     }
 
     private Person GetPerson()
