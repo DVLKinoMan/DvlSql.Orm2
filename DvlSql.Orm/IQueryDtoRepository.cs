@@ -4,6 +4,7 @@ public interface IQueryDtoRepository<TDto, TEntity>
     where TDto : DvlQueryDtoBase<TEntity>
     where TEntity : DvlSqlEntityBase
 {
+    Task<List<TDto>> GetByQueryAsync(DvlQueryList query);
 }
 
 public interface IQueryDtoRepository<TDto, TEntity, TId>

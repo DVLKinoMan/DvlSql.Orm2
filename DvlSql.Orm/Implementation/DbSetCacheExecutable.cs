@@ -268,3 +268,204 @@ internal class DbSetCacheExecutable<T>(
         return res;
     }
 }
+
+internal class DbSetCacheEntityExecutable<TEntity>(
+    IDvlSql sql,
+    IDvlSqlCache dvlSqlCache,
+    IFullSelectExpressionBuilder builder,
+    DvlEntityWrapper<TEntity> currentEntityWrapper,
+    Include[]? includes = null,
+    Include[]? secondaryIncludes = null)
+    : IEntitySkipTakable<TEntity> //, ITakeable<T>
+    where TEntity : DvlSqlEntityBase
+{
+    private readonly DvlEntityWrapper<TEntity> _currentEntityWrapper = currentEntityWrapper;
+    private readonly IFullSelectExpressionBuilder _fullSelectExpressionBuilder = builder;
+    private readonly IDvlSql _dvlSql = sql;
+    private readonly IDvlSqlCache _dvlSqlCache = dvlSqlCache;
+    private readonly Include[] _includes = includes ?? [];
+    private readonly Include[] _secondaryIncludes = secondaryIncludes ?? [];
+    private bool _reverseOrdering = false;
+
+    public IEntitySkipTakable<TEntity> OrderBy<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
+        bool nullValuesFirst = false)
+    {
+        _fullSelectExpressionBuilder.AddOrderBy(memberExpression, nullValuesFirst);
+        return this;
+    }
+
+    public IEntitySkipTakable<TEntity> OrderByDescending<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
+        bool nullValuesLast = true)
+    {
+        _fullSelectExpressionBuilder.AddOrderByDescending(memberExpression, nullValuesLast);
+        return this;
+    }
+
+    public IEntitySkipTakable<TEntity> OrderBy<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression,
+        bool nullValuesFirst = false)
+    {
+        _fullSelectExpressionBuilder.AddOrderBy(memberExpression, nullValuesFirst);
+        return this;
+    }
+
+    public IEntitySkipTakable<TEntity> OrderByDescending<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression,
+        bool nullValuesLast = true)
+    {
+        _fullSelectExpressionBuilder.AddOrderByDescending(memberExpression, nullValuesLast);
+        return this;
+    }
+
+    public IEntityExecutable<TEntity> Take(int count)
+    {
+        _fullSelectExpressionBuilder.AddTake(count);
+        return this;
+    }
+
+    public IEntityExecutable<TEntity> Take(Range range)
+    {
+        var (offsetRows, nextFetchRows, reverseOrdering) = (range.Start.Value, range.Start.IsFromEnd,
+                range.End.Value, range.End.IsFromEnd) switch
+            {
+                (var stValue, true, 0, true) => (0, (int?)stValue, true),
+                (var stValue, false, 0, true) => (stValue, null, false),
+                (0, false, var endValue, true) => (endValue, null, true),
+                (var stValue, false, var endValue, false) => (stValue, endValue - stValue, false),
+                (var stValue, true, var endValue, true) => (endValue, stValue - endValue, true),
+                _ => throw new InvalidOperationException("Range is not valid.")
+            };
+
+        if (reverseOrdering)
+            _fullSelectExpressionBuilder.ReverseOrdering("Range is not valid, because OrderBy was not applied.");
+
+        _fullSelectExpressionBuilder.AddSkip(offsetRows, nextFetchRows);
+
+        _reverseOrdering = reverseOrdering;
+
+        return this;
+    }
+
+    public IEntityTakeable<TEntity> Skip(int offsetRows, int? nextFetchRows = null)
+    {
+        _fullSelectExpressionBuilder.AddSkip(offsetRows, nextFetchRows);
+        return this;
+    }
+
+    public async Task<TEntity?> FirstOrDefaultAsync(int? timeout = null, CancellationToken token = default)
+    {
+        var result = await _fullSelectExpressionBuilder.GetFullSelect().ExecuteAsync(_dvlSql,
+            executable =>
+                executable.FirstOrDefaultAsync(
+                    RecordReaderFunc<TEntity>(IncludeHelpers.GetOrderedIncludedPropertiesForRecord(_includes).ToList()),
+                    timeout, token));
+
+        if (result is not null)
+            await _secondaryIncludes.SetSecondaryIncludeResults(result, _dvlSql, timeout, token);
+
+        return result;
+    }
+
+    public async Task<TEntity> FirstAsync(int? timeout = null, CancellationToken token = default)
+    {
+        var result = await _fullSelectExpressionBuilder.GetFullSelect().ExecuteAsync(_dvlSql,
+            executable =>
+                executable.FirstAsync(
+                    RecordReaderFunc<TEntity>(IncludeHelpers.GetOrderedIncludedPropertiesForRecord(_includes).ToList()),
+                    timeout, token));
+
+        await _secondaryIncludes.SetSecondaryIncludeResults(result, _dvlSql, timeout, token);
+
+        return result!;
+    }
+
+    public async Task<List<TEntity?>> ToListAsync(int? timeout = null,
+        CommandBehavior behavior = CommandBehavior.Default,
+        CancellationToken token = default)
+    {
+        var result = await _fullSelectExpressionBuilder.GetFullSelect().ExecuteAsync(_dvlSql,
+            executable =>
+                executable.ToListAsync(
+                    RecordReaderFunc<TEntity>(IncludeHelpers.GetOrderedIncludedPropertiesForRecord(_includes).ToList()),
+                    timeout,
+                    CommandBehavior.Default, token));
+
+        if (_reverseOrdering)
+            result.Reverse();
+
+        await _secondaryIncludes.SetSecondaryIncludeResults(result, _dvlSql, timeout, token);
+
+        return result;
+    }
+
+    public override string? ToString()
+    {
+        return _fullSelectExpressionBuilder.GetFullSelect().GetExecutable(_dvlSql).ToString();
+    }
+
+    public async Task<int> CountAsync(CancellationToken cancellationToken = default)
+    {
+        _fullSelectExpressionBuilder.AddCount();
+
+        var res = await _fullSelectExpressionBuilder.GetFullSelect().ExecuteAsync(_dvlSql,
+            exec => exec.FirstOrDefaultAsync<int>(cancellationToken: cancellationToken));
+
+        return res;
+    }
+
+    public async Task<List<TDto?>> ToListAsync<TDto>(int? timeout = null,
+        CommandBehavior behavior = CommandBehavior.Default,
+        CancellationToken token = default) where TDto : DvlQueryDtoBase<TEntity>
+    {
+        _fullSelectExpressionBuilder.InitiateBeforeExecuting<TEntity, TDto>(_currentEntityWrapper);
+
+        var result = await _fullSelectExpressionBuilder.GetFullSelect().ExecuteAsync(_dvlSql,
+            executable =>
+                executable.ToListAsync(
+                    RecordReaderFunc<TDto>(IncludeHelpers
+                        .GetOrderedIncludedPropertiesForDtoRecord(typeof(TDto), _dvlSqlCache, _includes).ToList()),
+                    timeout,
+                    CommandBehavior.Default, token));
+
+        if (_reverseOrdering)
+            result.Reverse();
+
+        await _secondaryIncludes.SetSecondaryIncludeResultsForDto<TDto, TEntity>(result, _dvlSql, _dvlSqlCache, timeout,
+            token);
+
+        return result;
+    }
+
+    public async Task<TDto?> FirstOrDefaultAsync<TDto>(int? timeout = null, CancellationToken token = default)
+        where TDto : DvlQueryDtoBase<TEntity>
+    {
+        var result = await _fullSelectExpressionBuilder.GetFullSelect().ExecuteAsync(_dvlSql,
+            executable =>
+                executable.FirstOrDefaultAsync(
+                    RecordReaderFunc<TDto>(IncludeHelpers
+                        .GetOrderedIncludedPropertiesForDtoRecord(typeof(TDto), _dvlSqlCache, _includes).ToList()),
+                    timeout,
+                    token));
+
+        if (result != null)
+            await _secondaryIncludes.SetSecondaryIncludeResultsForDto<TDto, TEntity>(result, _dvlSql, _dvlSqlCache,
+                timeout, token);
+
+        return result;
+    }
+
+    public async Task<TDto> FirstAsync<TDto>(int? timeout = null, CancellationToken token = default)
+        where TDto : DvlQueryDtoBase<TEntity>
+    {
+        var result = await _fullSelectExpressionBuilder.GetFullSelect().ExecuteAsync(_dvlSql,
+            executable =>
+                executable.FirstAsync(
+                    RecordReaderFunc<TDto>(IncludeHelpers
+                        .GetOrderedIncludedPropertiesForDtoRecord(typeof(TDto), _dvlSqlCache, _includes).ToList()),
+                    timeout,
+                    token));
+
+        await _secondaryIncludes.SetSecondaryIncludeResultsForDto<TDto, TEntity>(result, _dvlSql, _dvlSqlCache,
+            timeout, token);
+
+        return result;
+    }
+}

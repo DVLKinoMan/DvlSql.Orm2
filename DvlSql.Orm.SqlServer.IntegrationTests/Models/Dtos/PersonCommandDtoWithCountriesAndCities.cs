@@ -12,4 +12,12 @@ public class PersonCommandDtoWithCountriesAndCities : PersonCommandDtoIncludable
             .Include(p => p.Address)
             .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
             .Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories);
+
+    public new static Func<IIncludeGrouping<Person>, IIncludeGrouping<Person>>? QueryGroupedIncludesFunc { get; } =
+        p => p
+            .Include(p => p.Country).ThenInclude(c => c.Address)
+            .Include(p => p.Country).ThenInclude(c => c.Cities)
+            .Include(p => p.Address)
+            .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
+            .Include(p => p.PhoneNumbers).ThenInclude(p => p.PhoneNumberHistories);
 }

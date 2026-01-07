@@ -3,16 +3,60 @@ using DvlSql.Expressions;
 
 namespace DvlSql.Orm.SqlServer;
 
-public class QueryDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context)
+public class QueryDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context, IOrmFilterVisitor<TEntity> ormFilterVisitor)
     : IQueryDtoRepository<TDto, TEntity>
     where TDto : DvlQueryDtoBase<TEntity>
     where TEntity : DvlSqlEntityBase
 {
     protected readonly DvlSqlDbContext Context = context;
+
+    public async Task<List<TDto>> GetByQueryAsync(DvlQueryList query)
+    {
+        foreach (var filter in query.Filters)
+            filter.Accept(ormFilterVisitor);
+
+        if (query.Includes.Count != 0)
+            return await ormFilterVisitor.GetExecutable(query.Includes)
+                // .OrderBy(new memberexpression query.OrderBy)
+                .Skip(query.PageIndex * query.PageSize)
+                .Take(query.PageSize)
+                .ToListAsync<TDto>();
+
+        var dtoType = typeof(TDto);
+
+        var implementsInterface =
+            typeof(IQueryIncludable<TEntity>).IsAssignableFrom(dtoType);
+
+        if (implementsInterface)
+        {
+            var prop = dtoType.GetProperty(
+                nameof(IQueryIncludable<DvlSqlEntityBase>.QueryGroupedIncludesFunc),
+                BindingFlags.Public | BindingFlags.Static);
+
+            if (prop is null || prop.PropertyType != typeof(Func<IIncludeGrouping<TEntity>, IIncludeGrouping<TEntity>>))
+                throw new InvalidOperationException(
+                    $"Dto {dtoType.Name} must define public static Func {nameof(IQueryIncludable<DvlSqlEntityBase>.QueryIncludesFunc)} {{ get; }}");
+
+            var includeFunc = (Func<IIncludeGrouping<TEntity>, IIncludeGrouping<TEntity>>)prop.GetValue(null)!;
+
+            return await ormFilterVisitor.GetExecutable(includeFunc)
+                .Skip(query.PageIndex * query.PageSize)
+                .Take(query.PageSize)
+                .ToListAsync<TDto>();
+        }
+
+        return await ormFilterVisitor.GetExecutable()
+            // .OrderBy(new memberexpression query.OrderBy)
+            .Skip(query.PageIndex * query.PageSize)
+            .Take(query.PageSize)
+            .ToListAsync<TDto>();
+    }
 }
 
-public class QueryDtoRepositoryBase<TDto, TEntity, TId>(DvlSqlDbContext context)
-    : QueryDtoRepositoryBase<TDto, TEntity>(context),
+public class QueryDtoRepositoryBase<TDto, TEntity, TId>(
+    DvlSqlDbContext context,
+    IOrmFilterVisitor<TEntity> ormFilterVisitor)
+    : QueryDtoRepositoryBase<TDto, TEntity>(context, ormFilterVisitor),
         IQueryDtoRepository<TDto, TEntity, TId>
     where TDto : DvlQueryDtoBase<TEntity>
     where TEntity : DvlSqlEntityBase<TId>

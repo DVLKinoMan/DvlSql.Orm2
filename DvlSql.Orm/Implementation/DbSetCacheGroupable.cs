@@ -188,13 +188,14 @@ internal partial class DbSetCache<TEntity>
             FullSelectExpressionBuilder);
     }
 
-    public ISkipTakable<TEntity> SelectKey()
+    public IEntitySkipTakable<TEntity> SelectKey()
     {
         FullSelectExpressionBuilder.AddSelect(CurrentEntityWrapper);
 
         var secondaryIncludes = Includes.Values.Where(inc => inc is { IsRoot: true, Depth: > 0 }).ToArray();
 
-        return new DbSetCacheExecutable<TEntity>(DvlSql, FullSelectExpressionBuilder,
+        return new DbSetCacheEntityExecutable<TEntity>(DvlSql, DvlSqlCache, FullSelectExpressionBuilder,
+            CurrentEntityWrapper,
             secondaryIncludes: secondaryIncludes);
     }
 
@@ -330,16 +331,16 @@ internal partial class DbSetCache<TEntity>
                 lastProp)!;
         else
             thenIncludeGrouping = ReflectionHelpers.CallGenericMethod(
-                this, 
+                this,
                 nameof(IncludeProperty),
                 _ => true,
                 [lastType],
                 lastProp)!;
-        
+
         for (int i = 1; i < props.Length; i++)
         {
             var constructedType = typeof(DbSetCacheGroupThenIncludable<,>).MakeGenericType(typeof(TEntity), lastType);
-            
+
             lastProp = lastType.GetProperty(props[i])
                        ?? throw new InvalidOperationException($"Property {props[i]} does not exist");
             lastType = lastProp.GetRealType();
@@ -348,7 +349,8 @@ internal partial class DbSetCache<TEntity>
                 thenIncludeGrouping = ReflectionHelpers.CallGenericMethod(
                     thenIncludeGrouping,
                     constructedType,
-                    nameof(DbSetCacheGroupThenIncludable<DvlSqlEntityBase,DvlSqlEntityBase>.ThenCollectionIncludeProperty),
+                    nameof(DbSetCacheGroupThenIncludable<DvlSqlEntityBase, DvlSqlEntityBase>
+                        .ThenCollectionIncludeProperty),
                     _ => true,
                     [lastType],
                     lastProp)!;
@@ -356,7 +358,7 @@ internal partial class DbSetCache<TEntity>
                 thenIncludeGrouping = ReflectionHelpers.CallGenericMethod(
                     thenIncludeGrouping,
                     constructedType,
-                    nameof(DbSetCacheGroupThenIncludable<DvlSqlEntityBase,DvlSqlEntityBase>.ThenIncludeProperty),
+                    nameof(DbSetCacheGroupThenIncludable<DvlSqlEntityBase, DvlSqlEntityBase>.ThenIncludeProperty),
                     _ => true,
                     [lastType],
                     lastProp)!;

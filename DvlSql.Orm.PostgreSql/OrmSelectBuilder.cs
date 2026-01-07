@@ -163,9 +163,9 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
             };
     }
 
-    public ISkipTakable<TEntity> GetExecutable()
+    public IEntitySkipTakable<TEntity> GetExecutable()
     {
-        return (ISkipTakable<TEntity>)ReflectionHelpers.CallGenericMethod(this,
+        return (IEntitySkipTakable<TEntity>)ReflectionHelpers.CallGenericMethod(this,
             nameof(SelectKey),
             _ => true,
             [
@@ -174,9 +174,9 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
             _queryableWithoutAliasObject)!;
     }
 
-    public ISkipTakable<TEntity> GetExecutable(List<string> includes)
+    public IEntitySkipTakable<TEntity> GetExecutable(List<string> includes)
     {
-        return (ISkipTakable<TEntity>)ReflectionHelpers.CallGenericMethod(this,
+        return (IEntitySkipTakable<TEntity>)ReflectionHelpers.CallGenericMethod(this,
             nameof(SelectKeyWithIncludes),
             _ => true,
             [
@@ -186,7 +186,20 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
             includes)!;
     }
 
-    private ISkipTakable<TEntity> SelectKey<TCurrEntity>(
+    public IEntitySkipTakable<TEntity> GetExecutable(
+        Func<IIncludeGrouping<TEntity>, IIncludeGrouping<TEntity>> includes)
+    {
+        return (IEntitySkipTakable<TEntity>)ReflectionHelpers.CallGenericMethod(this,
+            nameof(SelectKeyWithIncludesFunc),
+            _ => true,
+            [
+                _queryableWithoutAliasObjectType
+            ],
+            _queryableWithoutAliasObject,
+            includes)!;
+    }
+
+    private IEntitySkipTakable<TEntity> SelectKey<TCurrEntity>(
         IDvlQueryableWithoutAlias<TCurrEntity> queryableWithoutAlias)
         where TCurrEntity : DvlSqlEntityBase
     {
@@ -195,7 +208,7 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
             .SelectKey();
     }
 
-    private ISkipTakable<TEntity> SelectKeyWithIncludes<TCurrEntity>(
+    private IEntitySkipTakable<TEntity> SelectKeyWithIncludes<TCurrEntity>(
         IDvlQueryableWithoutAlias<TCurrEntity> queryableWithoutAlias,
         List<string> includes)
         where TCurrEntity : DvlSqlEntityBase
@@ -205,6 +218,19 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
 
         foreach (var include in includes)
             gr = gr.Include(include);
+
+        return gr.SelectKey();
+    }
+
+    private IEntitySkipTakable<TEntity> SelectKeyWithIncludesFunc<TCurrEntity>(
+        IDvlQueryableWithoutAlias<TCurrEntity> queryableWithoutAlias,
+        Func<IIncludeGrouping<TEntity>, IIncludeGrouping<TEntity>> includesFunc)
+        where TCurrEntity : DvlSqlEntityBase
+    {
+        var gr = queryableWithoutAlias.Where(_binaryExpression)
+            .GroupBy(_entityWrapper);
+
+        includesFunc(gr);
 
         return gr.SelectKey();
     }

@@ -1,7 +1,7 @@
 ﻿namespace DvlSql.Orm.PostgreSql;
 
-public class CommandDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context)
-    : QueryDtoRepositoryBase<TDto, TEntity>(context),
+public class CommandDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context, IOrmFilterVisitor<TEntity> ormFilterVisitor)
+    : QueryDtoRepositoryBase<TDto, TEntity>(context, ormFilterVisitor),
         ICommandDtoRepository<TDto, TEntity>
     where TDto : DvlCommandDtoBase<TEntity>
     where TEntity : DvlSqlEntityBase
@@ -145,8 +145,8 @@ public class CommandDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context)
     }
 }
 
-public class CommandDtoRepositoryBase<TDto, TEntity, TId>(DvlSqlDbContext context)
-    : QueryDtoRepositoryBase<TDto, TEntity, TId>(context),
+public class CommandDtoRepositoryBase<TDto, TEntity, TId>(DvlSqlDbContext context, IOrmFilterVisitor<TEntity> ormFilterVisitor)
+    : QueryDtoRepositoryBase<TDto, TEntity, TId>(context, ormFilterVisitor),
         ICommandDtoRepository<TDto, TEntity, TId>
     where TDto : DvlCommandDtoBase<TEntity>
     where TEntity : DvlSqlEntityBase<TId>

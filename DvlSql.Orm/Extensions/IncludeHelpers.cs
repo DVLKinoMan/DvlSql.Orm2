@@ -70,7 +70,7 @@ internal static class IncludeHelpers
                 var (type1Prop, type2Prop) =
                     EntityRelationshipHelper.GetRelationshipProperties(type, include.Entity.Type);
 
-                var instancesDict = includeInstances.ToDictionaryList(i => type1Prop.GetValue(i)!.ToString()!);
+                var instancesDict = includeInstances.ToDictionaryList(i => type1Prop.GetValue(i)?.ToString());
 
                 await BuildSelectAndExecute(
                     instancesDict.Select(inst => inst.Key),
@@ -199,7 +199,7 @@ internal static class IncludeHelpers
 
                 var type1DtoProp = cache.GetDtoProperty(dtoType, type1Prop);
 
-                var instancesDict = includeInstances.ToDictionaryList(i => type1DtoProp.GetValue(i)!.ToString()!);
+                var instancesDict = includeInstances.ToDictionaryList(i => type1DtoProp.GetValue(i)?.ToString());
 
                 var dtoProperty = cache.GetDtoProperty(dtoType, include.PropertyInfo);
                 var dtoPropertyRealType = dtoProperty.GetRealType();

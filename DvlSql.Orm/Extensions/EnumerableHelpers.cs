@@ -172,14 +172,14 @@ public static class EnumerableHelpers
     }
 
     public static Dictionary<TKey, List<TValue>> ToDictionaryList<TKey, TValue>(this IEnumerable<TValue> source,
-        Func<TValue, TKey> keySelector) where TKey : notnull
+        Func<TValue, TKey?> keySelector) where TKey : notnull
     {
         var dict = new Dictionary<TKey, List<TValue>>();
 
         foreach (var item in source)
         {
             var key = keySelector(item);
-            if (!dict.TryAdd(key, [item]))
+            if (key != null && !dict.TryAdd(key, [item]))
                 dict[key].Add(item);
         }
 

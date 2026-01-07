@@ -3,6 +3,7 @@
 public interface IOrmFilterVisitor<TEntity> : IOrmFilterVisitor
     where TEntity : DvlSqlEntityBase
 {
-    ISkipTakable<TEntity> GetExecutable();
-    ISkipTakable<TEntity> GetExecutable(List<string> includes);
+    IEntitySkipTakable<TEntity> GetExecutable();
+    IEntitySkipTakable<TEntity> GetExecutable(List<string> includes);
+    IEntitySkipTakable<TEntity> GetExecutable(Func<IIncludeGrouping<TEntity>, IIncludeGrouping<TEntity>> includes);
 }

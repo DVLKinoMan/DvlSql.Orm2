@@ -39,7 +39,7 @@ public interface IThenIncludeGrouping<T1, T2> : IIncludeGrouping<T1>
 public interface IGroupingSelectable<T> : IGroupingPrimitiveSelectable<T>
     where T : DvlSqlEntityBase
 {
-    ISkipTakable<T> SelectKey();
+    IEntitySkipTakable<T> SelectKey();
 
     ISkipTakable<(T, TResult)> SelectWithKey<TResult>(DvlSqlGroupBySelectableExpression<TResult> result);
 
