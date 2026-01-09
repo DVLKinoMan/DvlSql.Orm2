@@ -19,16 +19,14 @@ public class RepoCommandDtoGetQueryListTests(DbFixture dbFixture)
         int maxDensity = persons.Max(p => p.Country.Cities.Max(c => c.Density));
         var query = new DvlQueryList()
         {
-            Filters =
-            [
+            Filter =
                 new DvlRangeFilter<int>()
                 {
                     Start = minDensity,
                     End = maxDensity,
                     IncludingEnds = false,
                     PropertyPath = "Country/Cities/Density"
-                }
-            ],
+                },
             Includes = ["Country/Cities"]
         };
 
@@ -36,9 +34,10 @@ public class RepoCommandDtoGetQueryListTests(DbFixture dbFixture)
         var dbPersons = await repo.GetByQueryAsync(query);
 
         // Assert
-        Assert.All(dbPersons, p => Assert.Contains(p.Country!.Cities, c => c.Density > minDensity && c.Density < maxDensity));
+        Assert.All(dbPersons,
+            p => Assert.Contains(p.Country!.Cities, c => c.Density > minDensity && c.Density < maxDensity));
     }
-    
+
     [Fact]
     public async Task GetQueryListWithRangeFilterAndWithoutIncludes()
     {
@@ -53,8 +52,7 @@ public class RepoCommandDtoGetQueryListTests(DbFixture dbFixture)
         int maxDensity = persons.Max(p => p.Country.Cities.Max(c => c.Density));
         var query = new DvlQueryList()
         {
-            Filters =
-            [
+            Filter =
                 new DvlRangeFilter<int>()
                 {
                     Start = minDensity,
@@ -62,14 +60,14 @@ public class RepoCommandDtoGetQueryListTests(DbFixture dbFixture)
                     IncludingEnds = false,
                     PropertyPath = "Country/Cities/Density"
                 }
-            ]
         };
 
         // Action
         var dbPersons = await repo.GetByQueryAsync(query);
 
         // Assert
-        Assert.All(dbPersons, p => Assert.Contains(p.Country!.Cities, c => c.Density > minDensity && c.Density < maxDensity));
+        Assert.All(dbPersons,
+            p => Assert.Contains(p.Country!.Cities, c => c.Density > minDensity && c.Density < maxDensity));
     }
 
     private PersonCommandDto GetDtoPerson()
@@ -95,7 +93,7 @@ public class RepoCommandDtoGetQueryListTests(DbFixture dbFixture)
                 // .Without(p => p.ChangedAt)
                 .Create(),
         ];
-        
+
         List<PhoneNumberCommandDto> phoneNumbers =
         [
             _fixture.Build<PhoneNumberCommandDto>()
@@ -123,7 +121,7 @@ public class RepoCommandDtoGetQueryListTests(DbFixture dbFixture)
                     .Create())
                 .Create(),
         ];
-        
+
         List<CityCommandDto> cities =
         [
             _fixture.Build<CityCommandDto>()
@@ -139,7 +137,7 @@ public class RepoCommandDtoGetQueryListTests(DbFixture dbFixture)
                 .Without(p => p.CountryId)
                 .Create(),
         ];
-        
+
         var country = _fixture.Build<CountryCommandDto>()
             .With(c => c.Address, _fixture.Build<AddressCommandDto>()
                 .Without(a => a.Id)
@@ -159,8 +157,8 @@ public class RepoCommandDtoGetQueryListTests(DbFixture dbFixture)
 
         return person;
     }
-    
-     private TDto GetDtoPerson<TDto>()
+
+    private TDto GetDtoPerson<TDto>()
         where TDto : PersonCommandDtoIncludable
     {
         List<PhoneNumberHistoryCommandDto> phoneNumberHistories1 =

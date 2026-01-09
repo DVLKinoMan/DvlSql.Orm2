@@ -12,8 +12,7 @@ public class QueryDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context, IOrm
 
     public async Task<List<TDto>> GetByQueryAsync(DvlQueryList query)
     {
-        foreach (var filter in query.Filters)
-            filter.Accept(ormFilterVisitor);
+        query.Filter.Accept(ormFilterVisitor);
 
         if (query.Includes.Count != 0)
             return await ormFilterVisitor.GetExecutable(query.Includes)

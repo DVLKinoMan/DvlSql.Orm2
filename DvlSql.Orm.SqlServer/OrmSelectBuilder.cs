@@ -29,13 +29,62 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
         _queryableWithoutAliasObjectType = typeof(TEntity);
     }
 
+    private void AddToBinaryExpression(
+        DvlFilterOperator filterOperator,
+        bool not,
+        DvlSqlBinaryExpression binaryExpression)
+    {
+        switch (filterOperator)
+        {
+            case DvlFilterOperator.None or DvlFilterOperator.And:
+                _binaryExpression &= not ? !binaryExpression : binaryExpression;
+                break;
+            case DvlFilterOperator.Or:
+                _binaryExpression |= not ? !binaryExpression : binaryExpression;
+                break;
+        }
+    }
+
+    public void Visit(DvlAndFilter andFilter)
+    {
+        var op = andFilter.Not ? DvlFilterOperator.Or : DvlFilterOperator.And;
+
+        for (var i = 0; i < andFilter.InnerFilters.Count; i++)
+        {
+            var innerFilter = andFilter.InnerFilters[i];
+            if (andFilter.Not)
+                innerFilter.NotOnThis();
+            if (i != 0)
+                innerFilter.FilterOperator = op;
+            innerFilter.Accept(this);
+        }
+    }
+
+    public void Visit(DvlOrFilter orFilter)
+    {
+        var op = orFilter.Not ? DvlFilterOperator.And : DvlFilterOperator.Or;
+
+        for (var i = 0; i < orFilter.InnerFilters.Count; i++)
+        {
+            var innerFilter = orFilter.InnerFilters[i];
+            if (orFilter.Not)
+                innerFilter.NotOnThis();
+            if (i != 0)
+                innerFilter.FilterOperator = op;
+            innerFilter.Accept(this);
+        }
+    }
+
     public void Visit<TValue>(DvlContainsCollectionFilter<TValue> filter)
     {
         var entityWrapper = AddJoin(filter);
 
         if (!filter.ContainsAll)
-            _binaryExpression &= ExpressionHelpers.InExp(_nameProvider.GetName(entityWrapper, _filterProps[filter]),
-                filter.ChooseFrom.Select(v => ExpressionHelpers.ConstantExp(v)).ToArray<DvlSqlExpression>());
+            AddToBinaryExpression(
+                filter.FilterOperator,
+                filter.Not,
+                ExpressionHelpers.InExp(_nameProvider.GetName(entityWrapper, _filterProps[filter]),
+                    filter.ChooseFrom.Select(v => ExpressionHelpers.ConstantExp(v)).ToArray<DvlSqlExpression>()));
         // else
         //     _binaryExpression &= ExpressionHelpers.AllExp(_nameProvider.GetName(entityWrapper, _filterProps[filter]),
         //         filter.ChooseFrom.Select(v => ExpressionHelpers.ConstantExp(v)).ToArray<DvlSqlExpression>());
@@ -47,7 +96,7 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
 
         // if (filter.Exact != null)
         // {
-        _binaryExpression &= filter.Exact switch
+        DvlSqlBinaryExpression binaryExp = filter.Exact switch
         {
             int intValue => ExpressionHelpers.MemberExpInt(_nameProvider.GetName(entityWrapper,
                 _filterProps[filter])) == intValue,
@@ -67,6 +116,8 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
                 _filterProps[filter])) == byteValue,
             _ => throw new NotImplementedException()
         };
+
+        AddToBinaryExpression(filter.FilterOperator, filter.Not, binaryExp);
         //}
     }
 
@@ -76,7 +127,7 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
 
         if (filter.Exact != null)
         {
-            _binaryExpression &= filter.Exact switch
+            DvlSqlBinaryExpression binaryExp = filter.Exact switch
             {
                 int intValue => ExpressionHelpers.MemberExpInt(_nameProvider.GetName(entityWrapper,
                     _filterProps[filter])) == intValue,
@@ -94,12 +145,14 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
                     _filterProps[filter])) == byteValue,
                 _ => throw new NotImplementedException()
             };
+            AddToBinaryExpression(filter.FilterOperator, filter.Not, binaryExp);
 
             return;
         }
 
         if (filter.Start != null)
-            _binaryExpression &= (filter.Start, filter.IncludingEnds) switch
+        {
+            DvlSqlBinaryExpression binaryExp = (filter.Start, filter.IncludingEnds) switch
             {
                 (int intValue, true) => ExpressionHelpers.MemberExpInt(_nameProvider.GetName(entityWrapper,
                     _filterProps[filter])) >= intValue,
@@ -130,8 +183,12 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
                 _ => throw new NotImplementedException()
             };
 
+            AddToBinaryExpression(filter.FilterOperator, filter.Not, binaryExp);
+        }
+
         if (filter.End != null)
-            _binaryExpression &= (filter.End, filter.IncludingEnds) switch
+        {
+            DvlSqlBinaryExpression binaryExp = (filter.End, filter.IncludingEnds) switch
             {
                 (int intValue, true) => ExpressionHelpers.MemberExpInt(_nameProvider.GetName(entityWrapper,
                     _filterProps[filter])) <= intValue,
@@ -161,6 +218,9 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
                     _filterProps[filter])) < byteValue,
                 _ => throw new NotImplementedException()
             };
+
+            AddToBinaryExpression(filter.FilterOperator, filter.Not, binaryExp);
+        }
     }
 
     public IEntitySkipTakable<TEntity> GetExecutable()
@@ -186,7 +246,8 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
             includes)!;
     }
 
-    public IEntitySkipTakable<TEntity> GetExecutable(Func<IIncludeGrouping<TEntity>, IIncludeGrouping<TEntity>> includes)
+    public IEntitySkipTakable<TEntity> GetExecutable(
+        Func<IIncludeGrouping<TEntity>, IIncludeGrouping<TEntity>> includes)
     {
         return (IEntitySkipTakable<TEntity>)ReflectionHelpers.CallGenericMethod(this,
             nameof(SelectKeyWithIncludesFunc),
@@ -220,7 +281,7 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
 
         return gr.SelectKey();
     }
-    
+
     private IEntitySkipTakable<TEntity> SelectKeyWithIncludesFunc<TCurrEntity>(
         IDvlQueryableWithoutAlias<TCurrEntity> queryableWithoutAlias,
         Func<IIncludeGrouping<TEntity>, IIncludeGrouping<TEntity>> includesFunc)

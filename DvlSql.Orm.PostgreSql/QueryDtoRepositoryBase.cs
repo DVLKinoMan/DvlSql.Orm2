@@ -12,8 +12,7 @@ public class QueryDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context, IOrm
 
     public async Task<List<TDto>> GetByQueryAsync(DvlQueryList query)
     {
-        foreach (var filter in query.Filters)
-            filter.Accept(ormFilterVisitor);
+        query.Filter.Accept(ormFilterVisitor);
 
         if (query.Includes.Count != 0)
             return await ormFilterVisitor.GetExecutable(query.Includes)
@@ -53,7 +52,9 @@ public class QueryDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context, IOrm
     }
 }
 
-public class QueryDtoRepositoryBase<TDto, TEntity, TId>(DvlSqlDbContext context, IOrmFilterVisitor<TEntity> ormFilterVisitor)
+public class QueryDtoRepositoryBase<TDto, TEntity, TId>(
+    DvlSqlDbContext context,
+    IOrmFilterVisitor<TEntity> ormFilterVisitor)
     : QueryDtoRepositoryBase<TDto, TEntity>(context, ormFilterVisitor),
         IQueryDtoRepository<TDto, TEntity, TId>
     where TDto : DvlQueryDtoBase<TEntity>

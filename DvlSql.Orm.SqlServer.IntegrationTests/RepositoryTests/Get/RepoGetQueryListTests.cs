@@ -19,8 +19,7 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
         int maxAge = persons.Max(p => p.Age);
         var query = new DvlQueryList()
         {
-            Filters =
-            [
+            Filter =
                 new DvlRangeFilter<int>()
                 {
                     Start = minAge,
@@ -28,7 +27,6 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
                     IncludingEnds = false,
                     PropertyPath = "Age"
                 }
-            ]
         };
 
         // Action
@@ -52,16 +50,14 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
         int maxDensity = persons.Max(p => p.Country.Cities.Max(c => c.Density));
         var query = new DvlQueryList()
         {
-            Filters =
-            [
+            Filter =
                 new DvlRangeFilter<int>()
                 {
                     Start = minDensity,
                     End = maxDensity,
                     IncludingEnds = false,
                     PropertyPath = "Country/Cities/Density"
-                }
-            ],
+                },
             Includes = ["Country/Cities"]
         };
 
@@ -69,7 +65,8 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
         var dbPersons = await repo.GetByQueryAsync(query);
 
         // Assert
-        Assert.All(dbPersons, p => Assert.Contains(p.Country!.Cities, c => c.Density > minDensity && c.Density < maxDensity));
+        Assert.All(dbPersons,
+            p => Assert.Contains(p.Country!.Cities, c => c.Density > minDensity && c.Density < maxDensity));
     }
 
     private Person GetPerson()

@@ -2,6 +2,8 @@
 
 public enum DvlFilterType
 {
+    And,
+    Or,
     ExactValue,
     PatternString,
     Range,
