@@ -201,6 +201,9 @@ internal static class IncludeHelpers
 
                 var instancesDict = includeInstances.ToDictionaryList(i => type1DtoProp.GetValue(i)?.ToString());
 
+                if (instancesDict.Count == 0)
+                    return;
+                
                 var dtoProperty = cache.GetDtoProperty(dtoType, include.PropertyInfo);
                 var dtoPropertyRealType = dtoProperty.GetRealType();
 
