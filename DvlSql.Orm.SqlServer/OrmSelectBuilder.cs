@@ -6,7 +6,6 @@ namespace DvlSql.Orm.SqlServer;
 
 internal enum DvlFilterOperator
 {
-    None,
     And,
     Or
 }
@@ -46,7 +45,7 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
         DvlSqlBinaryExpression exp2) =>
             filterOperator switch
             {
-                DvlFilterOperator.None or DvlFilterOperator.Or => exp1 | exp2,
+                DvlFilterOperator.Or => exp1 | exp2,
                 DvlFilterOperator.And => exp1 & exp2,
                 _ => throw new NotImplementedException()
             };
