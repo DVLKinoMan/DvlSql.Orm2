@@ -1,12 +1,12 @@
-﻿namespace DvlSql.Domain;
+﻿using DvlSql.Expressions;
 
-public abstract class DvlFilter(string propPath = "", string? displayName = null)
+namespace DvlSql.Domain;
+
+public abstract class DvlFilter(string propPath = "", string? displayName = null) : IDvlFilter
 {
-    public string? PropertyPath { get; set; }
+    public string PropertyPath { get; set; } = propPath;
 
     private string[]? _propertyNames;
-    
-    public bool Not { get; set; }
 
     public string[] PropertyNames
     {
@@ -15,40 +15,32 @@ public abstract class DvlFilter(string propPath = "", string? displayName = null
             if (_propertyNames != null)
                 return _propertyNames;
 
-            _propertyNames = PropertyPath?.Split('/');
-            return _propertyNames ?? [];
+            _propertyNames = PropertyPath.Split('/');
+            return _propertyNames;
         }
     }
 
     private string? _displayName = displayName;
 
-    public string? DisplayName
+    public string DisplayName
     {
-        get => _displayName ??
-               (PropertyNames.Length != 0
-                   ? PropertyNames[^1]
-                   : null);
+        get => _displayName ?? PropertyNames[^1];
         private set => _displayName = value;
     }
 
-    public abstract DvlFilterType FilterType { get; }
+    public abstract DvlFilterType FilterType { get; set; }
 
-    public abstract void Accept(IOrmFilterVisitor visitor);
+    public abstract DvlSqlBinaryExpression Accept(IOrmFilterVisitor visitor);
 
     // public int OrderIndex { get; } = orderIndex;
-    public DvlFilterOperator FilterOperator { get; set; } = DvlFilterOperator.None;
+    public bool Not { get; set; }
+
     public abstract void Reset();
     public abstract string ToCustomString();
     protected string BaseToString() => string.Empty;
+    public abstract bool IsValid();
 
-    public abstract bool IsValid { get; }
-    
-    public void NotOnThis()
-    {
-        Not = !Not;
-    }
-
-    public static DvlFilter operator &(
+    public static IDvlFilter operator &(
         DvlFilter filter1,
         DvlFilter filter2)
     {
@@ -58,7 +50,7 @@ public abstract class DvlFilter(string propPath = "", string? displayName = null
         ]);
     }
 
-    public static DvlFilter operator |(
+    public static IDvlFilter operator |(
         DvlFilter filter1,
         DvlFilter filter2)
     {
@@ -67,11 +59,10 @@ public abstract class DvlFilter(string propPath = "", string? displayName = null
             filter2
         ]);
     }
-    
-    
-    public static DvlFilter operator !(DvlFilter filter)
+
+    public static IDvlFilter operator !(DvlFilter filter)
     {
-        filter.NotOnThis();
+        filter.Not = !filter.Not;
         return filter;
     }
 }

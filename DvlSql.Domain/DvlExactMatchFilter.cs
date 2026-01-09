@@ -1,13 +1,15 @@
-﻿namespace DvlSql.Domain;
+﻿using DvlSql.Expressions;
+
+namespace DvlSql.Domain;
 
 public class DvlExactMatchFilter<TValue> : DvlFilter
 {
     public TValue? Exact { get; set; }
 
-    public override DvlFilterType FilterType => DvlFilterType.ExactValue;
-    public override void Accept(IOrmFilterVisitor visitor) => visitor.Visit(this);
+    public override DvlFilterType FilterType { get; set; } = DvlFilterType.ExactValue;
+    public override DvlSqlBinaryExpression Accept(IOrmFilterVisitor visitor) => visitor.Visit(this);
 
-    public override bool IsValid => Exact != null;
+    public override bool IsValid() => Exact != null;
 
     public override void Reset()
     {

@@ -1,29 +1,31 @@
-﻿namespace DvlSql.Domain;
+﻿using DvlSql.Expressions;
 
-public class DvlOrFilter : DvlFilter
+namespace DvlSql.Domain;
+
+public class DvlOrFilter : IDvlFilter
 {
-    public override DvlFilterType FilterType => DvlFilterType.Or;
+    public bool Not { get; set; }
+    public List<IDvlFilter> InnerFilters { get; set; } = [];
+    public DvlFilterType FilterType { get; set; } = DvlFilterType.Or;
 
     public DvlOrFilter()
     {
     }
 
-    public DvlOrFilter(List<DvlFilter> filters)
+    public DvlOrFilter(List<IDvlFilter> filters)
     {
         InnerFilters = filters;
     }
 
-    public override void Accept(IOrmFilterVisitor visitor) => visitor.Visit(this);
+    public DvlSqlBinaryExpression Accept(IOrmFilterVisitor visitor) => visitor.Visit(this);
 
-    public override void Reset()
+    public void Reset()
     {
         InnerFilters.Clear();
     }
 
-    public override string ToCustomString() =>
+    public string ToCustomString() =>
         $"( {string.Join(" Or ", InnerFilters.Select(f => f.ToCustomString()))} )";
 
-    public override bool IsValid => InnerFilters.All(f => f.IsValid);
-
-    public List<DvlFilter> InnerFilters { get; set; } = [];
+    public bool IsValid() => InnerFilters.All(f => f.IsValid());
 }

@@ -68,15 +68,15 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
 
     public async Task<List<TEntity>> GetByQueryAsync(DvlQueryList query)
     {
-        query.Filter.Accept(ormFilterVisitor);
+        var binaryExp = query.Filter.Accept(ormFilterVisitor);
 
         return query.Includes.Count != 0
-            ? await ormFilterVisitor.GetExecutable(query.Includes)
+            ? await ormFilterVisitor.GetExecutable(binaryExp, query.Includes)
                 // .OrderBy(new memberexpression query.OrderBy)
                 .Skip(query.PageIndex * query.PageSize)
                 .Take(query.PageSize)
                 .ToListAsync()
-            : await ormFilterVisitor.GetExecutable()
+            : await ormFilterVisitor.GetExecutable(binaryExp)
                 // .OrderBy(new memberexpression query.OrderBy)
                 .Skip(query.PageIndex * query.PageSize)
                 .Take(query.PageSize)

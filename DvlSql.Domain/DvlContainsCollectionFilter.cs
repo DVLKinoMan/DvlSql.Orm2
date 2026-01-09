@@ -1,4 +1,6 @@
-﻿namespace DvlSql.Domain;
+﻿using DvlSql.Expressions;
+
+namespace DvlSql.Domain;
 
 public class DvlContainsCollectionFilter<TValue> : DvlFilter
 {
@@ -6,10 +8,10 @@ public class DvlContainsCollectionFilter<TValue> : DvlFilter
     public List<TValue> Values { get; set; }
     public bool ContainsAll { get; set; } = false;
 
-    public override DvlFilterType FilterType => DvlFilterType.ContainsCollection;
-    public override void Accept(IOrmFilterVisitor visitor) => visitor.Visit(this);
+    public override DvlFilterType FilterType { get; set; } = DvlFilterType.ContainsCollection;
+    public override DvlSqlBinaryExpression Accept(IOrmFilterVisitor visitor) => visitor.Visit(this);
 
-    public override bool IsValid => Values.Any();
+    public override bool IsValid() => Values.Any();
 
     public DvlContainsCollectionFilter(IEnumerable<TValue> chooseFrom, IEnumerable<TValue> values, string propPath,
         string? displayName = null, bool containsAll = false)

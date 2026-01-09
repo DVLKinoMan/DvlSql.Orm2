@@ -12,10 +12,10 @@ public class QueryDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context, IOrm
 
     public async Task<List<TDto>> GetByQueryAsync(DvlQueryList query)
     {
-        query.Filter.Accept(ormFilterVisitor);
+        var binaryExp = query.Filter.Accept(ormFilterVisitor);
 
         if (query.Includes.Count != 0)
-            return await ormFilterVisitor.GetExecutable(query.Includes)
+            return await ormFilterVisitor.GetExecutable(binaryExp, query.Includes)
                 // .OrderBy(new memberexpression query.OrderBy)
                 .Skip(query.PageIndex * query.PageSize)
                 .Take(query.PageSize)
@@ -38,13 +38,13 @@ public class QueryDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context, IOrm
 
             var includeFunc = (Func<IIncludeGrouping<TEntity>, IIncludeGrouping<TEntity>>)prop.GetValue(null)!;
 
-            return await ormFilterVisitor.GetExecutable(includeFunc)
+            return await ormFilterVisitor.GetExecutable(binaryExp, includeFunc)
                 .Skip(query.PageIndex * query.PageSize)
                 .Take(query.PageSize)
                 .ToListAsync<TDto>();
         }
 
-        return await ormFilterVisitor.GetExecutable()
+        return await ormFilterVisitor.GetExecutable(binaryExp)
             // .OrderBy(new memberexpression query.OrderBy)
             .Skip(query.PageIndex * query.PageSize)
             .Take(query.PageSize)

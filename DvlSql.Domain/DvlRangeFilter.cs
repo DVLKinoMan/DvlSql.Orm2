@@ -1,4 +1,6 @@
-﻿namespace DvlSql.Domain;
+﻿using DvlSql.Expressions;
+
+namespace DvlSql.Domain;
 
 public class DvlRangeFilter<TValue> : DvlFilter
     where TValue : struct
@@ -8,10 +10,10 @@ public class DvlRangeFilter<TValue> : DvlFilter
     public TValue? End { get; set; }
     public bool IncludingEnds { get; set; }
 
-    public override DvlFilterType FilterType => DvlFilterType.Range;
-    public override void Accept(IOrmFilterVisitor visitor) => visitor.Visit(this);
+    public override DvlFilterType FilterType { get; set; } = DvlFilterType.Range;
+    public override DvlSqlBinaryExpression Accept(IOrmFilterVisitor visitor) => visitor.Visit(this);
 
-    public override bool IsValid => Exact != null || Start != null || End != null;
+    public override bool IsValid() => Exact != null || Start != null || End != null;
 
     public override void Reset()
     {
@@ -20,7 +22,7 @@ public class DvlRangeFilter<TValue> : DvlFilter
         End = null;
     }
 
-    public DvlRangeFilter(string propPath, string? displayName = null, 
+    public DvlRangeFilter(string propPath, string? displayName = null,
         TValue? exact = null, TValue? st = null,
         TValue? end = null, bool includingEnds = true)
         : base(propPath, displayName)

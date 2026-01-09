@@ -2,7 +2,7 @@
 
 public class DvlQueryList
 {
-    public DvlFilter Filter { get; set; } = null!;
+    public IDvlFilter Filter { get; set; } = null!;
 
     public int PageIndex { get; set; } = 0;
     public int PageSize { get; set; } = 20;
