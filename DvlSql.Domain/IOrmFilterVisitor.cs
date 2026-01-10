@@ -8,6 +8,7 @@ public interface IOrmFilterVisitor
     DvlSqlBinaryExpression Visit(DvlOrFilter orFilter);
     DvlSqlBinaryExpression Visit<TValue>(DvlContainsCollectionFilter<TValue> filter);
     DvlSqlBinaryExpression Visit<TValue>(DvlExactMatchFilter<TValue> filter);
+    DvlSqlBinaryExpression Visit(DvlPatternStringFilter filter);
 
     DvlSqlBinaryExpression Visit<TValue>(DvlRangeFilter<TValue> filter)
         where TValue : struct;

@@ -37,18 +37,18 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
     private DvlSqlBinaryExpression GetBinaryExpression(
         bool not,
         DvlSqlBinaryExpression binaryExpression) =>
-            not ? !binaryExpression : binaryExpression;
+        not ? !binaryExpression : binaryExpression;
 
     private DvlSqlBinaryExpression GetBinaryExpression(
         DvlFilterOperator filterOperator,
         DvlSqlBinaryExpression exp1,
         DvlSqlBinaryExpression exp2) =>
-            filterOperator switch
-            {
-                DvlFilterOperator.Or => exp1 | exp2,
-                DvlFilterOperator.And => exp1 & exp2,
-                _ => throw new NotImplementedException()
-            };
+        filterOperator switch
+        {
+            DvlFilterOperator.Or => exp1 | exp2,
+            DvlFilterOperator.And => exp1 & exp2,
+            _ => throw new NotImplementedException()
+        };
 
     public DvlSqlBinaryExpression Visit(DvlAndFilter andFilter)
     {
@@ -132,6 +132,18 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
         //}
     }
 
+    public DvlSqlBinaryExpression Visit(DvlPatternStringFilter filter)
+    {
+        if (filter.Pattern == null)
+            return Visit<string>(filter);
+
+        var entityWrapper = AddJoin(filter);
+
+        return GetBinaryExpression(
+            filter.Not,
+            ExpressionHelpers.LikeExp(_nameProvider.GetName(entityWrapper, _filterProps[filter]), filter.Pattern));
+    }
+
     public DvlSqlBinaryExpression Visit<TValue>(DvlRangeFilter<TValue> filter) where TValue : struct
     {
         var entityWrapper = AddJoin(filter);
@@ -163,7 +175,6 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
         }
 
         if (filter.Start != null)
-        {
             binaryExp = (filter.Start, filter.IncludingEnds) switch
             {
                 (int intValue, true) => ExpressionHelpers.MemberExpInt(_nameProvider.GetName(entityWrapper,
@@ -194,9 +205,6 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
                     _filterProps[filter])) > byteValue,
                 _ => throw new NotImplementedException()
             };
-
-            binaryExp = GetBinaryExpression(filter.Not, binaryExp);
-        }
 
         if (filter.End != null)
         {
@@ -231,8 +239,10 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
                 _ => throw new NotImplementedException()
             };
 
-            binaryExp &= GetBinaryExpression(filter.Not, binaryExpEnd);
+            binaryExp &= binaryExpEnd;
         }
+        
+        binaryExp = GetBinaryExpression(filter.Not, binaryExp);
 
         return binaryExp;
     }
