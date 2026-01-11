@@ -4,7 +4,8 @@ using DvlSql.Orm.Implementation;
 
 namespace DvlSql.Orm;
 
-public interface IDeleteExpressionBuilder<T> where T : DvlSqlEntityBase
+public interface IDeleteExpressionBuilder<T> : IDisposable
+    where T : DvlSqlEntityBase
 {
     List<T> Values { get; }
     public List<object> DtoValues { get; }

@@ -125,10 +125,17 @@ internal class DeleteExpressionBuilder<T>(
 
         return await _dvlSql.SetConnection(connection)
             .DeleteFrom(FromExp(_dvlSqlCache.GetTableName<T>(),
-                entityWrapper is not null ? _nameProvider.GetName(entityWrapper) : string.Empty))
+                entityWrapper is not null ? _nameProvider.GetName(entityWrapper) : _dvlSqlCache.GetTableName(typeof(T))))
             .Output(AsList(r => r[nameProvider.GetPrimitiveMemberName(_primaryKeyProp)]),
                 $"{_nameProvider.DeletedName}{nameProvider.GetPrimitiveMemberName(_primaryKeyProp)}")
             .Where(WhereExpression, WhereExpression.Parameters)
             .ExecuteAsync(timeout, cancellationToken);
+    }
+
+    public void Dispose()
+    {
+        Values.Clear();
+        DtoValues.Clear();
+        WhereExpression = EmptyExp();
     }
 }

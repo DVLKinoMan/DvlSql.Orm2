@@ -17,7 +17,6 @@ internal class DbSetCacheRemovable<TEntity> : IIncludeExecutable<TEntity>, IRemo
     protected readonly IDeleteExpressionBuilder<TEntity> DeleteExpressionBuilder;
 
     private readonly IIncludable<TEntity>? _includable;
-    private readonly DvlEntityWrapper<TEntity>? _dvlEntityWrapper;
 
     public DbSetCacheRemovable(IDvlSql sql, IDvlSqlCache dvlSqlCache, INameProvider nameProvider,
         IDtoMapper dtoMapper,
@@ -36,7 +35,6 @@ internal class DbSetCacheRemovable<TEntity> : IIncludeExecutable<TEntity>, IRemo
                                       options,
                                       dvlEntityWrapper);
         _includable = includable;
-        _dvlEntityWrapper = dvlEntityWrapper;
     }
 
     public IIncludeExecutable<TEntity> Remove(TEntity value)
@@ -229,10 +227,11 @@ internal class DbSetCacheRemovable<TEntity> : IIncludeExecutable<TEntity>, IRemo
                     yield return item;
 
         // Actual delete happening here
+        DeleteExpressionBuilder.Dispose();
         var cacheRemovable = Activator.CreateInstance(
             typeof(DbSetCacheRemovable<>).MakeGenericType(type),
             [
-                DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options, null, _dvlEntityWrapper, null
+                DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options, null, null, type == typeof(TEntity) ? DeleteExpressionBuilder : null
             ]);
         var instance = Activator.CreateInstance(typeof(RemoveRangeExecutor<>).MakeGenericType(type),
             [EnumerableHelpers.ConvertToConcreteList(objects, type), cacheRemovable, afterAction]);
