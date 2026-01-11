@@ -12,6 +12,7 @@ public class PhoneNumber : DvlSqlEntityBase<int>
     public int? AddressId { get; set; }
     
     public Person Person { get; set; }
+    [RemoveCascade]
     public Address? Address { get; set; }
     
     public List<PhoneNumberHistory> PhoneNumberHistories { get; set; }
