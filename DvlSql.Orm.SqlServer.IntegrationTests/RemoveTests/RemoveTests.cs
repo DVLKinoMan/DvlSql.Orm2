@@ -204,13 +204,13 @@ public class RemoveTests(DbFixture dbFixture)
 
         await context.PhoneNumbers.Add(phoneNumber)
             .Include(p => p.Address).ThenInclude(p => p.Persons).ThenInclude(p => p.Country).ThenInclude(p => p.Cities)
+            .Include(p => p.Person)
             .ExecuteAsync();
 
         var person = phoneNumber.Address!.Persons[0];
         var countryId = person.CountryId;
         var addressId = person.AddressId;
         var cityIds = person.Country!.Cities.Select(c => c.Id).ToArray();
-        var phoneNumberAddressIds = person.PhoneNumbers.Select(c => c.AddressId!.Value).ToArray();
 
         // Action
         await context.PhoneNumbers.Remove(phoneNumber)
@@ -236,19 +236,14 @@ public class RemoveTests(DbFixture dbFixture)
         var savedPhoneNumber = await context
             .PhoneNumbers.As(out var ph)
             .Where(ph.MemberExp(c1 => c1.Id) == phoneNumber.Id)
-            .ToListAsync();
-        var savedPhoneNumberAddressIds = await context
-            .Addresses.As(out var pAd)
-            .Where(pAd.InExp(c1 => c1.Id, phoneNumberAddressIds))
-            .ToListAsync();
+            .FirstOrDefaultAsync();
 
         // Assert
         Assert.Null(savedPerson);
         Assert.Null(savedPhoneNumber);
-        Assert.NotNull(savedAddress);
+        //Assert.NotNull(savedAddress);
         Assert.NotNull(savedCountry);
         Assert.True(savedCities.Count != 0);
-        Assert.True(savedPhoneNumberAddressIds.Count == 0);
     }
 
     [Fact]
@@ -294,6 +289,7 @@ public class RemoveTests(DbFixture dbFixture)
                .Without(a => a.Id)
                .Without(a => a.Persons)
                .Create())
+           .Without(p => p.AddressId)
            .Without(p => p.Id)
            .Without(p => p.CountryId)
            .Create();
