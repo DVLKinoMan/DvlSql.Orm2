@@ -54,7 +54,7 @@ internal partial class DbSetCache<TEntity>
     }
 
     public override List<Include> GetRootIncludes() =>
-        Includes.Values.Where(v => v is { IsRoot: true, Depth: 0 or 1 }).ToList();
+        Includes.Values.Where(v => v is { IsRoot: true, PreviousInclude: null }).ToList();// Depth: 0 or 1 }).ToList();
 
     private void AddInclude(PropertyInfo propertyInfo, DvlEntityWrapper entityWrapper)
     {

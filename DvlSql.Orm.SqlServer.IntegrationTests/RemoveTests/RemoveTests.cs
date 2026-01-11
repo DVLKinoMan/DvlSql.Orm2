@@ -25,7 +25,57 @@ public class RemoveTests(DbFixture dbFixture)
         // Assert
         Assert.Null(savedPerson);
     }
-    
+
+    [Fact]
+    public async Task RemoveWihIncludes()
+    {
+        // Arrange
+        var context = _dbFixture.CreateContext();
+        var person = GetPerson();
+        await context.Persons.Add(person)
+            .Include(p => p.Country).ThenInclude(p => p.Cities)
+            .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
+            .ExecuteAsync();
+
+        var countryId = person.CountryId;
+        var cityIds = person.Country!.Cities.Select(c => c.Id).ToArray();
+        var phoneNumberIds = person.PhoneNumbers.Select(p => p.Id).ToArray();
+        var phoneNumberAddressIds = person.PhoneNumbers.Select(p => p.AddressId).ToArray();
+
+        // Action
+        await context.Persons.Remove(person)
+            .Include(p1 => p1.Country).ThenInclude(p1 => p1.Cities)
+            .ExecuteAsync();
+
+        var savedPerson = await context
+            .Persons.As(out var p)
+            .Where(p.MemberExp(p1 => p1.Id) == person.Id)
+            .FirstOrDefaultAsync();
+        var savedCountry = await context
+            .Countries.As(out var country)
+            .Where(country.MemberExp(c1 => c1.Id) == countryId!)
+            .FirstOrDefaultAsync();
+        var savedCities = await context
+            .Cities.As(out var c)
+            .Where(c.InExp(c1 => c1.Id, cityIds))
+            .ToListAsync();
+        var savedPhonenumbers = await context
+            .PhoneNumbers.As(out var phone)
+            .Where(phone.InExp(c1 => c1.Id, phoneNumberIds))
+            .ToListAsync();
+        var savedPhonenumberAddresses = await context
+            .Addresses.As(out var address)
+            .Where(address.InExp(c1 => c1.Id, phoneNumberAddressIds))
+            .ToListAsync();
+
+        // Assert
+        Assert.Null(savedPerson);
+        Assert.Null(savedCountry);
+        Assert.True(savedCities.Count == 0);
+        Assert.True(savedPhonenumbers.Count != 0);
+        Assert.True(savedPhonenumberAddresses.Count != 0);
+    }
+
     [Fact]
     public async Task RemoveWithWhereWithoutIncludes()
     {
