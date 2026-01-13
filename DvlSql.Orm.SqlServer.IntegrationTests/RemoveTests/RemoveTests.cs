@@ -15,7 +15,9 @@ public class RemoveTests(DbFixture dbFixture)
         // Arrange
         var context = _dbFixture.CreateContext();
         var person = GetPerson();
-        await context.Persons.Add(person).ExecuteAsync();
+        await context.Persons.Add(person)
+            .Include(p => p.Address)
+            .ExecuteAsync();
 
         int addressId = person.AddressId!.Value;
 
@@ -71,7 +73,7 @@ public class RemoveTests(DbFixture dbFixture)
             .ToListAsync();
         var savedAddress = await context
             .Addresses.As(out var a)
-            .Where(c.MemberExp(ad => ad.Id) == addressId!.Value)
+            .Where(a.MemberExp(ad => ad.Id) == addressId!.Value)
             .FirstOrDefaultAsync();
 
         // Assert
@@ -214,7 +216,8 @@ public class RemoveTests(DbFixture dbFixture)
 
         // Action
         await context.PhoneNumbers.Remove(phoneNumber)
-            .Include(p => p.Address).ThenInclude(p => p.Persons).ThenInclude(p1 => p1.Country).ThenInclude(p1 => p1.Cities)
+            .Include(p => p.Address).ThenInclude(p => p.Persons).ThenInclude(p1 => p1.Country)
+            .ThenInclude(p1 => p1.Cities)
             .ExecuteAsync();
 
         var savedPerson = await context
@@ -271,8 +274,8 @@ public class RemoveTests(DbFixture dbFixture)
     private PhoneNumber GetPhoneNumber()
     {
         List<PhoneNumberHistory> phoneNumberHistories1 =
-       [
-           _fixture.Build<PhoneNumberHistory>()
+        [
+            _fixture.Build<PhoneNumberHistory>()
                 .Without(p => p.Id)
                 .Without(p => p.PhoneNumberId)
                 .Without(p => p.ChangedAt)
@@ -285,28 +288,28 @@ public class RemoveTests(DbFixture dbFixture)
         ];
 
         var person = _fixture.Build<Person>()
-           .With(p => p.Address, _fixture.Build<Address>()
-               .Without(a => a.Id)
-               .Without(a => a.Persons)
-               .Create())
-           .Without(p => p.AddressId)
-           .Without(p => p.Id)
-           .Without(p => p.CountryId)
-           .Create();
+            .With(p => p.Address, _fixture.Build<Address>()
+                .Without(a => a.Id)
+                .Without(a => a.Persons)
+                .Create())
+            .Without(p => p.AddressId)
+            .Without(p => p.Id)
+            .Without(p => p.CountryId)
+            .Create();
 
         var addressPerson = GetPerson();
 
         var phoneNumber = _fixture.Build<PhoneNumber>()
-                .Without(p => p.Id)
-                .Without(p => p.AddressId)
-                .Without(p => p.PersonId)
-                .With(p => p.Person, person)
-                .With(p => p.PhoneNumberHistories, phoneNumberHistories1)
-                .With(p => p.Address, _fixture.Build<Address>()
-                    .Without(a => a.Id)
-                    .With(a => a.Persons, [addressPerson])
-                    .Create())
-                .Create();
+            .Without(p => p.Id)
+            .Without(p => p.AddressId)
+            .Without(p => p.PersonId)
+            .With(p => p.Person, person)
+            .With(p => p.PhoneNumberHistories, phoneNumberHistories1)
+            .With(p => p.Address, _fixture.Build<Address>()
+                .Without(a => a.Id)
+                .With(a => a.Persons, [addressPerson])
+                .Create())
+            .Create();
 
         return phoneNumber;
     }
@@ -397,6 +400,7 @@ public class RemoveTests(DbFixture dbFixture)
                 .Create())
             .Without(p => p.Id)
             .Without(p => p.CountryId)
+            .Without(p => p.AddressId)
             .Create();
 
         return person;
