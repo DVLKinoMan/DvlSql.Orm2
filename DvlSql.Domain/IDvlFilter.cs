@@ -5,7 +5,7 @@ namespace DvlSql.Domain;
 public interface IDvlFilter
 {
     bool Not { get; set; }
-    DvlFilterType FilterType { get; set; }
+    DvlFilterType FilterType { get; }
 
     void NotOnThis()
     {

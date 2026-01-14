@@ -4,7 +4,7 @@ namespace DvlSql.Domain;
 
 public class DvlPatternStringFilter : DvlExactMatchFilter<string>
 {
-    public override DvlFilterType FilterType { get; set; } = DvlFilterType.PatternString;
+    public override DvlFilterType FilterType => DvlFilterType.PatternString;
     public string? Pattern { get; set; }
 
     public DvlPatternStringFilter()

@@ -28,7 +28,7 @@ public abstract class DvlFilter(string propPath = "", string? displayName = null
         private set => _displayName = value;
     }
 
-    public abstract DvlFilterType FilterType { get; set; }
+    public abstract DvlFilterType FilterType { get; }
 
     public abstract DvlSqlBinaryExpression Accept(IOrmFilterVisitor visitor);
 

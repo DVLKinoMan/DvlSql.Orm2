@@ -10,7 +10,7 @@ public class DvlRangeFilter<TValue> : DvlFilter
     public TValue? End { get; set; }
     public bool IncludingEnds { get; set; }
 
-    public override DvlFilterType FilterType { get; set; } = DvlFilterType.Range;
+    public override DvlFilterType FilterType => DvlFilterType.Range;
     public override DvlSqlBinaryExpression Accept(IOrmFilterVisitor visitor) => visitor.Visit(this);
 
     public override bool IsValid() => Exact != null || Start != null || End != null;
