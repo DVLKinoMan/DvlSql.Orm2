@@ -128,8 +128,8 @@ public class RemoveTests(DbFixture dbFixture)
             .Where(c.InExp(c1 => c1.Id, cityIds))
             .ToListAsync();
         var savedAddresses = await context
-            .Cities.As(out var a)
-            .Where(c.InExp(ad => ad.Id, addressIds))
+            .Addresses.As(out var a)
+            .Where(a.InExp(ad => ad.Id, addressIds))
             .ToListAsync();
 
         // Assert
