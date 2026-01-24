@@ -2,7 +2,7 @@
 
 namespace DvlSql.Domain;
 
-public interface IDvlJsonSerializer
+public interface IDvlJsonWritable
 {
     void WriteJson(Utf8JsonWriter writer, JsonSerializerOptions options);
 }
