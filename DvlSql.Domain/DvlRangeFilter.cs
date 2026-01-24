@@ -1,4 +1,5 @@
-﻿using DvlSql.Expressions;
+﻿using System.Text.Json;
+using DvlSql.Expressions;
 
 namespace DvlSql.Domain;
 
@@ -50,4 +51,42 @@ public class DvlRangeFilter<TValue> : DvlFilter
                         : $"{Start} < {DisplayName} < {End}"
             )
         );
+
+    public override void WriteJson(Utf8JsonWriter writer, JsonSerializerOptions options)
+    {
+        writer.WriteString("_type", typeof(TValue).Name);
+        string exactName = options.PropertyNamingPolicy?.ConvertName(nameof(Exact)) ?? nameof(Exact);
+        writer.WritePropertyName(exactName);
+        JsonSerializer.Serialize(writer, Exact, options);
+
+        string startName = options.PropertyNamingPolicy?.ConvertName(nameof(Start)) ?? nameof(Start);
+        writer.WritePropertyName(startName);
+        JsonSerializer.Serialize(writer, Start, options);
+
+        string endName = options.PropertyNamingPolicy?.ConvertName(nameof(End)) ?? nameof(End);
+        writer.WritePropertyName(endName);
+        JsonSerializer.Serialize(writer, End, options);
+
+        string includingEndsName =
+            options.PropertyNamingPolicy?.ConvertName(nameof(IncludingEnds)) ?? nameof(IncludingEnds);
+        writer.WriteBoolean(includingEndsName, IncludingEnds);
+    }
+
+    public static DvlRangeFilter<TValue> ReadJson(
+        JsonElement json,
+        JsonSerializerOptions options)
+    {
+        return new DvlRangeFilter<TValue>
+        {
+            Exact = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(Exact)) ?? nameof(Exact))
+                .Deserialize<TValue>(options),
+            Start = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(Start)) ?? nameof(Start))
+                .Deserialize<TValue>(options),
+            End = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(End)) ?? nameof(End))
+                .Deserialize<TValue>(options),
+            IncludingEnds = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(IncludingEnds)) ??
+                                             nameof(IncludingEnds))
+                .Deserialize<bool>(options),
+        };
+    }
 }

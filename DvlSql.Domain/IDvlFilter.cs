@@ -2,7 +2,7 @@
 
 namespace DvlSql.Domain;
 
-public interface IDvlFilter
+public interface IDvlFilter : IDvlJsonSerializer
 {
     bool Not { get; set; }
     DvlFilterType FilterType { get; }

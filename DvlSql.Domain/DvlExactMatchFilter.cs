@@ -1,4 +1,5 @@
-﻿using DvlSql.Expressions;
+﻿using System.Text.Json;
+using DvlSql.Expressions;
 
 namespace DvlSql.Domain;
 
@@ -26,4 +27,23 @@ public class DvlExactMatchFilter<TValue> : DvlFilter
     }
 
     public override string ToCustomString() => $"{BaseToString()}{DisplayName} == {Exact}";
+
+    public override void WriteJson(Utf8JsonWriter writer, JsonSerializerOptions options)
+    {
+        writer.WriteString("_type", typeof(TValue).Name);
+        var name = options.PropertyNamingPolicy?.ConvertName(nameof(Exact)) ?? nameof(Exact);
+        writer.WritePropertyName(name);
+        JsonSerializer.Serialize(writer, Exact, options);
+    }
+
+    public static DvlExactMatchFilter<TValue> ReadJson(
+        JsonElement json,
+        JsonSerializerOptions options)
+    {
+        return new DvlExactMatchFilter<TValue>
+        {
+            Exact = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(Exact)) ?? nameof(Exact))
+                .Deserialize<TValue>(options)!
+        };
+    }
 }

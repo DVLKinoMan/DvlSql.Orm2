@@ -1,4 +1,5 @@
-﻿using DvlSql.Expressions;
+﻿using System.Text.Json;
+using DvlSql.Expressions;
 
 namespace DvlSql.Domain;
 
@@ -65,4 +66,6 @@ public abstract class DvlFilter(string propPath = "", string? displayName = null
         filter.Not = !filter.Not;
         return filter;
     }
+
+    public abstract void WriteJson(Utf8JsonWriter writer, JsonSerializerOptions options);
 }

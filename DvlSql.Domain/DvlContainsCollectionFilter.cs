@@ -1,4 +1,5 @@
-﻿using DvlSql.Expressions;
+﻿using System.Text.Json;
+using DvlSql.Expressions;
 
 namespace DvlSql.Domain;
 
@@ -37,4 +38,9 @@ public class DvlContainsCollectionFilter<TValue> : DvlFilter
             ? $"{DisplayName} Contains All ( {string.Join(", ", Values)} )"
             : $"{DisplayName} In ( {string.Join(", ", Values)} )"
         );
+    
+    public override void WriteJson(Utf8JsonWriter writer, JsonSerializerOptions options)
+    {
+        throw new NotImplementedException();
+    }
 }
