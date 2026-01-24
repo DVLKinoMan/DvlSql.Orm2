@@ -54,7 +54,7 @@ public class DvlRangeFilter<TValue> : DvlFilter
 
     public override void WriteJson(Utf8JsonWriter writer, JsonSerializerOptions options)
     {
-        writer.WriteString("_type", typeof(TValue).Name);
+        writer.WriteString(Constants.GenericFilterTypeName, typeof(TValue).Name);
         string exactName = options.PropertyNamingPolicy?.ConvertName(nameof(Exact)) ?? nameof(Exact);
         writer.WritePropertyName(exactName);
         JsonSerializer.Serialize(writer, Exact, options);

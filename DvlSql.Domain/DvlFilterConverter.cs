@@ -46,7 +46,7 @@ public class DvlFilterConverter : JsonConverter<IDvlFilter>
     
     private IDvlFilter ReadRange(JsonElement root, JsonSerializerOptions options)
     {
-        string typeName = root.GetProperty("_type").GetString()!;
+        string typeName = root.GetProperty(Constants.GenericFilterTypeName).GetString()!;
         return typeName switch
         {
             nameof(Int32) => DvlRangeFilter<int>.ReadJson(root, options),
