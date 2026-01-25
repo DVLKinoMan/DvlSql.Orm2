@@ -1,4 +1,5 @@
 ﻿using DvlSql.Expressions;
+using DvlSql.Orm.Extensions;
 
 namespace DvlSql.Orm.SqlServer;
 
@@ -13,6 +14,11 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
         var dbSet = Context.GetDbSet<TEntity>();
 
         return await dbSet.Add(entity).ExecuteAsync();
+    }
+
+    public Task<List<object>> AddAsync(DvlCommand<TEntity> command)
+    {
+        throw new NotImplementedException();
     }
 
     public async Task<List<object>> AddAsync(TEntity entity,
@@ -30,6 +36,11 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
         return await dbSet.AddRange(entities).ExecuteAsync();
     }
 
+    public Task<List<object>> AddRangeAsync(DvlRangeCommand<TEntity> command)
+    {
+        throw new NotImplementedException();
+    }
+
     public async Task<List<object>> AddRangeAsync(IEnumerable<TEntity> entities,
         Func<IIncludeExecutable<TEntity>, IIncludeExecutable<TEntity>> includesFunc)
     {
@@ -45,11 +56,21 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
         return await dbSet.Update(entity).ExecuteAsync();
     }
 
+    public Task<List<object>> UpdateAsync(DvlCommand<TEntity> command)
+    {
+        throw new NotImplementedException();
+    }
+
     public async Task<List<object>> UpdateRangeAsync(IEnumerable<TEntity> entities)
     {
         var dbSet = Context.GetDbSet<TEntity>();
 
         return await dbSet.UpdateRange(entities).ExecuteAsync();
+    }
+
+    public Task<List<object>> UpdateRangeAsync(DvlRangeCommand<TEntity> command)
+    {
+        throw new NotImplementedException();
     }
 
     public async Task<List<object>> RemoveAsync(TEntity entity)
@@ -59,6 +80,11 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
         return await dbSet.Remove(entity).ExecuteAsync();
     }
 
+    public Task<List<object>> RemoveAsync(DvlCommand<TEntity> command)
+    {
+        throw new NotImplementedException();
+    }
+
     public async Task<List<object>> RemoveRangeAsync(IEnumerable<TEntity> entities)
     {
         var dbSet = Context.GetDbSet<TEntity>();
@@ -66,7 +92,12 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
         return await dbSet.RemoveRange(entities).ExecuteAsync();
     }
 
-    public async Task<List<TEntity>> GetByQueryAsync(DvlQueryList query)
+    public Task<List<object>> RemoveRangeAsync(DvlRangeCommand<TEntity> command)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<List<TEntity>> GetByQueryListAsync(DvlQueryList query)
     {
         var binaryExp = query.Filter.Accept(ormFilterVisitor);
 
@@ -106,6 +137,18 @@ public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context, IOrmFilterVisito
             };
     }
 
+    public async Task<T> GetByQueryIdAsync(DvlQueryById<TId> query)
+    {
+        if (query.Includes.Count == 0)
+            return await GetByIdAsync(query.Id);
+
+        var filter = new DvlExactMatchFilter<TId>()
+            { Exact = query.Id, PropertyPath = EntityRelationshipHelper.GetPrimaryKeyProperty<T>().Name };
+        var queryList = new DvlQueryList { Filter = filter, Includes = query.Includes, PageSize = 1, PageIndex = 0 };
+
+        return (await GetByQueryListAsync(queryList)).First();
+    }
+
     public async Task<List<T?>> GetByIdsAsync(IEnumerable<TId> ids)
     {
         var dbSet = Context.GetDbSet<T>();
@@ -113,6 +156,18 @@ public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context, IOrmFilterVisito
         return await dbSet.As(out var set)
             .Where(set.InExp(s => s.Id, ids.ToArray()))
             .ToListAsync();
+    }
+
+    public async Task<List<T?>> GetByQueryIdsAsync(DvlQueryByIds<TId> query)
+    {
+        if (query.Includes.Count == 0)
+            return await GetByIdsAsync(query.Ids);
+
+        var filter = new DvlContainsCollectionFilter<TId>()
+            { Values = query.Ids, PropertyPath = EntityRelationshipHelper.GetPrimaryKeyProperty<T>().Name };
+        var queryList = new DvlQueryList { Filter = filter, Includes = query.Includes, PageSize = 1, PageIndex = 0 };
+
+        return await GetByQueryListAsync(queryList);
     }
 
     public async Task<T?> GetByIdOrDefaultAsync(TId id)

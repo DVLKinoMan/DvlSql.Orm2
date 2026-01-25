@@ -30,7 +30,7 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
         };
 
         // Action
-        var dbPersons = await repo.GetByQueryAsync(query);
+        var dbPersons = await repo.GetByQueryListAsync(query);
 
         // Assert
         Assert.All(dbPersons, p => Assert.True(p.Age > minAge && p.Age < maxAge));
@@ -62,7 +62,7 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
         };
 
         // Action
-        var dbPersons = await repo.GetByQueryAsync(query);
+        var dbPersons = await repo.GetByQueryListAsync(query);
 
         // Assert
         Assert.All(dbPersons,
@@ -104,7 +104,7 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
         };
 
         // Action
-        var dbPersons = await repo.GetByQueryAsync(query);
+        var dbPersons = await repo.GetByQueryListAsync(query);
 
         // Assert
         Assert.True(dbPersons.Count == 0);
@@ -148,7 +148,7 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
         };
 
         // Action
-        var dbPersons = await repo.GetByQueryAsync(query);
+        var dbPersons = await repo.GetByQueryListAsync(query);
 
         // Assert
         Assert.True(dbPersons.Count != 0);
@@ -187,7 +187,7 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
         };
 
         // Action
-        var dbPersons = await repo.GetByQueryAsync(query);
+        var dbPersons = await repo.GetByQueryListAsync(query);
 
         // Assert
         Assert.True(dbPersons.Count == 0);
@@ -226,7 +226,7 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
         };
 
         // Action
-        var dbPersons = await repo.GetByQueryAsync(query);
+        var dbPersons = await repo.GetByQueryListAsync(query);
 
         // Assert
         Assert.True(dbPersons.Count != 0);
@@ -267,7 +267,7 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
         };
 
         // Action
-        var dbPersons = await repo.GetByQueryAsync(query);
+        var dbPersons = await repo.GetByQueryListAsync(query);
 
         // Assert
         Assert.All(dbPersons,
@@ -310,7 +310,7 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
         };
 
         // Action
-        var dbPersons = await repo.GetByQueryAsync(query);
+        var dbPersons = await repo.GetByQueryListAsync(query);
 
         // Assert
         Assert.All(dbPersons,
@@ -350,7 +350,7 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
         };
 
         // Action
-        var dbPersons = await repo.GetByQueryAsync(query);
+        var dbPersons = await repo.GetByQueryListAsync(query);
 
         // Assert
         Assert.True(dbPersons.Count == 0);
@@ -387,7 +387,7 @@ public class RepoGetQueryListTests(DbFixture dbFixture)
         };
 
         // Action
-        var dbPersons = await repo.GetByQueryAsync(query);
+        var dbPersons = await repo.GetByQueryListAsync(query);
 
         // Assert
         Assert.True(dbPersons.Count == 0);

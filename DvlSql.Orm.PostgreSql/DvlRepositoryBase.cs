@@ -1,4 +1,5 @@
 ﻿using DvlSql.Expressions;
+using DvlSql.Orm.Extensions;
 
 namespace DvlSql.Orm.PostgreSql;
 
@@ -66,7 +67,7 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
         return await dbSet.RemoveRange(entities).ExecuteAsync();
     }
 
-    public async Task<List<TEntity>> GetByQueryAsync(DvlQueryList query)
+    public async Task<List<TEntity>> GetByQueryListAsync(DvlQueryList query)
     {
         var binaryExp = query.Filter.Accept(ormFilterVisitor);
 
@@ -115,6 +116,18 @@ public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context, IOrmFilterVisito
             .ToListAsync();
     }
 
+    public async Task<List<T?>> GetByQueryIdsAsync(DvlQueryByIds<TId> query)
+    {
+        if (query.Includes.Count == 0)
+            return await GetByIdsAsync(query.Ids);
+
+        var filter = new DvlContainsCollectionFilter<TId>()
+            { Values = query.Ids, PropertyPath = EntityRelationshipHelper.GetPrimaryKeyProperty<T>().Name };
+        var queryList = new DvlQueryList { Filter = filter, Includes = query.Includes, PageSize = 1, PageIndex = 0 };
+
+        return await GetByQueryListAsync(queryList);
+    }
+
     public async Task<T?> GetByIdOrDefaultAsync(TId id)
     {
         var dbSet = Context.GetDbSet<T>();
@@ -149,6 +162,18 @@ public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context, IOrmFilterVisito
                 long longId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionLong)! == longId,
                 _ => throw new NotImplementedException()
             };
+    }
+
+    public async Task<T> GetByQueryIdAsync(DvlQueryById<TId> query)
+    {
+        if (query.Includes.Count == 0)
+            return await GetByIdAsync(query.Id);
+
+        var filter = new DvlExactMatchFilter<TId>()
+            { Exact = query.Id, PropertyPath = EntityRelationshipHelper.GetPrimaryKeyProperty<T>().Name };
+        var queryList = new DvlQueryList { Filter = filter, Includes = query.Includes, PageSize = 1, PageIndex = 0 };
+
+        return (await GetByQueryListAsync(queryList)).First();
     }
 
     public async Task<List<T?>> GetByIdsAsync(IEnumerable<TId> ids, Func<IIncludable<T>, IIncludable<T>> includesFunc)
