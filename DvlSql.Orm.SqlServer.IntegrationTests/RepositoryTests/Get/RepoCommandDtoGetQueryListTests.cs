@@ -31,7 +31,7 @@ public class RepoCommandDtoGetQueryListTests(DbFixture dbFixture)
         };
 
         // Action
-        var dbPersons = await repo.GetByQueryAsync(query);
+        var dbPersons = await repo.GetByQueryListAsync(query);
 
         // Assert
         Assert.All(dbPersons,
@@ -63,7 +63,7 @@ public class RepoCommandDtoGetQueryListTests(DbFixture dbFixture)
         };
 
         // Action
-        var dbPersons = await repo.GetByQueryAsync(query);
+        var dbPersons = await repo.GetByQueryListAsync(query);
 
         // Assert
         Assert.All(dbPersons,

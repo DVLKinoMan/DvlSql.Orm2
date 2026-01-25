@@ -10,7 +10,7 @@ public class QueryDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context, IOrm
 {
     protected readonly DvlSqlDbContext Context = context;
 
-    public async Task<List<TDto>> GetByQueryAsync(DvlQueryList query)
+    public async Task<List<TDto>> GetByQueryListAsync(DvlQueryList query)
     {
         var binaryExp = query.Filter.Accept(ormFilterVisitor);
 
@@ -102,6 +102,11 @@ public class QueryDtoRepositoryBase<TDto, TEntity, TId>(
             };
     }
 
+    public Task<TDto> GetByQueryIdAsync(DvlQueryById<TId> query)
+    {
+        throw new NotImplementedException();
+    }
+
     public async Task<List<TDto?>> GetByIdsAsync(IEnumerable<TId> ids, bool withIncludes = false)
     {
         var dbSet = Context.GetDbSet<TEntity>();
@@ -133,6 +138,11 @@ public class QueryDtoRepositoryBase<TDto, TEntity, TId>(
 
         throw new InvalidOperationException(
             $"Dto {dtoType.Name} does not implement {typeof(IQueryIncludable<>)}");
+    }
+
+    public Task<List<TDto?>> GetByQueryIdsAsync(DvlQueryByIds<TId> query)
+    {
+        throw new NotImplementedException();
     }
 
     public async Task<TDto?> GetByIdOrDefaultAsync(TId id, bool withIncludes = false)

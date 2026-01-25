@@ -16,8 +16,11 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
         return await dbSet.Add(entity).ExecuteAsync();
     }
 
-    public Task<List<object>> AddAsync(DvlCommand<TEntity> command)
+    public async Task<List<object>> AddAsync(DvlCommand<TEntity> command)
     {
+        if (command.Includes.Count == 0)
+            await AddAsync(command.Entity);
+        
         throw new NotImplementedException();
     }
 
@@ -36,8 +39,11 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
         return await dbSet.AddRange(entities).ExecuteAsync();
     }
 
-    public Task<List<object>> AddRangeAsync(DvlRangeCommand<TEntity> command)
+    public async Task<List<object>> AddRangeAsync(DvlRangeCommand<TEntity> command)
     {
+        if (command.Includes.Count == 0)
+            await AddRangeAsync(command.Entities);
+        
         throw new NotImplementedException();
     }
 
@@ -56,8 +62,11 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
         return await dbSet.Update(entity).ExecuteAsync();
     }
 
-    public Task<List<object>> UpdateAsync(DvlCommand<TEntity> command)
+    public async Task<List<object>> UpdateAsync(DvlCommand<TEntity> command)
     {
+        if (command.Includes.Count == 0)
+            await UpdateAsync(command.Entity);
+        
         throw new NotImplementedException();
     }
 
@@ -68,8 +77,11 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
         return await dbSet.UpdateRange(entities).ExecuteAsync();
     }
 
-    public Task<List<object>> UpdateRangeAsync(DvlRangeCommand<TEntity> command)
+    public async Task<List<object>> UpdateRangeAsync(DvlRangeCommand<TEntity> command)
     {
+        if (command.Includes.Count == 0)
+            await UpdateRangeAsync(command.Entities);
+        
         throw new NotImplementedException();
     }
 
@@ -80,8 +92,11 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
         return await dbSet.Remove(entity).ExecuteAsync();
     }
 
-    public Task<List<object>> RemoveAsync(DvlCommand<TEntity> command)
+    public async Task<List<object>> RemoveAsync(DvlCommand<TEntity> command)
     {
+        if (command.Includes.Count == 0)
+            await RemoveAsync(command.Entity);
+        
         throw new NotImplementedException();
     }
 
@@ -92,8 +107,11 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
         return await dbSet.RemoveRange(entities).ExecuteAsync();
     }
 
-    public Task<List<object>> RemoveRangeAsync(DvlRangeCommand<TEntity> command)
+    public async Task<List<object>> RemoveRangeAsync(DvlRangeCommand<TEntity> command)
     {
+        if (command.Includes.Count == 0)
+            await RemoveRangeAsync(command.Entities);
+        
         throw new NotImplementedException();
     }
 

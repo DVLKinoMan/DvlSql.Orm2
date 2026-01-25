@@ -10,7 +10,7 @@ public class QueryDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context, IOrm
 {
     protected readonly DvlSqlDbContext Context = context;
 
-    public async Task<List<TDto>> GetByQueryAsync(DvlQueryList query)
+    public async Task<List<TDto>> GetByQueryListAsync(DvlQueryList query)
     {
         var binaryExp = query.Filter.Accept(ormFilterVisitor);
 
