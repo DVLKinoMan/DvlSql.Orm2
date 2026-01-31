@@ -10,14 +10,14 @@ public class DvlControllerDtoBase<TDto, TEntity, TId>(
     where TEntity : DvlSqlEntityBase<TId>
 {
     [HttpPost("Get/ById")]
-    public async Task<IActionResult> GetByIdAsync([FromBody] DvlQueryById<TId> query)
+    public async Task<IActionResult> GetByIdAsync([FromBody] DvlQueryDtoById<TId> query)
     {
         var entity = await repository.GetByQueryIdAsync(query);
         return Ok(entity);
     }
 
     [HttpPost("Get/ByIds")]
-    public async Task<IActionResult> GetByIdsAsync([FromBody] DvlQueryByIds<TId> query)
+    public async Task<IActionResult> GetByIdsAsync([FromBody] DvlQueryDtoByIds<TId> query)
     {
         var entities = await repository.GetByQueryIdsAsync(query);
         return Ok(entities);
@@ -65,7 +65,7 @@ public class DvlControllerDtoBase<TDto, TEntity, TId>(
         return Ok();
     }
 
-    [HttpPut("Remove/Range")]
+    [HttpDelete("Remove/Range")]
     public async Task<IActionResult> DeleteRangeAsync([FromBody] DvlRangeCommandDto<TDto, TEntity> command)
     {
         await repository.RemoveRangeAsync(command);

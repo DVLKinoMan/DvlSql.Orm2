@@ -102,9 +102,9 @@ public class QueryDtoRepositoryBase<TDto, TEntity, TId>(
             };
     }
 
-    public Task<TDto> GetByQueryIdAsync(DvlQueryById<TId> query)
+    public async Task<TDto> GetByQueryIdAsync(DvlQueryDtoById<TId> query)
     {
-        throw new NotImplementedException();
+        return await GetByIdAsync(query.Id, true);
     }
 
     public async Task<List<TDto?>> GetByIdsAsync(IEnumerable<TId> ids, bool withIncludes = false)
@@ -140,9 +140,9 @@ public class QueryDtoRepositoryBase<TDto, TEntity, TId>(
             $"Dto {dtoType.Name} does not implement {typeof(IQueryIncludable<>)}");
     }
 
-    public Task<List<TDto?>> GetByQueryIdsAsync(DvlQueryByIds<TId> query)
+    public async Task<List<TDto?>> GetByQueryIdsAsync(DvlQueryDtoByIds<TId> query)
     {
-        throw new NotImplementedException();
+        return await GetByIdsAsync(query.Ids, true);
     }
 
     public async Task<TDto?> GetByIdOrDefaultAsync(TId id, bool withIncludes = false)
