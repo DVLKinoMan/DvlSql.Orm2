@@ -1,0 +1,6 @@
+@DvlSql.Orm.SqlServer.Api.TestApi_HostAddress = http://localhost:5140
+
+GET {{DvlSql.Orm.SqlServer.Api.TestApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
