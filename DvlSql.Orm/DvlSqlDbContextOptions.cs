@@ -1,12 +1,29 @@
-﻿namespace DvlSql.Orm;
+﻿using System.ComponentModel.DataAnnotations;
 
-public class DvlSqlDbContextOptions(string connString)
+namespace DvlSql.Orm;
+
+public class DvlSqlDbContextOptions
 {
-    public string ConnectionString { get; } = connString;
+    public DvlSqlDbContextOptions(string connString)
+    {
+        ConnectionString = connString;
+    }
+
+    public DvlSqlDbContextOptions()
+    {
+    }
+
+    [Required]
+    public string ConnectionString { get; set; } = null!;
     public string? PrimaryKeyPattern { get; set; }
     public string? ForeignKeyPattern { get; set; }
     public string? ForeignKeyTypeReplacer { get; set; }
     public bool BracketsForNames { get; set; }
+
+    /// <summary>
+    /// Add to your configuration with this section name to read it
+    /// </summary>
+    public static string SectionName => "DvlContextOptions";
 }
 
 public class DvlSqlDbContextOptions<TContext>(string connString)
