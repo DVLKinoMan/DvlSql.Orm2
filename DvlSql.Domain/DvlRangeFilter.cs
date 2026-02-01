@@ -70,6 +70,10 @@ public class DvlRangeFilter<TValue> : DvlFilter
         string includingEndsName =
             options.PropertyNamingPolicy?.ConvertName(nameof(IncludingEnds)) ?? nameof(IncludingEnds);
         writer.WriteBoolean(includingEndsName, IncludingEnds);
+
+        string propertyPathName =
+            options.PropertyNamingPolicy?.ConvertName(nameof(PropertyPath)) ?? nameof(PropertyPath);
+        writer.WriteString(propertyPathName, PropertyPath);
     }
 
     public static DvlRangeFilter<TValue> ReadJson(
@@ -79,14 +83,17 @@ public class DvlRangeFilter<TValue> : DvlFilter
         return new DvlRangeFilter<TValue>
         {
             Exact = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(Exact)) ?? nameof(Exact))
-                .Deserialize<TValue>(options),
+                .Deserialize<TValue?>(options),
             Start = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(Start)) ?? nameof(Start))
-                .Deserialize<TValue>(options),
+                .Deserialize<TValue?>(options),
             End = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(End)) ?? nameof(End))
-                .Deserialize<TValue>(options),
+                .Deserialize<TValue?>(options),
             IncludingEnds = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(IncludingEnds)) ??
                                              nameof(IncludingEnds))
                 .Deserialize<bool>(options),
+            PropertyPath = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(PropertyPath)) ??
+                                            nameof(PropertyPath))
+                .Deserialize<string>(options)!,
         };
     }
 }

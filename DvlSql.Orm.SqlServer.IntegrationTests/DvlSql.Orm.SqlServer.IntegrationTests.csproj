@@ -12,6 +12,7 @@
     <ItemGroup>
         <PackageReference Include="AutoFixture" Version="5.0.0-preview0012" />
         <PackageReference Include="coverlet.collector" Version="6.0.0"/>
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.23" />
         <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.1" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0"/>
         <PackageReference Include="xunit" Version="2.5.3"/>
@@ -25,6 +26,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\DvlSql.Domain\DvlSql.Domain.csproj" />
+      <ProjectReference Include="..\DvlSql.Orm.SqlServer.Api\DvlSql.Orm.SqlServer.Api.csproj" />
       <ProjectReference Include="..\DvlSql.Orm.SqlServer\DvlSql.Orm.SqlServer.csproj" />
     </ItemGroup>
 

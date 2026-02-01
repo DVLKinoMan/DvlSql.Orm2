@@ -34,6 +34,10 @@ public class DvlExactMatchFilter<TValue> : DvlFilter
         var name = options.PropertyNamingPolicy?.ConvertName(nameof(Exact)) ?? nameof(Exact);
         writer.WritePropertyName(name);
         JsonSerializer.Serialize(writer, Exact, options);
+        
+        string propertyPathName =
+            options.PropertyNamingPolicy?.ConvertName(nameof(PropertyPath)) ?? nameof(PropertyPath);
+        writer.WriteString(propertyPathName, PropertyPath);
     }
 
     public static DvlExactMatchFilter<TValue> ReadJson(
@@ -43,7 +47,10 @@ public class DvlExactMatchFilter<TValue> : DvlFilter
         return new DvlExactMatchFilter<TValue>
         {
             Exact = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(Exact)) ?? nameof(Exact))
-                .Deserialize<TValue>(options)!
+                .Deserialize<TValue>(options)!,
+            PropertyPath = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(PropertyPath)) ??
+                                            nameof(PropertyPath))
+                .Deserialize<string>(options)!
         };
     }
 }

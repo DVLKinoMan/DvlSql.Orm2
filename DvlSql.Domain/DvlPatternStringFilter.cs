@@ -53,7 +53,10 @@ public class DvlPatternStringFilter : DvlExactMatchFilter<string>
             Pattern = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(Pattern)) ?? nameof(Pattern))
                 .Deserialize<string?>(options),
             Exact = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(Exact)) ?? nameof(Exact))
-                .Deserialize<string?>(options)
+                .Deserialize<string?>(options),
+            PropertyPath = json.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(PropertyPath)) ??
+                    nameof(PropertyPath))
+                .Deserialize<string>(options)!,
         };
     }
 }

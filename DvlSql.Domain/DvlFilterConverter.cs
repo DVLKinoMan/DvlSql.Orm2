@@ -14,7 +14,7 @@ public class DvlFilterConverter : JsonConverter<IDvlFilter>
         var root = doc.RootElement;
 
         var filterType = Enum.Parse<DvlFilterType>(
-            root.GetProperty(nameof(IDvlFilter.FilterType)).GetString()!);
+            root.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(IDvlFilter.FilterType)) ?? nameof(IDvlFilter.FilterType)).GetString()!);
 
         return filterType switch
         {
