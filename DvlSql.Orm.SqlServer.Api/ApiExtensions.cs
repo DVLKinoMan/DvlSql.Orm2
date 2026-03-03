@@ -1,4 +1,5 @@
 ﻿using System.Reflection;
+using System.Text.Json;
 using DvlSql.Domain;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,7 @@ public static class ApiExtensions
             options.JsonSerializerOptions.Converters.Add(
                 new DvlFilterConverter());
             options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+            options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
         });
     }
 

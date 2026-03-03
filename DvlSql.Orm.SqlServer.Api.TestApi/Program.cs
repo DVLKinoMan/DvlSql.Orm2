@@ -9,7 +9,18 @@ var builder = WebApplication.CreateBuilder(args);
 //     : "Server=xxxxxxxxxxxxxxx\\LOCALHOST;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true;Integrated Security=True;";
 
 // Add services to the container.
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+// Learn more abou
+
+// 1. Add CORS service
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:5162")  // Your frontend origin
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 builder.Services.AddDvlApiExtensions<DbContext>(builder.Configuration)
 //typeof(PersonCommandDto).Assembly);
@@ -23,6 +34,8 @@ builder.Services.AddDvlApiExtensions<DbContext>(builder.Configuration)
     });
 
 var app = builder.Build();
+
+app.UseCors("AllowFrontend");
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
