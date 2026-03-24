@@ -154,7 +154,7 @@ internal class DbSetCacheAddable<TEntity> : IAddable<TEntity>, IIncludeExecutabl
         {
             result = [];
             foreach (var executable in GetExecutableCollection(
-                         EnumerableHelpers.ConvertToObjectList(InsertExpressionBuilder.Values),
+                         System.Exts.Extensions.ConvertToObjectList(InsertExpressionBuilder.Values),
                          TypeHelpers.GetRealType(typeof(TEntity)),
                          Includes.Values.Where(
                              inc => inc is { IsRoot: true, PreviousInclude: null }).ToList(),
@@ -241,7 +241,7 @@ internal class DbSetCacheAddable<TEntity> : IAddable<TEntity>, IIncludeExecutabl
                      var needToAddObjects = objects
                          .SelectMany(obj =>
                              inc.PropertyInfo.GetValue(obj) is IEnumerable enumerable
-                                 ? EnumerableHelpers.ConvertToConcrete(enumerable,
+                                 ? System.Exts.Extensions.ConvertToConcrete(enumerable,
                                      en => (Value: (object?)en, PrimaryKey: primaryKeyProp.GetValue(en),
                                          ForeignKey: typePrimaryKeyProp.GetValue(obj)))
                                  : [(null, null, null)])

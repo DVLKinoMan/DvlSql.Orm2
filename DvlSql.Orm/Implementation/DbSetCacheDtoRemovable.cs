@@ -38,7 +38,7 @@ internal class DbSetCacheDtoRemovable<TDto, T>(
                                    .ToListAsync<TDto>(timeout, token: cancellationToken)
                                ?? throw new InvalidOperationException("Values have not been found");
 
-            DeleteExpressionBuilder.SetDtoValues(EnumerableHelpers.ConvertToObjectList(valuesFromDb));
+            DeleteExpressionBuilder.SetDtoValues(System.Exts.Extensions.ConvertToObjectList(valuesFromDb));
         }
 
         var (connection, needToCommit) = dvlSqlConnection is null
@@ -90,7 +90,7 @@ internal class DbSetCacheDtoRemovable<TDto, T>(
                      var needToDeleteObjects = objects
                          .SelectMany(obj =>
                              dtoProp.GetValue(obj) is IEnumerable enumerable
-                                 ? EnumerableHelpers.ConvertToConcrete(enumerable,
+                                 ? System.Exts.Extensions.ConvertToConcrete(enumerable,
                                      en => (Value: (object?)en, PrimaryKey: dtoPrimaryKeyProp.GetValue(en)))
                                  : [(null, null)])
                          .Where(sel => sel.Value is not null)
@@ -114,7 +114,7 @@ internal class DbSetCacheDtoRemovable<TDto, T>(
                 DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options, null, null, null
             ]);
         var instance = Activator.CreateInstance(typeof(RemoveDtoRangeExecutor<,>).MakeGenericType(dtoType, entityType),
-            [EnumerableHelpers.ConvertToConcreteList(objects, dtoType), cacheRemovable, afterAction]);
+            [System.Exts.Extensions.ConvertToConcreteList(objects, dtoType), cacheRemovable, afterAction]);
 
         yield return (instance as IAddRemoveExecutable)!;
 

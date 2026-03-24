@@ -161,7 +161,7 @@ internal class DbSetCacheDtoAddable<TDto, T> : IIncludeExecutable<T>
                      var needToAddObjects = dtoObjects
                          .SelectMany(obj =>
                              dtoProp.GetValue(obj) is IEnumerable enumerable
-                                 ? EnumerableHelpers.ConvertToConcrete(enumerable,
+                                 ? System.Exts.Extensions.ConvertToConcrete(enumerable,
                                      en => (Value: (object?)en, PrimaryKey: dtoPrimaryKeyProp.GetValue(en),
                                          ForeignKey: dtoTypePrimaryKeyProp.GetValue(obj)))
                                  : [(null, null, null)])

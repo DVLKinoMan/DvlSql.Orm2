@@ -158,11 +158,11 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                 if (newPropValue is null && oldPropValue is IEnumerable enumerableNotNullOldValue)
                 {
                     if (prop.GetAttribute<RemoveCascadeAttribute>() is not null)
-                        removeRangeObjects.AddRange(EnumerableHelpers.ConvertToIEnumerable(enumerableNotNullOldValue));
+                        removeRangeObjects.AddRange(System.Exts.Extensions.ConvertToIEnumerable(enumerableNotNullOldValue));
                 }
                 else if (oldPropValue is null && newPropValue is IEnumerable notNullNewValues)
                 {
-                    var enumerableObjList = EnumerableHelpers.ConvertToObjectList(notNullNewValues);
+                    var enumerableObjList = System.Exts.Extensions.ConvertToObjectList(notNullNewValues);
                     var (addValuesObjList, updateValuesObjList) = enumerableObjList.PartitionByPredicate(obj =>
                         TypeHelpers.IsDefaultTypeValue(dtoPropPrimaryKeyProp.GetValue(obj)));
 
@@ -183,9 +183,9 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                 else if (newPropValue is not null && oldPropValue is not null)
                 {
                     updateRangeNewObjects.AddRange(
-                        EnumerableHelpers.ConvertToIEnumerable((newPropValue as IEnumerable)!));
+                        System.Exts.Extensions.ConvertToIEnumerable((newPropValue as IEnumerable)!));
                     updateRangeOldObjects.AddRange(
-                        EnumerableHelpers.ConvertToIEnumerable((oldPropValue as IEnumerable)!));
+                        System.Exts.Extensions.ConvertToIEnumerable((oldPropValue as IEnumerable)!));
                 }
             }
 
@@ -193,7 +193,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                 yield return (Activator.CreateInstance(
                     typeof(RemoveDtoRangeExecutor<,>).MakeGenericType(dtoPropRealType, propRealType),
                     [
-                        EnumerableHelpers.ConvertToConcreteList(removeRangeObjects, dtoPropRealType), cacheRemovable,
+                        System.Exts.Extensions.ConvertToConcreteList(removeRangeObjects, dtoPropRealType), cacheRemovable,
                         removeAfterAction
                     ]) as IAddRemoveExecutable)!;
 
@@ -201,7 +201,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                 yield return (Activator.CreateInstance(
                     typeof(AddDtoRangeExecutor<,>).MakeGenericType(dtoPropRealType, propRealType),
                     [
-                        EnumerableHelpers.ConvertToConcreteList(addRangeObjects, dtoPropRealType), cacheAddable,
+                        System.Exts.Extensions.ConvertToConcreteList(addRangeObjects, dtoPropRealType), cacheAddable,
                         addAfterAction
                     ]) as IAddRemoveExecutable)!;
 
@@ -210,8 +210,8 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                 var ctor = typeof(UpdateDtoRangeExecutor<,>).MakeGenericType(dtoPropRealType, propRealType)
                     .GetConstructors()[0];
                 yield return (ctor.Invoke([
-                        EnumerableHelpers.ConvertToConcreteList(updateRangeNewObjects, dtoPropRealType),
-                        EnumerableHelpers.ConvertToConcreteList(updateRangeOldObjects, dtoPropRealType),
+                        System.Exts.Extensions.ConvertToConcreteList(updateRangeNewObjects, dtoPropRealType),
+                        System.Exts.Extensions.ConvertToConcreteList(updateRangeOldObjects, dtoPropRealType),
                         cacheUpdatable
                     ]) as //updateAfterAction
                     IAddRemoveExecutable)!;
@@ -321,7 +321,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                 yield return (Activator.CreateInstance(
                     typeof(RemoveDtoRangeExecutor<,>).MakeGenericType(dtoPropRealType, propRealType),
                     [
-                        EnumerableHelpers.ConvertToConcreteList(removeRangeObjects, dtoPropRealType), cacheRemovable,
+                        System.Exts.Extensions.ConvertToConcreteList(removeRangeObjects, dtoPropRealType), cacheRemovable,
                         null
                     ]) as IAddRemoveExecutable)!;
 
@@ -329,7 +329,7 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                 yield return (Activator.CreateInstance(
                     typeof(AddDtoRangeExecutor<,>).MakeGenericType(dtoPropRealType, propRealType),
                     [
-                        EnumerableHelpers.ConvertToConcreteList(addRangeObjects, dtoPropRealType), cacheAddable,
+                        System.Exts.Extensions.ConvertToConcreteList(addRangeObjects, dtoPropRealType), cacheAddable,
                         addAfterAction
                     ]) as IAddRemoveExecutable)!;
 
@@ -337,8 +337,8 @@ internal class DbSetCacheDtoUpdateableBase<TDto, T>(
                 yield return (Activator.CreateInstance(
                         typeof(UpdateDtoRangeExecutor<,>).MakeGenericType(dtoPropRealType, propRealType),
                         [
-                            EnumerableHelpers.ConvertToConcreteList(updateRangeNewObjects, dtoPropRealType),
-                            EnumerableHelpers.ConvertToConcreteList(updateRangeOldObjects, dtoPropRealType),
+                            System.Exts.Extensions.ConvertToConcreteList(updateRangeNewObjects, dtoPropRealType),
+                            System.Exts.Extensions.ConvertToConcreteList(updateRangeOldObjects, dtoPropRealType),
                             cacheUpdatable
                         ]) as //updateAfterAction
                     IAddRemoveExecutable)!;

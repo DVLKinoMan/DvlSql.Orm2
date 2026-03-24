@@ -70,7 +70,7 @@ internal class InsertExpressionBuilder<T>(
     public void VisitIncludeMap(Include include)
     {
         var result = include.PreviousInclude == null
-            ? _dtoMapper.Map(DtoValues!, EnumerableHelpers.ConvertToNullableObjectsList(Values), include.PropertyInfo)
+            ? _dtoMapper.Map(DtoValues!, System.Exts.Extensions.ConvertToNullableObjectsList(Values), include.PropertyInfo)
             : _dtoMapper.Map(_dtoValuesDict[include.PreviousInclude].dtoPropValues,
                 _dtoValuesDict[include.PreviousInclude].entityPropValues,
                 include.PropertyInfo);
@@ -93,7 +93,7 @@ internal class InsertExpressionBuilder<T>(
             throw new InvalidOperationException("_propertyInfos is null or empty.");
 
         var colNames = _propertyInfos.Select(prop => _nameProvider.GetPrimitiveMemberName(prop)).ToArray();
-        var valuesList = EnumerableHelpers.ConvertToObjectList(Values);
+        var valuesList = System.Exts.Extensions.ConvertToObjectList(Values);
         var output = new List<object>();
         int chunks = MaximumParametersAllowed / (colNames.Length + 1) - 1;
 

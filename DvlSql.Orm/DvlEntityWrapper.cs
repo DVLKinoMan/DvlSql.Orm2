@@ -36,11 +36,13 @@ public abstract class DvlEntityWrapper<T>(string memberName) : DvlSqlMemberExpre
     
     public abstract DvlSqlCountExpressionString CountAllExp();
     public abstract DvlSqlCountExpressionString CountExp(Expression<Func<T, string>> selector);
+    public abstract DvlSqlCountExpressionGuid CountExp(Expression<Func<T, Guid>> selector);
     public abstract DvlSqlCountExpressionInt CountExp(Expression<Func<T, int>> selector);
     public abstract DvlSqlCountExpressionLong CountExp(Expression<Func<T, long>> selector);
     public abstract DvlSqlCountExpressionDouble CountExp(Expression<Func<T, double>> selector);
     public abstract DvlSqlCountExpressionDecimal CountExp(Expression<Func<T, decimal>> selector);
     public abstract DvlSqlCountExpressionDateTime CountExp(Expression<Func<T, DateTime>> selector);
+    public abstract DvlSqlCountExpressionGuid CountExp(Expression<Func<T, Guid?>> selector);
     public abstract DvlSqlCountExpressionInt CountExp(Expression<Func<T, int?>> selector);
     public abstract DvlSqlCountExpressionLong CountExp(Expression<Func<T, long?>> selector);
     public abstract DvlSqlCountExpressionDouble CountExp(Expression<Func<T, double?>> selector);
@@ -76,12 +78,14 @@ public abstract class DvlEntityWrapper<T>(string memberName) : DvlSqlMemberExpre
     public abstract DvlSqlMemberExpressionInt MemberExp(Expression<Func<T, int>> selector);
     public abstract DvlSqlMemberExpressionLong MemberExp(Expression<Func<T, long>> selector);
     public abstract DvlSqlMemberExpressionString MemberExp(Expression<Func<T, string>> selector);
+    public abstract DvlSqlMemberExpressionGuid MemberExp(Expression<Func<T, Guid>> selector);
     public abstract DvlSqlMemberExpressionDouble MemberExp(Expression<Func<T, double>> selector);
     public abstract DvlSqlMemberExpressionBool MemberExp(Expression<Func<T, bool>> selector);
     public abstract DvlSqlMemberExpressionByte MemberExp(Expression<Func<T, byte>> selector);
     public abstract DvlSqlMemberExpressionDateTime MemberExp(Expression<Func<T, DateTime>> selector);
 
     public abstract DvlSqlMemberExpressionInt MemberExp(Expression<Func<T, int?>> selector);
+    public abstract DvlSqlMemberExpressionGuid MemberExp(Expression<Func<T, Guid?>> selector);
     public abstract DvlSqlMemberExpressionLong MemberExp(Expression<Func<T, long?>> selector);
     public abstract DvlSqlMemberExpressionDouble MemberExp(Expression<Func<T, double?>> selector);
     public abstract DvlSqlMemberExpressionBool MemberExp(Expression<Func<T, bool?>> selector);
@@ -331,6 +335,11 @@ internal class DvlEntityWrapperInternal<T>(INameProvider nameProvider, Guid iden
         return ExpressionHelpers.MaxExpDateTime(_nameProvider.GetName(this, selector));
     }
 
+    public override DvlSqlCountExpressionGuid CountExp(Expression<Func<T, Guid>> selector)
+    {
+        return ExpressionHelpers.CountExpGuid(_nameProvider.GetName(this, selector));
+    }
+    
     public override DvlSqlCountExpressionInt CountExp(Expression<Func<T, int>> selector)
     {
         return ExpressionHelpers.CountExpInt(_nameProvider.GetName(this, selector));
@@ -354,6 +363,11 @@ internal class DvlEntityWrapperInternal<T>(INameProvider nameProvider, Guid iden
     public override DvlSqlCountExpressionDateTime CountExp(Expression<Func<T, DateTime>> selector)
     {
         return ExpressionHelpers.CountExpDateTime(_nameProvider.GetName(this, selector));
+    }
+
+    public override DvlSqlCountExpressionGuid CountExp(Expression<Func<T, Guid?>> selector)
+    {
+        return ExpressionHelpers.CountExpGuid(_nameProvider.GetName(this, selector));
     }
 
     public override DvlSqlCountExpressionInt CountExp(Expression<Func<T, int?>> selector)
@@ -398,6 +412,11 @@ internal class DvlEntityWrapperInternal<T>(INameProvider nameProvider, Guid iden
         return ExpressionHelpers.MemberExpString(_nameProvider.GetName(this, selector));
     }
 
+    public override DvlSqlMemberExpressionGuid MemberExp(Expression<Func<T, Guid>> selector)
+    {
+        return ExpressionHelpers.MemberExpGuid(_nameProvider.GetName(this, selector));
+    }
+
     public override DvlSqlMemberExpressionDouble MemberExp(Expression<Func<T, double>> selector)
     {
         return ExpressionHelpers.MemberExpDouble(_nameProvider.GetName(this, selector));
@@ -416,6 +435,11 @@ internal class DvlEntityWrapperInternal<T>(INameProvider nameProvider, Guid iden
     public override DvlSqlMemberExpressionDateTime MemberExp(Expression<Func<T, DateTime>> selector)
     {
         return ExpressionHelpers.MemberExpDateTime(_nameProvider.GetName(this, selector));
+    }
+
+    public override DvlSqlMemberExpressionGuid MemberExp(Expression<Func<T, Guid?>> selector)
+    {
+        return ExpressionHelpers.MemberExpGuid(_nameProvider.GetName(this, selector));
     }
 
     public override DvlSqlMemberExpressionInt MemberExp(Expression<Func<T, int?>> selector)

@@ -42,7 +42,7 @@ internal partial class DbSetCache<TEntity>
     {
         var (includes, otherIncludes) = Includes.Values.PartitionByPredicate(v => v is { IsRoot: true, Depth: 0 });
 
-        var resultIncludes = EnumerableHelpers.Concat(AddSelectsWithIncludes(result1, includes),
+        var resultIncludes = System.Exts.Extensions.Concat(AddSelectsWithIncludes(result1, includes),
             AddSelectsWithIncludes(result2, includes)).ToArray();
         var collectionIncludes = otherIncludes.Where(inc => inc is { IsRoot: true, Depth: > 0 })
             // .GetEntityIncludes(
@@ -59,7 +59,7 @@ internal partial class DbSetCache<TEntity>
         DvlSqlMemberExpression<TResult3> result3)
     {
         var (includes, otherIncludes) = Includes.Values.PartitionByPredicate(v => v is { IsRoot: true, Depth: 0 });
-        var resultIncludes = EnumerableHelpers.Concat(AddSelectsWithIncludes(result1, includes),
+        var resultIncludes = System.Exts.Extensions.Concat(AddSelectsWithIncludes(result1, includes),
             AddSelectsWithIncludes(result2, includes),
             AddSelectsWithIncludes(result3, includes)).ToArray();
         var collectionIncludes = otherIncludes.Where(inc => inc is { IsRoot: true, Depth: > 0 })
@@ -80,7 +80,7 @@ internal partial class DbSetCache<TEntity>
     {
         var (includes, otherIncludes) = Includes.Values.PartitionByPredicate(v => v is { IsRoot: true, Depth: 0 });
 
-        var resultIncludes = EnumerableHelpers.Concat(AddSelectsWithIncludes(result1, includes),
+        var resultIncludes = System.Exts.Extensions.Concat(AddSelectsWithIncludes(result1, includes),
             AddSelectsWithIncludes(result2, includes),
             AddSelectsWithIncludes(result3, includes),
             AddSelectsWithIncludes(result4, includes)).ToArray();
@@ -105,7 +105,7 @@ internal partial class DbSetCache<TEntity>
     {
         var (includes, otherIncludes) = Includes.Values.PartitionByPredicate(v => v is { IsRoot: true, Depth: 0 });
 
-        var resultIncludes = EnumerableHelpers.Concat(AddSelectsWithIncludes(result1, includes),
+        var resultIncludes = System.Exts.Extensions.Concat(AddSelectsWithIncludes(result1, includes),
             AddSelectsWithIncludes(result2, includes),
             AddSelectsWithIncludes(result3, includes),
             AddSelectsWithIncludes(result4, includes),

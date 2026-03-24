@@ -150,7 +150,7 @@ internal class DbSetCacheRemovable<TEntity> : IIncludeExecutable<TEntity>, IRemo
         {
             result = [];
             foreach (var executable in GetExecutableCollection(
-                         EnumerableHelpers.ConvertToObjectList(DeleteExpressionBuilder.Values),
+                         System.Exts.Extensions.ConvertToObjectList(DeleteExpressionBuilder.Values),
                          TypeHelpers.GetRealType(typeof(TEntity)),
                          includes))
                 result.AddRange(await executable.ExecuteAsync(connection, timeout, cancellationToken));
@@ -211,7 +211,7 @@ internal class DbSetCacheRemovable<TEntity> : IIncludeExecutable<TEntity>, IRemo
                      var needToDeleteObjects = objects
                          .SelectMany(obj =>
                              inc.PropertyInfo.GetValue(obj) is IEnumerable enumerable
-                                 ? EnumerableHelpers.ConvertToConcrete(enumerable,
+                                 ? System.Exts.Extensions.ConvertToConcrete(enumerable,
                                      en => (Value: (object?)en, PrimaryKey: primaryKeyProp.GetValue(en)))
                                  : [(null, null)])
                          .Where(sel => sel.Value is not null)
@@ -234,7 +234,7 @@ internal class DbSetCacheRemovable<TEntity> : IIncludeExecutable<TEntity>, IRemo
                 DvlSql, DvlSqlCache, NameProvider, DtoMapper, Options, null, null, type == typeof(TEntity) ? DeleteExpressionBuilder : null
             ]);
         var instance = Activator.CreateInstance(typeof(RemoveRangeExecutor<>).MakeGenericType(type),
-            [EnumerableHelpers.ConvertToConcreteList(objects, type), cacheRemovable, afterAction]);
+            [System.Exts.Extensions.ConvertToConcreteList(objects, type), cacheRemovable, afterAction]);
 
         yield return (instance as IAddRemoveExecutable)!;
 

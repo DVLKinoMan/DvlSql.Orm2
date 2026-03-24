@@ -6,6 +6,9 @@ public interface IGroupablePrimitive<T> where T : DvlSqlEntityBase
 {
     // IGroupingPrimitive<T> GroupBy<TKey>(DvlSqlMemberExpression<TKey> member);
 
+    IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<Guid> member,
+        out DvlSqlGroupByMemberExpressionGuid groupMemberExpression);
+    
     IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<int> member,
         out DvlSqlGroupByMemberExpressionInt groupMemberExpression);
 
@@ -26,6 +29,9 @@ public interface IGroupablePrimitive<T> where T : DvlSqlEntityBase
 
     IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<DateTime> member,
         out DvlSqlGroupByMemberExpressionDateTime groupMemberExpression);
+
+    IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<Guid?> member,
+        out DvlSqlGroupByMemberExpressionGuid groupMemberExpression);
 
     IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<int?> member,
         out DvlSqlGroupByMemberExpressionInt groupMemberExpression);

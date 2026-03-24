@@ -98,6 +98,7 @@ public class QueryDtoRepositoryBase<TDto, TEntity, TId>(
                 int intId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionInt)! == intId,
                 string stringId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionString)! == stringId,
                 long longId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionLong)! == longId,
+                Guid guidId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionGuid)! == guidId,
                 _ => throw new NotImplementedException()
             };
     }
@@ -183,6 +184,7 @@ public class QueryDtoRepositoryBase<TDto, TEntity, TId>(
                 int intId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionInt)! == intId,
                 string stringId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionString)! == stringId,
                 long longId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionLong)! == longId,
+                Guid guidId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionGuid)! == guidId,
                 _ => throw new NotImplementedException()
             };
     }
@@ -201,6 +203,7 @@ public class QueryDtoRepositoryBase<TDto, TEntity, TId>(
                 int intId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionInt)! == intId,
                 string stringId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionString)! == stringId,
                 long longId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionLong)! == longId,
+                Guid guidId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionGuid)! == guidId,
                 _ => throw new NotImplementedException()
             };
     }
@@ -230,6 +233,7 @@ public class QueryDtoRepositoryBase<TDto, TEntity, TId>(
                 int intId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionInt)! == intId,
                 string stringId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionString)! == stringId,
                 long longId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionLong)! == longId,
+                Guid guidId => (entityWrapper.MemberExp(s => s.Id) as DvlSqlMemberExpressionGuid)! == guidId,
                 _ => throw new NotImplementedException()
             };
     }

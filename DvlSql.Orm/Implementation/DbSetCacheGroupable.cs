@@ -7,6 +7,15 @@ namespace DvlSql.Orm.Implementation;
 
 internal partial class DbSetCache<TEntity>
 {
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<Guid> member,
+        out DvlSqlGroupByMemberExpressionGuid groupMemberExpression)
+    {
+        FullSelectExpressionBuilder.AddGroupBy(member);
+        groupMemberExpression = new(member.MemberName);
+
+        return this;
+    }
+    
     public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<int> member,
         out DvlSqlGroupByMemberExpressionInt groupMemberExpression)
     {
@@ -63,6 +72,15 @@ internal partial class DbSetCache<TEntity>
 
     public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<DateTime> member,
         out DvlSqlGroupByMemberExpressionDateTime groupMemberExpression)
+    {
+        FullSelectExpressionBuilder.AddGroupBy(member);
+        groupMemberExpression = new(member.MemberName);
+
+        return this;
+    }
+    
+    public override IGroupingPrimitive<TEntity> GroupBy(DvlSqlMemberExpression<Guid?> member,
+        out DvlSqlGroupByMemberExpressionGuid groupMemberExpression)
     {
         FullSelectExpressionBuilder.AddGroupBy(member);
         groupMemberExpression = new(member.MemberName);

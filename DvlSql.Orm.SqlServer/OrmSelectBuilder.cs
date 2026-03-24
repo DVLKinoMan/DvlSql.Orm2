@@ -111,6 +111,8 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
         {
             int intValue => ExpressionHelpers.MemberExpInt(_nameProvider.GetName(entityWrapper,
                 _filterProps[filter])) == intValue,
+            Guid guidValue => ExpressionHelpers.MemberExpGuid(_nameProvider.GetName(entityWrapper,
+                _filterProps[filter])) == guidValue,
             string stringValue => ExpressionHelpers.MemberExpString(_nameProvider.GetName(entityWrapper,
                 _filterProps[filter])) == stringValue,
             long longValue => ExpressionHelpers.MemberExpLong(_nameProvider.GetName(entityWrapper,
@@ -156,6 +158,8 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
             {
                 int intValue => ExpressionHelpers.MemberExpInt(_nameProvider.GetName(entityWrapper,
                     _filterProps[filter])) == intValue,
+                Guid guidValue => ExpressionHelpers.MemberExpGuid(_nameProvider.GetName(entityWrapper,
+                    _filterProps[filter])) == guidValue,
                 long longValue => ExpressionHelpers.MemberExpLong(_nameProvider.GetName(entityWrapper,
                     _filterProps[filter])) == longValue,
                 double doubleValue => ExpressionHelpers.MemberExpDouble(_nameProvider.GetName(entityWrapper,

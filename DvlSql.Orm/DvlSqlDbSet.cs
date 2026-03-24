@@ -180,6 +180,9 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
 
     public abstract List<Include> GetRootIncludes();
 
+    public abstract IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<Guid> member,
+        out DvlSqlGroupByMemberExpressionGuid groupMemberExpression);
+    
     public abstract IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<int> member,
         out DvlSqlGroupByMemberExpressionInt groupMemberExpression);
 
@@ -201,6 +204,9 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
     public abstract IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<DateTime> member,
         out DvlSqlGroupByMemberExpressionDateTime groupMemberExpression);
 
+    public abstract IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<Guid?> member,
+        out DvlSqlGroupByMemberExpressionGuid groupMemberExpression);
+    
     public abstract IGroupingPrimitive<T> GroupBy(DvlSqlMemberExpression<int?> member,
         out DvlSqlGroupByMemberExpressionInt groupMemberExpression);
 
