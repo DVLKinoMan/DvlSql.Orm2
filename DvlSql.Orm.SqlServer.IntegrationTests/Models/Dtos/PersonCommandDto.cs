@@ -5,6 +5,7 @@ public class PersonCommandDto : DvlCommandDtoBase<Person>
     public int Id { get; set; }
     public string Name { get; set; }
     public int Age { get; set; }
+    public Guid? PersonDetailId { get; set; }
     public int? AddressId { get; set; }
     public int? CountryId { get; set; }
     public AddressCommandDto? Address { get; set; }

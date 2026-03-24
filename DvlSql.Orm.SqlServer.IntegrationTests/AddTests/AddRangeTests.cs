@@ -622,6 +622,7 @@ public class AddRangeTests(DbFixture dbFixture)
                 .Without(p => p.Id)
                 .Without(p => p.CountryId)
                 .Without(p => p.AddressId)
+                .Without(p => p.PersonDetailId)
                 .Create(),
             _fixture.Build<Person>()
                 .With(p => p.PhoneNumbers, phoneNumbers2)
@@ -629,6 +630,7 @@ public class AddRangeTests(DbFixture dbFixture)
                 .Without(p => p.Id)
                 .Without(p => p.CountryId)
                 .Without(p => p.AddressId)
+                .Without(p => p.PersonDetailId)
                 .Create(),
             _fixture.Build<Person>()
                 .With(p => p.PhoneNumbers, phoneNumbers3)
@@ -636,6 +638,7 @@ public class AddRangeTests(DbFixture dbFixture)
                 .Without(p => p.Id)
                 .Without(p => p.CountryId)
                 .Without(p => p.AddressId)
+                .Without(p => p.PersonDetailId)
                 .Create(),
         ];
 
