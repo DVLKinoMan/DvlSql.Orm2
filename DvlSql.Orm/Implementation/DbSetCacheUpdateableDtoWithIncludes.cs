@@ -25,13 +25,13 @@ internal class DbSetCacheUpdateableDtoWithIncludes<TDto, T>(
         return this;
     }
 
-    public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = default,
+    public async Task<List<object>> ExecuteAsync(IDvlSql? dvlSql = null, int? timeout = default,
         CancellationToken cancellationToken = default)
     {
         bool needToCommit = false;
-        if (dvlSqlConnection == null)
+        if (dvlSql == null)
         {
-            dvlSqlConnection = await DvlSql.BeginTransactionAsync(cancellationToken);
+            dvlSql = await DvlSql.BeginTransactionAsync(cancellationToken);
             needToCommit = true;
         }
 
@@ -39,17 +39,15 @@ internal class DbSetCacheUpdateableDtoWithIncludes<TDto, T>(
         try
         {
             foreach (var executable in GetExecutableIncludes(_newValues, _oldValues, _includes))
-                result.AddRange(await executable.ExecuteAsync(dvlSqlConnection, timeout, cancellationToken));
+                result.AddRange(await executable.ExecuteAsync(dvlSql, timeout, cancellationToken));
 
             if (needToCommit)
-                await DvlSql.SetConnection(dvlSqlConnection)
-                    .CommitAsync(cancellationToken);
+                await dvlSql.CommitAsync(cancellationToken);
         }
         catch
         {
             if (needToCommit)
-                await DvlSql.SetConnection(dvlSqlConnection)
-                    .RollbackAsync(cancellationToken);
+                await dvlSql.RollbackAsync(cancellationToken);
 
             throw;
         }

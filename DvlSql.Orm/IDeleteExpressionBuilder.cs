@@ -26,7 +26,7 @@ public interface IDeleteExpressionBuilder<T> : IDisposable
     void SetValues(List<T> values);
     void SetDtoValues(List<object> values);
 
-    Task<List<object>> ExecuteAsync(IDvlSqlConnection connection,
+    Task<List<object>> ExecuteAsync(IDvlSql connection,
         int? timeout = default,
         CancellationToken cancellationToken = default);
 }

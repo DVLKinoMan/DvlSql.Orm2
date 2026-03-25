@@ -7,9 +7,9 @@ internal class AddRangeExecutor<T>(IEnumerable<T> values, IAddable<T> addable, A
     private IAddable<T> Addable { get; } = addable;
     private Action<List<object>>? AfterAction { get; } = afterAction;
 
-    public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = default, CancellationToken cancellationToken = default)
+    public async Task<List<object>> ExecuteAsync(IDvlSql? dvlSql = null, int? timeout = default, CancellationToken cancellationToken = default)
     {
-        var result = await Addable.AddRange(Values).ExecuteAsync(dvlSqlConnection, timeout, cancellationToken);
+        var result = await Addable.AddRange(Values).ExecuteAsync(dvlSql, timeout, cancellationToken);
         AfterAction?.Invoke(result);
         return result;
     }

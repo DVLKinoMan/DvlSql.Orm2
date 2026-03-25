@@ -116,14 +116,14 @@ internal class DeleteExpressionBuilder<T>(
     /// <param name="timeout"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<List<object>> ExecuteAsync(IDvlSqlConnection connection,
+    public async Task<List<object>> ExecuteAsync(IDvlSql connection,
         int? timeout = default,
         CancellationToken cancellationToken = default)
     {
         if (WhereExpression is DvlSqlBinaryEmptyExpression)
             return [];
 
-        return await _dvlSql.SetConnection(connection)
+        return await connection
             .DeleteFrom(FromExp(_dvlSqlCache.GetTableName<T>(),
                 entityWrapper is not null ? _nameProvider.GetName(entityWrapper) : _dvlSqlCache.GetTableName(typeof(T))))
             .Output(AsList(r => r[nameProvider.GetPrimitiveMemberName(_primaryKeyProp)]),

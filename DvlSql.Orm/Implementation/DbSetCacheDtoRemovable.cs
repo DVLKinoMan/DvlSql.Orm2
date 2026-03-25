@@ -27,7 +27,7 @@ internal class DbSetCacheDtoRemovable<TDto, T>(
                                                                                  options,
                                                                                  dvlEntityWrapper);
 
-    public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = null,
+    public async Task<List<object>> ExecuteAsync(IDvlSql? dvlSql = null, int? timeout = null,
         CancellationToken cancellationToken = default)
     {
         var includes = includable?.GetRootIncludes();
@@ -41,9 +41,9 @@ internal class DbSetCacheDtoRemovable<TDto, T>(
             DeleteExpressionBuilder.SetDtoValues(System.Exts.Extensions.ConvertToObjectList(valuesFromDb));
         }
 
-        var (connection, needToCommit) = dvlSqlConnection is null
+        var (connection, needToCommit) = dvlSql is null
             ? (await DvlSql.BeginTransactionAsync(cancellationToken), true)
-            : (dvlSqlConnection, false);
+            : (dvlSql, false);
 
         List<object> result;
         if (includes == null || includes.Count == 0)

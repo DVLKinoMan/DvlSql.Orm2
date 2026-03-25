@@ -9,10 +9,10 @@ internal class RemoveDtoRangeExecutor<TDto, T>(IEnumerable<TDto> values, IRemova
     private IRemovable<T> Removable { get; } = removable;
     private Action<List<object>>? AfterAction { get; } = afterAction;
     
-    public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = default,
+    public async Task<List<object>> ExecuteAsync(IDvlSql? dvlSql = null, int? timeout = default,
         CancellationToken cancellationToken = default)
     {
-        var result = await Removable.RemoveRange(Values).ExecuteAsync(dvlSqlConnection, timeout, cancellationToken);
+        var result = await Removable.RemoveRange(Values).ExecuteAsync(dvlSql, timeout, cancellationToken);
         AfterAction?.Invoke(result);
         return result;
     }

@@ -29,7 +29,7 @@ internal class DbSetCacheUpdateable<T> : DbSetCacheUpdateableBase<T>, IUpdateInc
         _entityWrapper = dvlEntityWrapper;
     }
 
-    public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = null,
+    public async Task<List<object>> ExecuteAsync(IDvlSql? dvlSql = null, int? timeout = null,
         CancellationToken cancellationToken = default)
     {
         var primaryKeyProp = EntityRelationshipHelper.GetPrimaryKeyProperty<T>(Options.PrimaryKeyPattern);
@@ -39,9 +39,9 @@ internal class DbSetCacheUpdateable<T> : DbSetCacheUpdateableBase<T>, IUpdateInc
             .ToListAsync(timeout, token: cancellationToken);
 
         bool needToCommit = false;
-        if (dvlSqlConnection == null)
+        if (dvlSql == null)
         {
-            dvlSqlConnection = await DvlSql.BeginTransactionAsync(cancellationToken);
+            dvlSql = await DvlSql.BeginTransactionAsync(cancellationToken);
             needToCommit = true;
         }
 
@@ -51,17 +51,15 @@ internal class DbSetCacheUpdateable<T> : DbSetCacheUpdateableBase<T>, IUpdateInc
             result = [];
             foreach (var executable in GetExecutableIncludes(NewValues.ToList(), oldValues!,
                          _includable.GetRootIncludes()))
-                result.AddRange(await executable.ExecuteAsync(dvlSqlConnection, timeout, cancellationToken));
+                result.AddRange(await executable.ExecuteAsync(dvlSql, timeout, cancellationToken));
 
             if (needToCommit)
-                await DvlSql.SetConnection(dvlSqlConnection)
-                    .CommitAsync(cancellationToken);
+                await dvlSql.CommitAsync(cancellationToken);
         }
         catch
         {
             if (needToCommit)
-                await DvlSql.SetConnection(dvlSqlConnection)
-                    .RollbackAsync(cancellationToken);
+                await dvlSql.RollbackAsync(cancellationToken);
 
             throw;
         }

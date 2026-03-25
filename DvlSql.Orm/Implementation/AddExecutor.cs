@@ -7,10 +7,10 @@ internal class AddExecutor<T>(T value, IAddable<T> addable, Action<object>? afte
     private IAddable<T> Addable { get; } = addable;
     private Action<object>? AfterAction { get; } = afterAction;
 
-    public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = default,
+    public async Task<List<object>> ExecuteAsync(IDvlSql? dvlSql = null, int? timeout = default,
         CancellationToken cancellationToken = default)
     {
-        var result = await Addable.Add(Value).ExecuteAsync(dvlSqlConnection, timeout, cancellationToken);
+        var result = await Addable.Add(Value).ExecuteAsync(dvlSql, timeout, cancellationToken);
         AfterAction?.Invoke(Value);
         return result;
     }

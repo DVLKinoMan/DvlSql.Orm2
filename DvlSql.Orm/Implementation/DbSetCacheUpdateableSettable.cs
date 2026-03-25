@@ -56,13 +56,13 @@ internal class DbSetCacheUpdateableSettable<TEntity> : DbSetCacheUpdateableBase<
         _dvlSqlBinaryExpression.Parameters.Add(Param(NameProvider.GetPrimitiveMemberName(prop), value));
     }
 
-    public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = null,
+    public async Task<List<object>> ExecuteAsync(IDvlSql? dvlSql = null, int? timeout = null,
         CancellationToken cancellationToken = default)
     {
         bool needToCommit = false;
-        if (dvlSqlConnection == null)
+        if (dvlSql == null)
         {
-            dvlSqlConnection = await DvlSql.BeginTransactionAsync(cancellationToken);
+            dvlSql = await DvlSql.BeginTransactionAsync(cancellationToken);
             needToCommit = true;
         }
 
@@ -80,16 +80,14 @@ internal class DbSetCacheUpdateableSettable<TEntity> : DbSetCacheUpdateableBase<
                 .ExecuteAsync(timeout, cancellationToken: cancellationToken);
 
             if (needToCommit)
-                await DvlSql.SetConnection(dvlSqlConnection)
-                    .CommitAsync(cancellationToken);
+                await dvlSql.CommitAsync(cancellationToken);
 
             return [result];
         }
         catch
         {
             if (needToCommit)
-                await DvlSql.SetConnection(dvlSqlConnection)
-                    .RollbackAsync(cancellationToken);
+                await dvlSql.RollbackAsync(cancellationToken);
 
             throw;
         }

@@ -85,7 +85,7 @@ internal class InsertExpressionBuilder<T>(
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     /// <exception cref="InvalidOperationException"></exception>
-    public async Task<List<object>> ExecuteAsync(IDvlSqlConnection connection,
+    public async Task<List<object>> ExecuteAsync(IDvlSql connection,
         int? timeout = default,
         CancellationToken cancellationToken = default)
     {

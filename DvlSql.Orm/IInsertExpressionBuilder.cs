@@ -18,7 +18,7 @@ public interface IInsertExpressionBuilder<T> where T : DvlSqlEntityBase
     void VisitAddRange<TDto>(IEnumerable<TDto> values) where TDto : DvlCommandDtoBase<T>;
     void VisitIncludeMap(Include include);
 
-    Task<List<object>> ExecuteAsync(IDvlSqlConnection connection,
+    Task<List<object>> ExecuteAsync(IDvlSql dvlSql,
         int? timeout = default,
         CancellationToken cancellationToken = default);
 }

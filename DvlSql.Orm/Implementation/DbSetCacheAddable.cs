@@ -137,7 +137,7 @@ internal class DbSetCacheAddable<TEntity> : IAddable<TEntity>, IIncludeExecutabl
             $"Dto {dtoType.Name} does not implement {typeof(ICommandIncludable<>)}");
     }
 
-    public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = default,
+    public async Task<List<object>> ExecuteAsync(IDvlSql? dvlSqlConnection = null, int? timeout = default,
         CancellationToken cancellationToken = default)
     {
         var (connection, needToCommit) = dvlSqlConnection is null

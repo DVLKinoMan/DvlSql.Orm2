@@ -39,12 +39,12 @@ internal class DbSetCacheDtoAddable<TDto, T> : IIncludeExecutable<T>
         LastIncludedKey = lastIncludedKey;
     }
 
-    public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = default,
+    public async Task<List<object>> ExecuteAsync(IDvlSql? dvlSql = null, int? timeout = default,
         CancellationToken cancellationToken = default)
     {
-        var (connection, needToCommit) = dvlSqlConnection is null
+        var (connection, needToCommit) = dvlSql is null
             ? (await DvlSql.BeginTransactionAsync(cancellationToken), true)
-            : (dvlSqlConnection, false);
+            : (dvlSql, false);
 
         List<object> result;
 

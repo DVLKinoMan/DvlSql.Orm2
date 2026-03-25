@@ -123,7 +123,7 @@ internal class DbSetCacheRemovable<TEntity> : IIncludeExecutable<TEntity>, IRemo
             $"Dto {dtoType.Name} does not implement {typeof(ICommandIncludable<>)}");
     }
 
-    public async Task<List<object>> ExecuteAsync(IDvlSqlConnection? dvlSqlConnection = null, int? timeout = null,
+    public async Task<List<object>> ExecuteAsync(IDvlSql? dvlSqlConnection = null, int? timeout = null,
         CancellationToken cancellationToken = default)
     {
         var includes = _includable?.GetRootIncludes();
