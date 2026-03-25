@@ -10,6 +10,8 @@ public class DbContext(
         provider, dtoMapper)
 {
     public DvlSqlDbSet<Person> Persons => Set<Person>();
+    
+    public DvlSqlDbSet<PersonDetail> PersonDetails => Set<PersonDetail>();
 
     public DvlSqlDbSet<Country> Countries => Set<Country>();
 

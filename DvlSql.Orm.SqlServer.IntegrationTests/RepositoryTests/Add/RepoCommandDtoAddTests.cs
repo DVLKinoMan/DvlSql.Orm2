@@ -469,6 +469,7 @@ public class RepoCommandDtoAddTests(DbFixture dbFixture)
             .With(p => p.PhoneNumbers, phoneNumbers)
             .With(p => p.Country, country)
             .Without(p => p.Id)
+            .Without(p  => p.PersonDetailId)
             .Without(p => p.CountryId)
             .Without(p => p.AddressId)
             .Create();

@@ -6,6 +6,8 @@ public class Person : DvlSqlEntityBase<int>
     // public int PersonId { get; set; }
     public string Name { get; set; }
     public int Age { get; set; }
+    [ForeignKey(typeof(PersonDetail))]
+    public Guid? PersonDetailId { get; set; }
     [ForeignKey(typeof(Country))]
     public int? CountryId { get; set; }
     [ForeignKey(typeof(Address))]
@@ -19,4 +21,6 @@ public class Person : DvlSqlEntityBase<int>
     
     [RemoveCascade]
     public List<PhoneNumber> PhoneNumbers { get; set; }
+    
+    public PersonDetail? PersonDetail { get; set; }
 }

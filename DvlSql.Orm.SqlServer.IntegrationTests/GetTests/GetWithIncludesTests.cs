@@ -15,12 +15,14 @@ public class GetWithIncludesTests(DbFixture dbFixture)
         await context.Persons.Add(person)
             .Include(p => p.Country).ThenInclude(p => p.Address)
             .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
+            .Include(p => p.PersonDetail)
             .ExecuteAsync();
 
         // Action
         var savedPerson = await context.Persons.As(out var p)
             .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
             .Include(p => p.Country).ThenInclude(p => p.Address)
+            .Include(p => p.PersonDetail)
             .Where(p.MemberExp(k => k.Id) == person.Id)
             .FirstOrDefaultAsync();
 
@@ -30,6 +32,7 @@ public class GetWithIncludesTests(DbFixture dbFixture)
         Assert.Equal(savedPerson.Id, person.Id);
         Assert.Equal(savedPerson.CountryId, person.CountryId);
         Assert.Equal(savedPerson.Country.AddressId, person.Country.AddressId);
+        Assert.Equal(savedPerson.PersonDetailId, person.PersonDetail.Id);
     }
 
     [Fact]
@@ -41,6 +44,7 @@ public class GetWithIncludesTests(DbFixture dbFixture)
         await context.Persons.Add(person)
             .Include(p => p.Country).ThenInclude(p => p.Address)
             .Include(p => p.PhoneNumbers).ThenInclude(p => p.Address)
+            .Include(p => p.PersonDetail)
             .ExecuteAsync();
 
         // Action
@@ -49,6 +53,7 @@ public class GetWithIncludesTests(DbFixture dbFixture)
             .Include(p => p.Country, out var c).ThenInclude(p => p.Address, out var address2)
             .Include(p => p.Country, out var c2).ThenInclude(p => p.Cities)
             .Include(p => p.Country, out var c3).ThenInclude(p => p.Address, out var address3)
+            .Include(p => p.PersonDetail)
             .Where(c.MemberExp(c => c.Id) == person.CountryId &
                    address2.MemberExp(a => a.Id) == person.Country.AddressId)
             .FirstOrDefaultAsync();
@@ -59,6 +64,7 @@ public class GetWithIncludesTests(DbFixture dbFixture)
         Assert.Equal(savedPerson.Id, person.Id);
         Assert.Equal(savedPerson.CountryId, person.CountryId);
         Assert.Equal(savedPerson.Country.AddressId, person.Country.AddressId);
+        Assert.Equal(savedPerson.PersonDetailId, person.PersonDetail.Id);
         Assert.Null(address1);
         Assert.Null(c2);
         Assert.Null(c3);
@@ -142,10 +148,16 @@ public class GetWithIncludesTests(DbFixture dbFixture)
             .Without(c => c.AddressId)
             .Create();
 
+        var personDetails = _fixture.Build<PersonDetail>()
+            .Without(p => p.Id)
+            .Create();
+
         var person = _fixture.Build<Person>()
             .With(p => p.PhoneNumbers, phoneNumbers)
             .With(p => p.Country, country)
+            .With(p => p.PersonDetail, personDetails)
             .Without(p => p.Id)
+            .Without(p => p.PersonDetailId)
             .Without(p => p.CountryId)
             .Without(p => p.AddressId)
             .Create();

@@ -294,6 +294,7 @@ public class RemoveTests(DbFixture dbFixture)
                 .Create())
             .Without(p => p.AddressId)
             .Without(p => p.Id)
+            .Without(p => p.PersonDetailId)
             .Without(p => p.CountryId)
             .Create();
 
@@ -399,6 +400,8 @@ public class RemoveTests(DbFixture dbFixture)
                 .Without(a => a.Persons)
                 .Create())
             .Without(p => p.Id)
+            .Without(p => p.PersonDetailId)
+            .Without(p => p.PersonDetail)
             .Without(p => p.CountryId)
             .Without(p => p.AddressId)
             .Create();

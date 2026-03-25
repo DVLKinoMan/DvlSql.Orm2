@@ -33,6 +33,7 @@ public class DvlFilterConverter : JsonConverter<IDvlFilter>
         return typeName switch
         {
             nameof(String) => DvlExactMatchFilter<string>.ReadJson(root, options),
+            nameof(Guid) => DvlExactMatchFilter<Guid>.ReadJson(root, options),
             nameof(Int32) => DvlExactMatchFilter<int>.ReadJson(root, options),
             nameof(Int64) => DvlExactMatchFilter<long>.ReadJson(root, options),
             nameof(Double) => DvlExactMatchFilter<double>.ReadJson(root, options),
