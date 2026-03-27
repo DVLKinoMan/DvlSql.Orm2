@@ -136,7 +136,7 @@ internal class InsertExpressionBuilder<T>(
     }
 
     private async Task<List<object>> GetOutputAsync<TTuple>(object[] objects, string[] colNames,
-        IDvlSqlConnection connection, MethodInfo tupleMethod, Type[] propTypesArr,
+        IDvlSql dvlSql, MethodInfo tupleMethod, Type[] propTypesArr,
         int? timeout = default, CancellationToken cancellationToken = default,
         string @as = "t", string indexCol = "Indx")
         where TTuple : ITuple
@@ -150,7 +150,7 @@ internal class InsertExpressionBuilder<T>(
                 .Concat(dvlSqlTypes).ToArray());
         string primaryKeyPropName = _nameProvider.GetPrimitiveMemberName(_primaryKeyProp);
 
-        return await _dvlSql.SetConnection(connection)
+        return await dvlSql
             .InsertInto<TTuple>(_dvlSqlCache.GetTableName<T>(), dvlSqlTypes)
             .Output(AsList(r => r[primaryKeyPropName]), $"{_nameProvider.InsertedName}{primaryKeyPropName}")
             .Select(FullSelectExp(SelectExp(colNames.Select(col => $"{@as}.{col}").ToArray()),
