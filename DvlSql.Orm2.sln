@@ -19,6 +19,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.SqlServer.Api", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.SqlServer.Api.TestApi", "DvlSql.Orm.SqlServer.Api.TestApi\DvlSql.Orm.SqlServer.Api.TestApi.csproj", "{0419B9E8-5268-4FAE-BC41-63F60170AAD3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.Tools.PostgreSql", "DvlSql.Orm.Tools.PostgreSql\DvlSql.Orm.Tools.PostgreSql.csproj", "{696A2DAD-4D0D-455C-8566-2877CE9D9B52}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.Tools.SqlServer", "DvlSql.Orm.Tools.SqlServer\DvlSql.Orm.Tools.SqlServer.csproj", "{D39D9E48-75AB-41E7-8C92-7AD254420679}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -57,6 +61,14 @@ Global
 		{0419B9E8-5268-4FAE-BC41-63F60170AAD3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0419B9E8-5268-4FAE-BC41-63F60170AAD3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0419B9E8-5268-4FAE-BC41-63F60170AAD3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{696A2DAD-4D0D-455C-8566-2877CE9D9B52}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{696A2DAD-4D0D-455C-8566-2877CE9D9B52}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{696A2DAD-4D0D-455C-8566-2877CE9D9B52}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{696A2DAD-4D0D-455C-8566-2877CE9D9B52}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D39D9E48-75AB-41E7-8C92-7AD254420679}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D39D9E48-75AB-41E7-8C92-7AD254420679}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D39D9E48-75AB-41E7-8C92-7AD254420679}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D39D9E48-75AB-41E7-8C92-7AD254420679}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

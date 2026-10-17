@@ -13,7 +13,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="DvlSql.PostgreSql" Version="0.1.0" />
+      <PackageReference Include="DvlSql.PostgreSql" Version="0.4.0" />
     </ItemGroup>
 
 </Project>
