@@ -7,10 +7,10 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="DvlSql" Version="4.3.4" />
+      <PackageReference Include="DvlSql" Version="4.3.5" />
       <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.0" />
       <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
-      <PackageReference Include="DvlSql.SqlServer" Version="4.3.4" />
+      <PackageReference Include="DvlSql.SqlServer" Version="4.3.5" />
     </ItemGroup>
 
     <ItemGroup>
