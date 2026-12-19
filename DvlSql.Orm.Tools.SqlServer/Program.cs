@@ -40,17 +40,35 @@ Console.WriteLine($"DLL path: {assembly.Location}");
 
 Console.WriteLine("Available constructors:");
 
-foreach (var ctor in type.GetConstructors(
-             BindingFlags.Public |
-             BindingFlags.NonPublic |
-             BindingFlags.Instance))
+string projectPath = Path.GetFullPath(
+        Path.Combine(AppContext.BaseDirectory, "..", "..", "..")
+    );
+string entitiesFolder = Path.Combine(projectPath, "Entities");
+string generatedFolder = Path.Combine(projectPath, "Generated");
+await GenerateTableCreationSourceAsync(entitiesFolder, generatedFolder);
+
+//foreach (var ctor in type.GetConstructors(
+//             BindingFlags.Public |
+//             BindingFlags.NonPublic |
+//             BindingFlags.Instance))
+//{
+//    Console.WriteLine(ctor);
+//}
+//await RunScaffoldAsync("Server=xxxxxxxxxxxxxxx\\LOCALHOST;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true;Integrated Security=True;",
+//    "Entities",
+//    "sqlserver",
+//    [],[]);
+
+static async Task GenerateTableCreationSourceAsync(string entitiesFolder, string outputFolder)
 {
-    Console.WriteLine(ctor);
+    var tables = EntityCodeGenerator.GetOrderedTablesByDependencies(entitiesFolder);
+    var source = DvlSqlTableCreationCodeGenerator.Generate(tables);
+
+    Directory.CreateDirectory(outputFolder);
+    var outputPath = Path.Combine(outputFolder, "GeneratedTableCreation.cs");
+    await File.WriteAllTextAsync(outputPath, source);
+    Console.WriteLine($"  wrote {outputPath}");
 }
-await RunScaffoldAsync("Server=xxxxxxxxxxxxxxx\\LOCALHOST;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true;Integrated Security=True;",
-    "Entities",
-    "sqlserver",
-    [],[]);
 
 static async Task RunScaffoldAsync(
     string connectionString,

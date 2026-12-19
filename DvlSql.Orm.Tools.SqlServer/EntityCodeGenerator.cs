@@ -72,6 +72,229 @@ public static class EntityCodeGenerator
         return result;
     }
 
+    /// <summary>
+    /// Loads entity class files from a folder, parses them to extract table and column metadata,
+    /// and returns a topologically sorted list of DvlSqlCreateTableExpressions 
+    /// where tables without dependencies are created first.
+    /// </summary>
+    /// <param name="entitiesFolder">Path to folder containing generated entity class files</param>
+    /// <returns>Ordered list of DvlSqlCreateTableExpressions sorted by dependencies</returns>
+    public static List<DvlSqlCreateTableExpression> GetOrderedTablesByDependencies(string entitiesFolder)
+    {
+        if (!Directory.Exists(entitiesFolder))
+            throw new DirectoryNotFoundException($"Entities folder not found: {entitiesFolder}");
+
+        var entityFiles = Directory.GetFiles(entitiesFolder, "*.cs");
+        var entityDataByTableName = new Dictionary<string, (string ClassName, string Content)>(StringComparer.OrdinalIgnoreCase);
+        var dependencies = new Dictionary<string, HashSet<string>>();
+
+        // First pass: collect all entity names and their content
+        foreach (var filePath in entityFiles)
+        {
+            var content = File.ReadAllText(filePath);
+            var className = Path.GetFileNameWithoutExtension(filePath);
+            var tableName = className; // File name is typically the singularized table name
+
+            entityDataByTableName[tableName] = (className, content);
+            dependencies[tableName] = new HashSet<string>();
+        }
+
+        // Second pass: extract dependencies from foreign key attributes
+        foreach (var (tableName, (className, content)) in entityDataByTableName)
+        {
+            var fkPattern = @"\[ForeignKey\(typeof\(([^\)]+)\)\)\]";
+            var matches = System.Text.RegularExpressions.Regex.Matches(content, fkPattern);
+
+            foreach (System.Text.RegularExpressions.Match match in matches)
+            {
+                var referencedClassName = match.Groups[1].Value.Trim();
+                referencedClassName = referencedClassName.Split('.').Last();
+
+                var referencedTableName = entityDataByTableName.Keys.FirstOrDefault(
+                    name => string.Equals(name, referencedClassName, StringComparison.OrdinalIgnoreCase));
+
+                if (referencedTableName is not null)
+                    dependencies[tableName].Add(referencedTableName);
+            }
+        }
+
+        // Topological sort using Kahn's algorithm
+        var inDegree = new Dictionary<string, int>();
+        var adjList = new Dictionary<string, List<string>>();
+
+        foreach (var tableName in entityDataByTableName.Keys)
+        {
+            inDegree[tableName] = dependencies[tableName].Count;
+            adjList[tableName] = new List<string>();
+        }
+
+        foreach (var (tableName, deps) in dependencies)
+        {
+            foreach (var dependencyTable in deps)
+            {
+                adjList[dependencyTable].Add(tableName);
+            }
+        }
+
+        var queue = new Queue<string>();
+        foreach (var tableName in entityDataByTableName.Keys.Where(t => inDegree[t] == 0))
+            queue.Enqueue(tableName);
+
+        var sortedTableNames = new List<string>();
+        while (queue.Count > 0)
+        {
+            var tableName = queue.Dequeue();
+            sortedTableNames.Add(tableName);
+
+            foreach (var dependent in adjList[tableName])
+            {
+                inDegree[dependent]--;
+                if (inDegree[dependent] == 0)
+                    queue.Enqueue(dependent);
+            }
+        }
+
+        // Check for circular dependencies
+        if (sortedTableNames.Count != entityDataByTableName.Count)
+            throw new InvalidOperationException("Circular dependency detected in entity foreign keys.");
+
+        // Create DvlSqlCreateTableExpressions with parsed metadata
+        var result = new List<DvlSqlCreateTableExpression>();
+        foreach (var tableName in sortedTableNames)
+        {
+            var (className, content) = entityDataByTableName[tableName];
+            var tableExpr = ParseEntityClassToTableExpression(tableName, className, content);
+            result.Add(tableExpr);
+        }
+
+        return result;
+    }
+
+    private static DvlSqlCreateTableExpression ParseEntityClassToTableExpression(
+        string tableName,
+        string className,
+        string fileContent)
+    {
+        var lines = fileContent.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
+        var columns = new List<DvlSqlCreateColumnExpression>();
+        var baseTypeMatch = System.Text.RegularExpressions.Regex.Match(
+            fileContent,
+            @"class\s+\w+\s*:\s*DvlSqlEntityBase\s*<\s*([^>]+)\s*>");
+
+        if (baseTypeMatch.Success)
+        {
+            var idTypeName = baseTypeMatch.Groups[1].Value.Trim();
+            if (!TryMapClrTypeToSqlType(idTypeName, out var idSqlType))
+                throw new InvalidOperationException($"Unsupported entity key type '{idTypeName}' in '{className}'.");
+
+            columns.Add(new DvlSqlCreateColumnExpression("Id", "Id")
+            {
+                Type = idSqlType,
+                IsNull = false,
+                PrimaryKeyExpression = new DvlSqlPrimaryKeyExpression($"PK_{tableName}", "Id")
+            });
+        }
+
+        string? pendingForeignKeyClass = null;
+        var pendingPrimaryKey = false;
+
+        foreach (var sourceLine in lines)
+        {
+            var line = sourceLine.Trim();
+            var foreignKeyMatch = System.Text.RegularExpressions.Regex.Match(
+                line,
+                @"\[ForeignKey\(typeof\(([^)]+)\)\)\]");
+            if (foreignKeyMatch.Success)
+                pendingForeignKeyClass = foreignKeyMatch.Groups[1].Value.Trim().Split('.').Last();
+
+            if (line.Contains("[PrimaryKey]", StringComparison.Ordinal))
+                pendingPrimaryKey = true;
+
+            var propertyMatch = System.Text.RegularExpressions.Regex.Match(
+                line,
+                @"public\s+([\w?.\[\]]+)\s+(\w+)\s*\{\s*get;\s*set;\s*\}");
+            if (!propertyMatch.Success)
+                continue;
+
+            var clrType = propertyMatch.Groups[1].Value;
+            var propertyName = propertyMatch.Groups[2].Value;
+            if (!TryMapClrTypeToSqlType(clrType, out var sqlType))
+            {
+                pendingForeignKeyClass = null;
+                pendingPrimaryKey = false;
+                continue;
+            }
+
+            var existingColumn = columns.FirstOrDefault(
+                column => string.Equals(column.Name, propertyName, StringComparison.OrdinalIgnoreCase));
+            if (existingColumn is not null)
+            {
+                existingColumn.Type = sqlType;
+                existingColumn.IsNull = clrType.EndsWith("?", StringComparison.Ordinal);
+                pendingForeignKeyClass = null;
+                pendingPrimaryKey = false;
+                continue;
+            }
+
+            var column = new DvlSqlCreateColumnExpression(propertyName, propertyName)
+            {
+                Type = sqlType,
+                IsNull = clrType.EndsWith("?", StringComparison.Ordinal)
+            };
+
+            if (pendingPrimaryKey)
+                column.PrimaryKeyExpression = new DvlSqlPrimaryKeyExpression($"PK_{tableName}", propertyName);
+
+            if (pendingForeignKeyClass is not null)
+            {
+                column.ForeignKeyExpression = new DvlSqlForeignKeyExpression(
+                    $"FK_{tableName}_{propertyName}_{pendingForeignKeyClass}",
+                    propertyName,
+                    pendingForeignKeyClass,
+                    "Id");
+            }
+
+            columns.Add(column);
+            pendingForeignKeyClass = null;
+            pendingPrimaryKey = false;
+        }
+
+        var tableExpr = new DvlSqlCreateTableExpression(tableName, className);
+        tableExpr.ColumnExpressions.AddRange(columns);
+        return tableExpr;
+    }
+
+    private static bool TryMapClrTypeToSqlType(string clrType, out SqlDbType sqlType)
+    {
+        var baseType = clrType.Trim().TrimEnd('?');
+        if (baseType.StartsWith("global::", StringComparison.Ordinal))
+            baseType = baseType["global::".Length..];
+        baseType = baseType.Split('.').Last();
+
+        sqlType = baseType switch
+        {
+            "int" or "Int32" => SqlDbType.Int,
+            "long" or "Int64" => SqlDbType.BigInt,
+            "short" or "Int16" => SqlDbType.SmallInt,
+            "byte" or "Byte" => SqlDbType.TinyInt,
+            "bool" or "Boolean" => SqlDbType.Bit,
+            "decimal" or "Decimal" => SqlDbType.Decimal,
+            "double" or "Double" => SqlDbType.Float,
+            "float" or "Single" => SqlDbType.Real,
+            "Guid" => SqlDbType.UniqueIdentifier,
+            "DateTime" => SqlDbType.DateTime2,
+            "DateTimeOffset" => SqlDbType.DateTimeOffset,
+            "TimeSpan" => SqlDbType.Time,
+            "byte[]" or "Byte[]" => SqlDbType.VarBinary,
+            "string" or "String" => SqlDbType.NVarChar,
+            _ => default
+        };
+
+        return baseType is "int" or "Int32" or "long" or "Int64" or "short" or "Int16" or "byte" or "Byte"
+            or "bool" or "Boolean" or "decimal" or "Decimal" or "double" or "Double" or "float" or "Single"
+            or "Guid" or "DateTime" or "DateTimeOffset" or "TimeSpan" or "byte[]" or "Byte[]" or "string" or "String";
+    }
+
     private static Dictionary<string, List<(string ReferencingTable, string FkColumn)>> BuildReverseReferenceMap(
         List<DvlSqlCreateTableExpression> tables)
     {
