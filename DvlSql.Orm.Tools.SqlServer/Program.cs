@@ -1,6 +1,7 @@
 ﻿using System.CommandLine;
 using System.Reflection;
 using DvlSql.Expressions;
+using DvlSql.Extensions;
 using DvlSql.Orm.Tools.SqlServer;
 using DvlSql.SqlServer;
 
@@ -45,6 +46,8 @@ string projectPath = Path.GetFullPath(
     );
 string entitiesFolder = Path.Combine(projectPath, "Entities");
 string generatedFolder = Path.Combine(projectPath, "Generated");
+if (args.Length > 0)
+    await GenerateMigrationSourceAsync(entitiesFolder, generatedFolder, args[0]);
 await GenerateTableCreationSourceAsync(entitiesFolder, generatedFolder);
 
 //foreach (var ctor in type.GetConstructors(
@@ -68,6 +71,58 @@ static async Task GenerateTableCreationSourceAsync(string entitiesFolder, string
     var outputPath = Path.Combine(outputFolder, "GeneratedTableCreation.cs");
     await File.WriteAllTextAsync(outputPath, source);
     Console.WriteLine($"  wrote {outputPath}");
+}
+
+static async Task GenerateMigrationSourceAsync(string entitiesFolder, string outputFolder, string migrationName)
+{
+    ArgumentException.ThrowIfNullOrWhiteSpace(migrationName);
+
+    var previousTables = GeneratedTableCreation.GetCreateTableExpressions();
+    var currentTables = EntityCodeGenerator.GetOrderedTablesByDependencies(entitiesFolder);
+    var codeBuilder = new MigrationCodeBuilder("_sql");
+    var migrationBody = previousTables.GetMigrationCode(currentTables, codeBuilder);
+    var className = $"Migration_{DateTime.UtcNow:yyyyMMddHHmmss}_{ToIdentifier(migrationName)}";
+    var source = $$"""
+                 using System.Threading;
+                 using System.Threading.Tasks;
+                 using System.Data;
+                 using DvlSql;
+                 using DvlSql.Orm.Tools.SqlServer.Entities;
+
+                 public static class {{className}}
+                 {
+                     public static async Task ApplyAsync(IDvlSql _sql, CancellationToken cancellationToken = default)
+                     {
+                 {{Indent(migrationBody, 8)}}
+                     }
+                 }
+                 """;
+
+    Directory.CreateDirectory(outputFolder);
+    var outputPath = Path.Combine(outputFolder, $"{DateTime.UtcNow:yyyyMMddHHmmss}_{ToFileName(migrationName)}.cs");
+    await File.WriteAllTextAsync(outputPath, source);
+    Console.WriteLine($"  wrote {outputPath}");
+}
+
+static string ToIdentifier(string value)
+{
+    var identifier = new string(value.Where(char.IsLetterOrDigit).ToArray());
+    if (identifier.Length == 0 || !char.IsLetter(identifier[0]) && identifier[0] != '_')
+        identifier = $"Migration{identifier}";
+    return identifier;
+}
+
+static string ToFileName(string value)
+{
+    var invalidCharacters = Path.GetInvalidFileNameChars().ToHashSet();
+    var fileName = new string(value.Select(character => invalidCharacters.Contains(character) ? '_' : character).ToArray());
+    return string.IsNullOrWhiteSpace(fileName) ? "Migration" : fileName;
+}
+
+static string Indent(string value, int spaces)
+{
+    var indentation = new string(' ', spaces);
+    return string.Join(Environment.NewLine, value.Split('\n').Select(line => line.Length == 0 ? line : indentation + line.TrimEnd('\r')));
 }
 
 static async Task RunScaffoldAsync(

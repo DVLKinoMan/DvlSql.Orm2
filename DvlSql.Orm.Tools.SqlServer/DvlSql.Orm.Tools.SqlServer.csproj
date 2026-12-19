@@ -28,6 +28,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\DvlSql.Orm.SqlServer\DvlSql.Orm.SqlServer.csproj" />
+      <ProjectReference Include="..\..\DvlSql2\DvlSql.Extensions\DvlSql.Extensions.csproj" />
     </ItemGroup>
 
 </Project>
