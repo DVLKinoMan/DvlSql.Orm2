@@ -10,11 +10,14 @@ using DvlSql.Orm.Tools.SqlServer.Entities;
 public static class GeneratedTableCreation
 {
     public static async Task CreateTablesAsync(
-        ITableBuilder dvlSql,
+        IDvlSql dvlSql,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(dvlSql);
-        await dvlSql.CreateTable(nameof(Address), "Address")
+        var transaction = await dvlSql.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            await transaction.CreateTable(nameof(Address), "Address")
             .WithColumn(nameof(Address.Id), "Id")
             .AsType(SqlDbType.Int, null, null, null)
             .AsNotNull()
@@ -31,9 +34,9 @@ public static class GeneratedTableCreation
             .WithColumn(nameof(Address.Zip), "Zip")
             .AsType(SqlDbType.NVarChar, null, null, null)
             .AsNull()
-            .ExecuteAsync(cancellationToken: cancellationToken);
+                .ExecuteAsync(cancellationToken: cancellationToken);
 
-        await dvlSql.CreateTable(nameof(PersonDetail), "PersonDetail")
+            await transaction.CreateTable(nameof(PersonDetail), "PersonDetail")
             .WithColumn(nameof(PersonDetail.Id), "Id")
             .AsType(SqlDbType.UniqueIdentifier, null, null, null)
             .AsNotNull()
@@ -47,9 +50,9 @@ public static class GeneratedTableCreation
             .WithColumn(nameof(PersonDetail.Biography), "Biography")
             .AsType(SqlDbType.NVarChar, null, null, null)
             .AsNull()
-            .ExecuteAsync(cancellationToken: cancellationToken);
+                .ExecuteAsync(cancellationToken: cancellationToken);
 
-        await dvlSql.CreateTable(nameof(TestTable), "TestTable")
+            await transaction.CreateTable(nameof(TestTable), "TestTable")
             .WithColumn(nameof(TestTable.Id), "Id")
             .AsType(SqlDbType.UniqueIdentifier, null, null, null)
             .AsNotNull()
@@ -63,9 +66,9 @@ public static class GeneratedTableCreation
             .WithColumn(nameof(TestTable.Col56582), "Col56582")
             .AsType(SqlDbType.NVarChar, null, null, null)
             .AsNull()
-            .ExecuteAsync(cancellationToken: cancellationToken);
+                .ExecuteAsync(cancellationToken: cancellationToken);
 
-        await dvlSql.CreateTable(nameof(Country), "Country")
+            await transaction.CreateTable(nameof(Country), "Country")
             .WithColumn(nameof(Country.Id), "Id")
             .AsType(SqlDbType.Int, null, null, null)
             .AsNotNull()
@@ -80,9 +83,9 @@ public static class GeneratedTableCreation
             .AsType(SqlDbType.Int, null, null, null)
             .AsNull()
             .AsForeignKey("FK_Country_AddressId_Address", nameof(Country), "Address", nameof(Country.AddressId), "Id")
-            .ExecuteAsync(cancellationToken: cancellationToken);
+                .ExecuteAsync(cancellationToken: cancellationToken);
 
-        await dvlSql.CreateTable(nameof(City), "City")
+            await transaction.CreateTable(nameof(City), "City")
             .WithColumn(nameof(City.Id), "Id")
             .AsType(SqlDbType.Int, null, null, null)
             .AsNotNull()
@@ -97,9 +100,9 @@ public static class GeneratedTableCreation
             .AsType(SqlDbType.Int, null, null, null)
             .AsNotNull()
             .AsForeignKey("FK_City_CountryId_Country", nameof(City), "Country", nameof(City.CountryId), "Id")
-            .ExecuteAsync(cancellationToken: cancellationToken);
+                .ExecuteAsync(cancellationToken: cancellationToken);
 
-        await dvlSql.CreateTable(nameof(Person), "Person")
+            await transaction.CreateTable(nameof(Person), "Person")
             .WithColumn(nameof(Person.Id), "Id")
             .AsType(SqlDbType.Int, null, null, null)
             .AsNotNull()
@@ -122,9 +125,9 @@ public static class GeneratedTableCreation
             .AsType(SqlDbType.UniqueIdentifier, null, null, null)
             .AsNull()
             .AsForeignKey("FK_Person_PersonDetailId_PersonDetail", nameof(Person), "PersonDetail", nameof(Person.PersonDetailId), "Id")
-            .ExecuteAsync(cancellationToken: cancellationToken);
+                .ExecuteAsync(cancellationToken: cancellationToken);
 
-        await dvlSql.CreateTable(nameof(PhoneNumber), "PhoneNumber")
+            await transaction.CreateTable(nameof(PhoneNumber), "PhoneNumber")
             .WithColumn(nameof(PhoneNumber.Id), "Id")
             .AsType(SqlDbType.Int, null, null, null)
             .AsNotNull()
@@ -146,9 +149,9 @@ public static class GeneratedTableCreation
             .AsType(SqlDbType.Int, null, null, null)
             .AsNull()
             .AsForeignKey("FK_PhoneNumber_AddressId_Address", nameof(PhoneNumber), "Address", nameof(PhoneNumber.AddressId), "Id")
-            .ExecuteAsync(cancellationToken: cancellationToken);
+                .ExecuteAsync(cancellationToken: cancellationToken);
 
-        await dvlSql.CreateTable(nameof(PhoneNumberHistory), "PhoneNumberHistory")
+            await transaction.CreateTable(nameof(PhoneNumberHistory), "PhoneNumberHistory")
             .WithColumn(nameof(PhoneNumberHistory.Id), "Id")
             .AsType(SqlDbType.Int, null, null, null)
             .AsNotNull()
@@ -169,8 +172,15 @@ public static class GeneratedTableCreation
             .WithColumn(nameof(PhoneNumberHistory.Reason), "Reason")
             .AsType(SqlDbType.NVarChar, null, null, null)
             .AsNull()
-            .ExecuteAsync(cancellationToken: cancellationToken);
+                .ExecuteAsync(cancellationToken: cancellationToken);
 
+            await transaction.CommitAsync(cancellationToken);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            throw;
+        }
     }
 
     public static List<DvlSqlCreateTableExpression> GetCreateTableExpressions()

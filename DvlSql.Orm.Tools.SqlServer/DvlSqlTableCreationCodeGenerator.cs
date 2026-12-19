@@ -75,10 +75,13 @@ public static class DvlSqlTableCreationCodeGenerator
         }
 
         source.AppendLine("    public static async Task CreateTablesAsync(");
-        source.AppendLine("        ITableBuilder dvlSql,");
+        source.AppendLine("        IDvlSql dvlSql,");
         source.AppendLine("        CancellationToken cancellationToken = default)");
         source.AppendLine("    {");
         source.AppendLine("        ArgumentNullException.ThrowIfNull(dvlSql);");
+        source.AppendLine("        var transaction = await dvlSql.BeginTransactionAsync(cancellationToken);");
+        source.AppendLine("        try");
+        source.AppendLine("        {");
 
         foreach (var table in tables)
         {
@@ -86,15 +89,22 @@ public static class DvlSqlTableCreationCodeGenerator
                 throw new ArgumentException($"Table '{table.Name}' has no columns.", nameof(tables));
 
             var entityName = entityNames[table.Name];
-            source.AppendLine($"        await dvlSql.CreateTable(nameof({EscapeIdentifier(entityName)}), {ToStringLiteral(table.Name)})");
+            source.AppendLine($"            await transaction.CreateTable(nameof({EscapeIdentifier(entityName)}), {ToStringLiteral(table.Name)})");
 
             foreach (var column in table.ColumnExpressions)
                 AppendColumn(source, column, entityName);
 
-            source.AppendLine("            .ExecuteAsync(cancellationToken: cancellationToken);");
+            source.AppendLine("                .ExecuteAsync(cancellationToken: cancellationToken);");
             source.AppendLine();
         }
 
+        source.AppendLine("            await transaction.CommitAsync(cancellationToken);");
+        source.AppendLine("        }");
+        source.AppendLine("        catch");
+        source.AppendLine("        {");
+        source.AppendLine("            await transaction.RollbackAsync(cancellationToken);");
+        source.AppendLine("            throw;");
+        source.AppendLine("        }");
         source.AppendLine("    }");
         source.AppendLine();
         AppendCreateTableExpressionsMethod(source, tables, entityNames);
