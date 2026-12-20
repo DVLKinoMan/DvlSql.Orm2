@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using System.Data;
 using DvlSql;
 using DvlSql.Expressions;
-using DvlSql.Orm.Tools.SqlServer.Entities;
+using Dvali.Orm.Tools.SqlServer.Entities;
 
 public static class Migration_20261220190309_firstMigr
 {

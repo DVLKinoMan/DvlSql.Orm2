@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using DvlSql;
 using DvlSql.Expressions;
-using DvlSql.Orm.Tools.SqlServer.Entities;
+using Dvali.Orm.Tools.SqlServer.Entities;
 
 public static class DatabaseModelSnapshot
 {

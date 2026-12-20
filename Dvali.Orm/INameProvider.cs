@@ -1,0 +1,32 @@
+using System.Linq.Expressions;
+using System.Reflection;
+
+namespace Dvali.Orm;
+
+public interface INameProvider : IDisposable
+{
+    string GetName<T>(DvlEntityWrapper<T> entity) where T : DvlSqlEntityBase;
+
+    string GetName(DvlEntityWrapper entity);
+
+    string GetName(DvlEntityWrapper entity, PropertyInfo propertyInfo);
+
+    string GetName<T, TValue>(DvlEntityWrapper<T> entity, Expression<Func<T, TValue>> propertySelector)
+        where T : DvlSqlEntityBase;
+
+    string GetName<T>(DvlEntityWrapper<T> entity, PropertyInfo propertyInfo)
+        where T : DvlSqlEntityBase;
+
+    string GetName<T>(Guid identifier) where T : DvlSqlEntityBase;
+
+    string GetName(Type type, Guid identifier);
+
+    INameProvider GetNew();
+
+    string GetPrimitiveMemberName<T, TValue>(Expression<Func<T, TValue>> propertySelector, bool? forceBrackets = null);
+
+    string GetPrimitiveMemberName(PropertyInfo propertyInfo, bool? forceBrackets = null);
+
+    string InsertedName { get; }
+    string DeletedName { get; }
+}

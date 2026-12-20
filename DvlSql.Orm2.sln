@@ -1,27 +1,27 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.0.11201.2 d18.0
+VisualStudioVersion = 18.0.11201.2
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm", "DvlSql.Orm\DvlSql.Orm.csproj", "{048C0D80-03D3-4326-B41B-2BF477B1EA23}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dvali.Orm", "Dvali.Orm\Dvali.Orm.csproj", "{048C0D80-03D3-4326-B41B-2BF477B1EA23}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.Console", "DvlSql.Orm.Console\DvlSql.Orm.Console.csproj", "{F4A92DDC-711F-4CD9-8C9A-8A4BAF043E29}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dvali.Orm.Console", "Dvali.Orm.Console\Dvali.Orm.Console.csproj", "{F4A92DDC-711F-4CD9-8C9A-8A4BAF043E29}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.SqlServer", "DvlSql.Orm.SqlServer\DvlSql.Orm.SqlServer.csproj", "{DA2566A7-88AB-450A-80A3-2EDD0DFD3D8C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dvali.Orm.SqlServer", "Dvali.Orm.SqlServer\Dvali.Orm.SqlServer.csproj", "{DA2566A7-88AB-450A-80A3-2EDD0DFD3D8C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.PostgreSql", "DvlSql.Orm.PostgreSql\DvlSql.Orm.PostgreSql.csproj", "{BF290578-335E-447D-85CE-A1DD8A420E7B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dvali.Orm.PostgreSql", "Dvali.Orm.PostgreSql\Dvali.Orm.PostgreSql.csproj", "{BF290578-335E-447D-85CE-A1DD8A420E7B}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Domain", "DvlSql.Domain\DvlSql.Domain.csproj", "{AD7F203E-01B9-497C-939D-BD3AA594893A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.SqlServer.IntegrationTests", "DvlSql.Orm.SqlServer.IntegrationTests\DvlSql.Orm.SqlServer.IntegrationTests.csproj", "{61F8BF49-E2FD-4ED3-9C10-F05B0889AF97}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dvali.Orm.SqlServer.IntegrationTests", "Dvali.Orm.SqlServer.IntegrationTests\Dvali.Orm.SqlServer.IntegrationTests.csproj", "{61F8BF49-E2FD-4ED3-9C10-F05B0889AF97}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.SqlServer.Api", "DvlSql.Orm.SqlServer.Api\DvlSql.Orm.SqlServer.Api.csproj", "{E3BFCEE3-BDCB-4B47-874F-C3D9BC5A1903}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dvali.Orm.SqlServer.Api", "Dvali.Orm.SqlServer.Api\Dvali.Orm.SqlServer.Api.csproj", "{E3BFCEE3-BDCB-4B47-874F-C3D9BC5A1903}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.SqlServer.Api.TestApi", "DvlSql.Orm.SqlServer.Api.TestApi\DvlSql.Orm.SqlServer.Api.TestApi.csproj", "{0419B9E8-5268-4FAE-BC41-63F60170AAD3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dvali.Orm.SqlServer.Api.TestApi", "Dvali.Orm.SqlServer.Api.TestApi\Dvali.Orm.SqlServer.Api.TestApi.csproj", "{0419B9E8-5268-4FAE-BC41-63F60170AAD3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.Tools.PostgreSql", "DvlSql.Orm.Tools.PostgreSql\DvlSql.Orm.Tools.PostgreSql.csproj", "{696A2DAD-4D0D-455C-8566-2877CE9D9B52}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dvali.Orm.Tools.PostgreSql", "Dvali.Orm.Tools.PostgreSql\Dvali.Orm.Tools.PostgreSql.csproj", "{696A2DAD-4D0D-455C-8566-2877CE9D9B52}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DvlSql.Orm.Tools.SqlServer", "DvlSql.Orm.Tools.SqlServer\DvlSql.Orm.Tools.SqlServer.csproj", "{D39D9E48-75AB-41E7-8C92-7AD254420679}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dvali.Orm.Tools.SqlServer", "Dvali.Orm.Tools.SqlServer\Dvali.Orm.Tools.SqlServer.csproj", "{D39D9E48-75AB-41E7-8C92-7AD254420679}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

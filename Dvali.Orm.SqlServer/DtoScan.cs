@@ -1,0 +1,21 @@
+namespace Dvali.Orm.SqlServer;
+
+internal static class DtoScan
+{
+    public static bool InheritsFromDtoBase(Type type)
+    {
+        for (var cur = type; cur != null && cur != typeof(object); cur = cur.BaseType)
+            if (cur.IsGenericType && cur.GetGenericTypeDefinition() == typeof(DvlQueryDtoBase<>))
+                return true;
+        return false;
+    }
+
+    public static Type GetEntityType(Type dtoType)
+    {
+        for (var cur = dtoType; cur != null && cur != typeof(object); cur = cur.BaseType)
+            if (cur.IsGenericType && cur.GetGenericTypeDefinition() == typeof(DvlQueryDtoBase<>))
+                return cur.GetGenericArguments()[0];
+
+        throw new InvalidOperationException($"{dtoType.FullName} does not inherit DtoBase<>");
+    }
+}

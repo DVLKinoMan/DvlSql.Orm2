@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using DvlSql.Domain;
 
-namespace DvlSql.Orm.Tools.SqlServer.Entities;
+namespace Dvali.Orm.Tools.SqlServer.Entities;
 
 public class Person : DvlSqlEntityBase<int>
 {

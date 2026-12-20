@@ -1,4 +1,4 @@
-﻿// EntityCodeGenerator.cs
+// EntityCodeGenerator.cs
 //
 // Generates C# entity model source files (matching the DvlSqlEntityBase<TId> convention)
 // from a List<DvlSqlCreateTableExpression> such as the one returned by GetAllTablesAsync().
@@ -10,7 +10,7 @@
 //                                                            ReferenceColumnName (and ConstraintName)
 //   - DvlSqlCreateTableExpression -> has TableName, SchemaName, ColumnExpressions
 //   - Attributes [ForeignKey(Type)], [RemoveCascade], [Ignore] live in a namespace you'll
-//     substitute for "DvlSql.Orm.Attributes" below.
+//     substitute for "Dvali.Orm.Attributes" below.
 //
 // USAGE:
 //   var tables = await repository.GetAllTablesAsync();
@@ -26,7 +26,7 @@ using System.Data;
 using System.Text;
 using DvlSql.Expressions;
 
-namespace DvlSql.Orm.Tools.SqlServer;
+namespace Dvali.Orm.Tools.SqlServer;
 
 public class EntityGenerationOptions
 {

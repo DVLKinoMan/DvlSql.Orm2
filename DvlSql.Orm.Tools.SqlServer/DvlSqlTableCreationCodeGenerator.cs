@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text;
 using DvlSql.Expressions;
 
-namespace DvlSql.Orm.Tools.SqlServer;
+namespace Dvali.Orm.Tools.SqlServer;
 
 /// <summary>Generates DvlSql source code for creating tables and their columns.</summary>
 public static class DvlSqlTableCreationCodeGenerator
