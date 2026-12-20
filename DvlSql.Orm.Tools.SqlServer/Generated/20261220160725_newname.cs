@@ -4,7 +4,7 @@ using System.Data;
 using DvlSql;
 using DvlSql.Orm.Tools.SqlServer.Entities;
 
-public static class Migration_20261220155837_newname
+public static class Migration_20261220160725_newname
 {
     public static async Task ApplyAsync(IDvlSql _sql, CancellationToken cancellationToken = default)
     {

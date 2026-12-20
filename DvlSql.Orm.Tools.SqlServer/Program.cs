@@ -68,7 +68,7 @@ static async Task GenerateTableCreationSourceAsync(string entitiesFolder, string
     var source = DvlSqlTableCreationCodeGenerator.Generate(tables);
 
     Directory.CreateDirectory(outputFolder);
-    var outputPath = Path.Combine(outputFolder, "GeneratedTableCreation.cs");
+    var outputPath = Path.Combine(outputFolder, "DatabaseModelSnapshot.cs");
     await File.WriteAllTextAsync(outputPath, source);
     Console.WriteLine($"  wrote {outputPath}");
 }
@@ -77,7 +77,7 @@ static async Task GenerateMigrationSourceAsync(string entitiesFolder, string out
 {
     ArgumentException.ThrowIfNullOrWhiteSpace(migrationName);
 
-    var previousTables = GeneratedTableCreation.GetCreateTableExpressions();
+    var previousTables = DatabaseModelSnapshot.GetCreateTableExpressions();
     var currentTables = EntityCodeGenerator.GetOrderedTablesByDependencies(entitiesFolder);
     var codeBuilder = new DvlSqlMsCodeBuilder("_sql");
     var migrationBody = previousTables.GetMigrationCode(currentTables, codeBuilder);
@@ -102,6 +102,11 @@ static async Task GenerateMigrationSourceAsync(string entitiesFolder, string out
     var outputPath = Path.Combine(outputFolder, $"{DateTime.UtcNow:yyyyMMddHHmmss}_{ToFileName(migrationName)}.cs");
     await File.WriteAllTextAsync(outputPath, source);
     Console.WriteLine($"  wrote {outputPath}");
+
+    var snapshotSource = DvlSqlTableCreationCodeGenerator.Generate(currentTables);
+    var snapshotPath = Path.Combine(outputFolder, "DatabaseModelSnapshot.cs");
+    await File.WriteAllTextAsync(snapshotPath, snapshotSource);
+    Console.WriteLine($"  wrote {snapshotPath}");
 }
 
 static string ToIdentifier(string value)

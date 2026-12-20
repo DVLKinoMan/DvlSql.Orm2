@@ -56,7 +56,7 @@ public static class DvlSqlTableCreationCodeGenerator
         if (!string.IsNullOrWhiteSpace(entitiesNamespace))
             source.AppendLine($"using {entitiesNamespace};");
         source.AppendLine();
-        source.AppendLine("public static class GeneratedTableCreation");
+        source.AppendLine("public static class DatabaseModelSnapshot");
         source.AppendLine("{");
 
         if (tables.Count == 0)
