@@ -84,7 +84,13 @@ public static class EntityCodeGenerator
         if (!Directory.Exists(entitiesFolder))
             throw new DirectoryNotFoundException($"Entities folder not found: {entitiesFolder}");
 
-        var entityFiles = Directory.GetFiles(entitiesFolder, "*.cs");
+        var entityFiles = Directory.GetFiles(entitiesFolder, "*.cs", SearchOption.AllDirectories)
+            .Where(filePath => System.Text.RegularExpressions.Regex.IsMatch(
+                File.ReadAllText(filePath),
+                @"\bclass\s+\w+\s*:\s*(?:[\w.]+\.)?DvlSqlEntityBase(?:\s*<[^>]+>)?(?=\s|,|\{)"))
+            .ToArray();
+        if (entityFiles.Length == 0)
+            throw new InvalidOperationException($"No classes deriving from DvlSqlEntityBase were found under '{entitiesFolder}'.");
         var entityDataByTableName = new Dictionary<string, (string ClassName, string Content)>(StringComparer.OrdinalIgnoreCase);
         var dependencies = new Dictionary<string, HashSet<string>>();
 
@@ -179,7 +185,7 @@ public static class EntityCodeGenerator
         var columns = new List<DvlSqlCreateColumnExpression>();
         var baseTypeMatch = System.Text.RegularExpressions.Regex.Match(
             fileContent,
-            @"class\s+\w+\s*:\s*DvlSqlEntityBase\s*<\s*([^>]+)\s*>");
+            @"class\s+\w+\s*:\s*(?:[\w.]+\.)?DvlSqlEntityBase\s*<\s*([^>]+)\s*>");
 
         if (baseTypeMatch.Success)
         {

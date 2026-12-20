@@ -30,7 +30,7 @@ public static class DvlSqlTableCreationCodeGenerator
     /// <param name="entitiesNamespace">Namespace containing the entity classes referenced by nameof.</param>
     public static string Generate(
         List<DvlSqlCreateTableExpression> tables,
-        string? entitiesNamespace = "DvlSql.Orm.Tools.SqlServer.Entities")
+        string? entitiesNamespace = null)
     {
         ArgumentNullException.ThrowIfNull(tables);
 

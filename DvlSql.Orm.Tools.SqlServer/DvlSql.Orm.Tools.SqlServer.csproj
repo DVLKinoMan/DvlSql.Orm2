@@ -8,8 +8,8 @@
 
         <PackAsTool>true</PackAsTool>
 
-        <ToolCommandName>bestormsqlserver</ToolCommandName>
-        <PackageId>bestormsqlserver</PackageId>
+        <ToolCommandName>dvali</ToolCommandName>
+        <PackageId>DvlSql.Orm.Tools.SqlServer</PackageId>
         <PackageOutputPath>./nupkg</PackageOutputPath>
         <Version>1.0.0</Version>
         <RootNamespace>DvlSql.Orm.Tools.SqlServer</RootNamespace>
