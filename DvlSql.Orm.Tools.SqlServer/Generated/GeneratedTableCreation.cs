@@ -93,7 +93,7 @@ public static class GeneratedTableCreation
             .WithColumn(nameof(City.Name), "Name")
             .AsType(SqlDbType.NVarChar, null, null, null)
             .AsNotNull()
-            .WithColumn(nameof(City.Density), "Density")
+            .WithColumn(nameof(City.Dansity), "Density")
             .AsType(SqlDbType.Int, null, null, null)
             .AsNotNull()
             .WithColumn(nameof(City.CountryId), "CountryId")
@@ -372,7 +372,7 @@ public static class GeneratedTableCreation
             IsNull = false
         };
         table4.ColumnExpressions.Add(column4_1);
-        var column4_2 = new DvlSqlCreateColumnExpression("Density", nameof(City.Density))
+        var column4_2 = new DvlSqlCreateColumnExpression("Density", nameof(City.Dansity))
         {
             Type = SqlDbType.Int,
             Size = null,

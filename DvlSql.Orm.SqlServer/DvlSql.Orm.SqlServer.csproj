@@ -7,13 +7,13 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="DvlSql" Version="4.3.5" />
       <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.0" />
       <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
-      <PackageReference Include="DvlSql.SqlServer" Version="4.3.5" />
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\..\DvlSql2\DvlSql\DvlSql.csproj" />
+      <ProjectReference Include="..\..\DvlSql2\DvlSql.SqlServer\DvlSql.SqlServer.csproj" />
       <ProjectReference Include="..\DvlSql.Domain\DvlSql.Domain.csproj" />
       <ProjectReference Include="..\DvlSql.Orm\DvlSql.Orm.csproj" />
     </ItemGroup>

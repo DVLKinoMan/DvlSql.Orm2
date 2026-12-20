@@ -16,7 +16,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="DvlSql" Version="4.3.5" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
         <PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
 
@@ -28,7 +27,9 @@
 
     <ItemGroup>
       <ProjectReference Include="..\DvlSql.Orm.SqlServer\DvlSql.Orm.SqlServer.csproj" />
+      <ProjectReference Include="..\..\DvlSql2\DvlSql\DvlSql.csproj" />
       <ProjectReference Include="..\..\DvlSql2\DvlSql.Extensions\DvlSql.Extensions.csproj" />
+      <ProjectReference Include="..\..\DvlSql2\DvlSql.SqlServer\DvlSql.SqlServer.csproj" />
     </ItemGroup>
 
 </Project>

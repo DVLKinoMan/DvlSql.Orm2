@@ -249,8 +249,10 @@ public static class EntityCodeGenerator
             {
                 column.ForeignKeyExpression = new DvlSqlForeignKeyExpression(
                     $"FK_{tableName}_{propertyName}_{pendingForeignKeyClass}",
+                    className,
                     propertyName,
                     pendingForeignKeyClass,
+                    propertyName,
                     "Id");
             }
 

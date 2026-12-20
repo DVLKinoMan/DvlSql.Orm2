@@ -46,9 +46,9 @@ string projectPath = Path.GetFullPath(
     );
 string entitiesFolder = Path.Combine(projectPath, "Entities");
 string generatedFolder = Path.Combine(projectPath, "Generated");
-if (args.Length > 0)
-    await GenerateMigrationSourceAsync(entitiesFolder, generatedFolder, args[0]);
-await GenerateTableCreationSourceAsync(entitiesFolder, generatedFolder);
+//if (args.Length > 0)
+    await GenerateMigrationSourceAsync(entitiesFolder, generatedFolder, "newname");
+//await GenerateTableCreationSourceAsync(entitiesFolder, generatedFolder);
 
 //foreach (var ctor in type.GetConstructors(
 //             BindingFlags.Public |
@@ -79,7 +79,7 @@ static async Task GenerateMigrationSourceAsync(string entitiesFolder, string out
 
     var previousTables = GeneratedTableCreation.GetCreateTableExpressions();
     var currentTables = EntityCodeGenerator.GetOrderedTablesByDependencies(entitiesFolder);
-    var codeBuilder = new MigrationCodeBuilder("_sql");
+    var codeBuilder = new DvlSqlMsCodeBuilder("_sql");
     var migrationBody = previousTables.GetMigrationCode(currentTables, codeBuilder);
     var className = $"Migration_{DateTime.UtcNow:yyyyMMddHHmmss}_{ToIdentifier(migrationName)}";
     var source = $$"""
