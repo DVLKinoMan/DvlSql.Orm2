@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Reflection;
 using Dvali.Orm.Extensions;
+using DvlSql.Domain;
 
 namespace Dvali.Orm.SqlServer;
 
@@ -36,8 +37,11 @@ internal sealed class InternalCache : IDvlSqlCache
 
     public void AddTableName(PropertyInfo property)
     {
-        _tableNames.TryAdd(property.PropertyType.GenericTypeArguments[0],
-            PropertyHelpers.GetPropertyName(property) ?? property.Name);
+        var entityType = property.PropertyType.GenericTypeArguments[0];
+        var tableName = PropertyHelpers.GetPropertyName(property)
+                        ?? entityType.GetCustomAttribute<NameAttribute>()?.Name
+                        ?? property.Name;
+        _tableNames.TryAdd(entityType, tableName);
     }
 
     public void AddDto(Type dtoType, Type entityType)

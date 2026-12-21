@@ -11,7 +11,7 @@
         <ToolCommandName>dvali</ToolCommandName>
         <PackageId>Dvali.Orm.Tools.SqlServer</PackageId>
         <PackageOutputPath>./nupkg</PackageOutputPath>
-        <Version>1.0.0</Version>
+        <Version>1.1.0</Version>
         <RootNamespace>Dvali.Orm.Tools.SqlServer</RootNamespace>
     </PropertyGroup>
 
@@ -27,6 +27,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Dvali.Orm.SqlServer\Dvali.Orm.SqlServer.csproj" />
+      <ProjectReference Include="..\DvlSql.Domain\DvlSql.Domain.csproj" />
       <ProjectReference Include="..\..\DvlSql2\DvlSql\DvlSql.csproj" />
       <ProjectReference Include="..\..\DvlSql2\DvlSql.Extensions\DvlSql.Extensions.csproj" />
       <ProjectReference Include="..\..\DvlSql2\DvlSql.SqlServer\DvlSql.SqlServer.csproj" />

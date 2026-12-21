@@ -28,6 +28,26 @@ var codeFirstCommand = new Command("codefirst", "Code-first database commands")
     addMigrationCommand
 };
 
+var migrationConnectionOption = new Option<string>(new[] { "--connection", "-c" }, "SQL Server connection string")
+{
+    IsRequired = true
+};
+var migrationProjectOption = new Option<string?>("--project", "Project directory; defaults to the current project");
+var migrationsCommand = new Command("migrations", "Apply pending database migrations")
+{
+    migrationConnectionOption,
+    migrationProjectOption
+};
+migrationsCommand.SetHandler(async context =>
+{
+    var projectDirectory = FindProjectDirectory(context.ParseResult.GetValueForOption(migrationProjectOption));
+    await MigrationRunner.RunAsync(projectDirectory, context.ParseResult.GetValueForOption(migrationConnectionOption)!);
+});
+var runCommand = new Command("run", "Run database operations")
+{
+    migrationsCommand
+};
+
 var connectionOption = new Option<string>(new[] { "--connection", "-c" }, "SQL Server connection string")
 {
     IsRequired = true
@@ -77,6 +97,7 @@ dbFirstCommand.SetHandler(async context =>
 var rootCommand = new RootCommand("DvlSql SQL Server code-first and database-first tools")
 {
     codeFirstCommand,
+    runCommand,
     dbFirstCommand
 };
 return await rootCommand.InvokeAsync(args.Length == 0 ? new[] { "--help" } : args);
@@ -130,7 +151,7 @@ static async Task GenerateMigrationSourceAsync(
         ? await LoadSnapshotExpressionsAsync(projectDirectory)
         : new List<DvlSqlCreateTableExpression>();
     var entityNamespace = GetEntityNamespace(entitiesFolder);
-    var codeBuilder = new DvlSqlMsCodeBuilder("_sql");
+    var codeBuilder = new DvlSqlMsCodeBuilder("_transaction");
     var migrationBody = previousTables.GetMigrationCode(currentTables, codeBuilder);
     var timestamp = DateTime.UtcNow;
     var className = $"Migration_{timestamp:yyyyMMddHHmmss}_{ToIdentifier(migrationName)}";
@@ -148,7 +169,24 @@ static async Task GenerateMigrationSourceAsync(
                  {
                      public static async Task ApplyAsync(IDvlSql _sql, CancellationToken cancellationToken = default)
                      {
-                 {{Indent(migrationBody, 8)}}
+                         var _transaction = await _sql.BeginTransactionAsync(cancellationToken);
+                         try
+                         {
+                 {{Indent(migrationBody, 12)}}
+                         }
+                         catch (System.Exception migrationException)
+                         {
+                             try
+                             {
+                                 await _transaction.RollbackAsync(CancellationToken.None);
+                             }
+                             catch (System.Exception rollbackException)
+                             {
+                                 throw new System.AggregateException(migrationException, rollbackException);
+                             }
+                             throw;
+                         }
+                         await _transaction.CommitAsync(cancellationToken);
                      }
                  }
                  """;

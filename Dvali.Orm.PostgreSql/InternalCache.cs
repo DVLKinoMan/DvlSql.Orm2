@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Reflection;
 using Dvali.Orm.Extensions;
+using DvlSql.Domain;
 
 namespace Dvali.Orm.PostgreSql;
 
@@ -36,8 +37,11 @@ internal class InternalCache(DvlSqlDbContextOptions options) : IDvlSqlCache
 
     public void AddTableName(PropertyInfo property)
     {
-        _tableNames.TryAdd(property.PropertyType.GenericTypeArguments[0],
-            WrapInBracketsIfNeeded(PropertyHelpers.GetPropertyName(property) ?? property.Name));
+        var entityType = property.PropertyType.GenericTypeArguments[0];
+        var tableName = PropertyHelpers.GetPropertyName(property)
+                        ?? entityType.GetCustomAttribute<NameAttribute>()?.Name
+                        ?? property.Name;
+        _tableNames.TryAdd(entityType, WrapInBracketsIfNeeded(tableName));
     }
 
     public void AddDto(Type dtoType, Type entityType)

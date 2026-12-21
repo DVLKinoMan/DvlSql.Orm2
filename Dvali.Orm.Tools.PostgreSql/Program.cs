@@ -17,6 +17,20 @@ addMigration.SetHandler(async context =>
 });
 var codeFirst = new Command("codefirst", "Code-first database commands") { addMigration };
 
+var migrationConnectionOption = new Option<string>(new[] { "--connection", "-c" }, "PostgreSQL connection string") { IsRequired = true };
+var migrationProjectOption = new Option<string?>("--project", "Project directory; defaults to the current project");
+var migrationsCommand = new Command("migrations", "Apply pending database migrations")
+{
+    migrationConnectionOption,
+    migrationProjectOption
+};
+migrationsCommand.SetHandler(async context =>
+{
+    var projectDirectory = FindProjectDirectory(context.ParseResult.GetValueForOption(migrationProjectOption));
+    await MigrationRunner.RunAsync(projectDirectory, context.ParseResult.GetValueForOption(migrationConnectionOption)!);
+});
+var runCommand = new Command("run", "Run database operations") { migrationsCommand };
+
 var connectionOption = new Option<string>(new[] { "--connection", "-c" }, "PostgreSQL connection string") { IsRequired = true };
 var outputOption = new Option<string?>(new[] { "--output", "-o" }, "Entity output directory; defaults to <project>/Entities");
 var namespaceOption = new Option<string?>(new[] { "--namespace", "-n" }, "Namespace for generated entity classes");
@@ -38,7 +52,7 @@ dbFirst.SetHandler(async context =>
         context.ParseResult.GetValueForOption(ignoredSchemasOption) ?? Array.Empty<string>(),
         (context.ParseResult.GetValueForOption(ignoredTablesOption) ?? Array.Empty<string>()).Select(table => ((string?)null, table)).ToArray());
 });
-var root = new RootCommand("Dvali PostgreSQL code-first and database-first tools") { codeFirst, dbFirst };
+var root = new RootCommand("Dvali PostgreSQL code-first and database-first tools") { codeFirst, runCommand, dbFirst };
 return await root.InvokeAsync(args.Length == 0 ? new[] { "--help" } : args);
 
 static string FindProjectDirectory(string? requested)
@@ -70,7 +84,7 @@ static async Task GenerateMigrationSourceAsync(string projectDirectory, string e
     var snapshotPath = Path.Combine(outputFolder, "DatabaseModelSnapshot.cs");
     var previousTables = File.Exists(snapshotPath) ? await LoadSnapshotExpressionsAsync(projectDirectory) : new List<DvlSqlCreateTableExpression>();
     var entityNamespace = GetEntityNamespace(entitiesFolder);
-    var body = previousTables.GetMigrationCode(currentTables, new DvlSqlPostgreCodeBuilder("_sql"));
+    var body = previousTables.GetMigrationCode(currentTables, new DvlSqlPostgreCodeBuilder("_transaction"));
     var timestamp = DateTime.UtcNow;
     var className = $"Migration_{timestamp:yyyyMMddHHmmss}_{ToIdentifier(migrationName)}";
     var source = $$"""
@@ -87,7 +101,24 @@ static async Task GenerateMigrationSourceAsync(string projectDirectory, string e
                  {
                      public static async Task ApplyAsync(IDvlSql _sql, CancellationToken cancellationToken = default)
                      {
-                 {{Indent(body, 8)}}
+                         var _transaction = await _sql.BeginTransactionAsync(cancellationToken);
+                         try
+                         {
+                 {{Indent(body, 12)}}
+                         }
+                         catch (System.Exception migrationException)
+                         {
+                             try
+                             {
+                                 await _transaction.RollbackAsync(CancellationToken.None);
+                             }
+                             catch (System.Exception rollbackException)
+                             {
+                                 throw new System.AggregateException(migrationException, rollbackException);
+                             }
+                             throw;
+                         }
+                         await _transaction.CommitAsync(cancellationToken);
                      }
                  }
                  """;
