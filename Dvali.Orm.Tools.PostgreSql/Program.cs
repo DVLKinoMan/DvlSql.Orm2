@@ -5,6 +5,7 @@ using DvlSql.Extensions;
 using DvlSql.Expressions;
 using DvlSql.PostgreSql;
 using Dvali.Orm.CodeGen;
+using Dvali.Orm.Tools.Shared;
 
 var migrationNameArgument = new Argument<string>("migration-name", "Name of the migration to generate");
 var projectOption = new Option<string?>("--project", "Project directory; defaults to the current project");
@@ -17,21 +18,30 @@ addMigration.SetHandler(async context =>
 });
 var codeFirst = new Command("codefirst", "Code-first database commands") { addMigration };
 
-var migrationConnectionOption = new Option<string>(new[] { "--connection", "-c" }, "PostgreSQL connection string") { IsRequired = true };
+var migrationConnectionOption = new Option<string?>(new[] { "--connection", "-c" }, "PostgreSQL connection string; overrides application configuration");
+var migrationConnectionNameOption = new Option<string?>("--connection-name", "Name in ConnectionStrings");
+var migrationStartupOption = new Option<string?>("--startup-project", "Application project containing appsettings.json");
 var migrationProjectOption = new Option<string?>("--project", "Project directory; defaults to the current project");
 var migrationsCommand = new Command("migrations", "Apply pending database migrations")
 {
     migrationConnectionOption,
+    migrationConnectionNameOption,
+    migrationStartupOption,
     migrationProjectOption
 };
 migrationsCommand.SetHandler(async context =>
 {
     var projectDirectory = FindProjectDirectory(context.ParseResult.GetValueForOption(migrationProjectOption));
-    await MigrationRunner.RunAsync(projectDirectory, context.ParseResult.GetValueForOption(migrationConnectionOption)!);
+    var connection = ConnectionStringResolver.Resolve(context.ParseResult.GetValueForOption(migrationConnectionOption),
+        context.ParseResult.GetValueForOption(migrationConnectionNameOption), projectDirectory,
+        context.ParseResult.GetValueForOption(migrationStartupOption));
+    await MigrationRunner.RunAsync(projectDirectory, connection);
 });
 var runCommand = new Command("run", "Run database operations") { migrationsCommand };
 
-var connectionOption = new Option<string>(new[] { "--connection", "-c" }, "PostgreSQL connection string") { IsRequired = true };
+var connectionOption = new Option<string?>(new[] { "--connection", "-c" }, "PostgreSQL connection string; overrides application configuration");
+var connectionNameOption = new Option<string?>("--connection-name", "Name in ConnectionStrings");
+var startupOption = new Option<string?>("--startup-project", "Application project containing appsettings.json");
 var outputOption = new Option<string?>(new[] { "--output", "-o" }, "Entity output directory; defaults to <project>/Entities");
 var namespaceOption = new Option<string?>(new[] { "--namespace", "-n" }, "Namespace for generated entity classes");
 var ignoredSchemasOption = new Option<string[]>("--ignore-schema", "Schema name to exclude") { AllowMultipleArgumentsPerToken = true };
@@ -39,7 +49,7 @@ var ignoredTablesOption = new Option<string[]>("--ignore-table", "Table name to 
 var dbFirstProjectOption = new Option<string?>("--project", "Project directory; defaults to the current project");
 var dbFirst = new Command("dbfirst", "Generate entity classes from a PostgreSQL database schema")
 {
-    connectionOption, outputOption, namespaceOption, ignoredSchemasOption, ignoredTablesOption, dbFirstProjectOption
+    connectionOption, connectionNameOption, startupOption, outputOption, namespaceOption, ignoredSchemasOption, ignoredTablesOption, dbFirstProjectOption
 };
 dbFirst.SetHandler(async context =>
 {
@@ -48,7 +58,9 @@ dbFirst.SetHandler(async context =>
     outputDirectory = string.IsNullOrWhiteSpace(outputDirectory) ? Path.Combine(projectDirectory, "Entities") : Path.GetFullPath(outputDirectory, projectDirectory);
     var namespaceName = context.ParseResult.GetValueForOption(namespaceOption);
     namespaceName = string.IsNullOrWhiteSpace(namespaceName) ? $"{Path.GetFileName(projectDirectory)}.{Path.GetFileName(outputDirectory)}" : namespaceName;
-    await RunScaffoldAsync(context.ParseResult.GetValueForOption(connectionOption)!, outputDirectory, namespaceName,
+    await RunScaffoldAsync(ConnectionStringResolver.Resolve(context.ParseResult.GetValueForOption(connectionOption),
+            context.ParseResult.GetValueForOption(connectionNameOption), projectDirectory,
+            context.ParseResult.GetValueForOption(startupOption)), outputDirectory, namespaceName,
         context.ParseResult.GetValueForOption(ignoredSchemasOption) ?? Array.Empty<string>(),
         (context.ParseResult.GetValueForOption(ignoredTablesOption) ?? Array.Empty<string>()).Select(table => ((string?)null, table)).ToArray());
 });

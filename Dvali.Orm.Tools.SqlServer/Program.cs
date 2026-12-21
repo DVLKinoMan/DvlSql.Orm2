@@ -4,6 +4,7 @@ using System.Reflection;
 using DvlSql.Expressions;
 using DvlSql.Extensions;
 using Dvali.Orm.Tools.SqlServer;
+using Dvali.Orm.Tools.Shared;
 using DvlSql.SqlServer;
 
 var migrationNameArgument = new Argument<string>("migration-name", "Name of the migration to generate");
@@ -28,30 +29,33 @@ var codeFirstCommand = new Command("codefirst", "Code-first database commands")
     addMigrationCommand
 };
 
-var migrationConnectionOption = new Option<string>(new[] { "--connection", "-c" }, "SQL Server connection string")
-{
-    IsRequired = true
-};
+var migrationConnectionOption = new Option<string?>(new[] { "--connection", "-c" }, "SQL Server connection string; overrides application configuration");
+var migrationConnectionNameOption = new Option<string?>("--connection-name", "Name in ConnectionStrings");
+var migrationStartupOption = new Option<string?>("--startup-project", "Application project containing appsettings.json");
 var migrationProjectOption = new Option<string?>("--project", "Project directory; defaults to the current project");
 var migrationsCommand = new Command("migrations", "Apply pending database migrations")
 {
     migrationConnectionOption,
+    migrationConnectionNameOption,
+    migrationStartupOption,
     migrationProjectOption
 };
 migrationsCommand.SetHandler(async context =>
 {
     var projectDirectory = FindProjectDirectory(context.ParseResult.GetValueForOption(migrationProjectOption));
-    await MigrationRunner.RunAsync(projectDirectory, context.ParseResult.GetValueForOption(migrationConnectionOption)!);
+    var connection = ConnectionStringResolver.Resolve(context.ParseResult.GetValueForOption(migrationConnectionOption),
+        context.ParseResult.GetValueForOption(migrationConnectionNameOption), projectDirectory,
+        context.ParseResult.GetValueForOption(migrationStartupOption));
+    await MigrationRunner.RunAsync(projectDirectory, connection);
 });
 var runCommand = new Command("run", "Run database operations")
 {
     migrationsCommand
 };
 
-var connectionOption = new Option<string>(new[] { "--connection", "-c" }, "SQL Server connection string")
-{
-    IsRequired = true
-};
+var connectionOption = new Option<string?>(new[] { "--connection", "-c" }, "SQL Server connection string; overrides application configuration");
+var connectionNameOption = new Option<string?>("--connection-name", "Name in ConnectionStrings");
+var startupOption = new Option<string?>("--startup-project", "Application project containing appsettings.json");
 var outputOption = new Option<string?>(new[] { "--output", "-o" }, "Entity output directory; defaults to <project>/Entities");
 var namespaceOption = new Option<string?>(new[] { "--namespace", "-n" }, "Namespace for generated entity classes");
 var ignoredSchemasOption = new Option<string[]>("--ignore-schema", "Schema name to exclude")
@@ -67,6 +71,8 @@ var dbFirstProjectOption = new Option<string?>("--project", "Project directory; 
 var dbFirstCommand = new Command("dbfirst", "Generate entity classes from a SQL Server database schema")
 {
     connectionOption,
+    connectionNameOption,
+    startupOption,
     outputOption,
     namespaceOption,
     ignoredSchemasOption,
@@ -86,7 +92,9 @@ dbFirstCommand.SetHandler(async context =>
         : namespaceName;
 
     await RunScaffoldAsync(
-        context.ParseResult.GetValueForOption(connectionOption)!,
+        ConnectionStringResolver.Resolve(context.ParseResult.GetValueForOption(connectionOption),
+            context.ParseResult.GetValueForOption(connectionNameOption), projectDirectory,
+            context.ParseResult.GetValueForOption(startupOption)),
         outputDirectory,
         namespaceName,
         context.ParseResult.GetValueForOption(ignoredSchemasOption) ?? Array.Empty<string>(),

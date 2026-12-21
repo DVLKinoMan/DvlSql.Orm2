@@ -22,6 +22,7 @@
 
     <ItemGroup>
         <Using Include="Xunit"/>
+        <Compile Include="..\Dvali.Orm.Tools.Shared\ConnectionStringResolver.cs" Link="ConnectionStringResolver.cs" />
     </ItemGroup>
 
     <ItemGroup>
