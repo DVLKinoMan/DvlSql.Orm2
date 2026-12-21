@@ -24,9 +24,24 @@ addMigrationCommand.SetHandler(async context =>
         context.ParseResult.GetValueForArgument(migrationNameArgument));
 });
 
+var deleteEntityOption = new Option<string>(new[] { "--entityname", "-entityname" }, "Entity class name") { IsRequired = true };
+var deletePropertyOption = new Option<string>(new[] { "--propertyname", "-propertyname" }, "Property to remove") { IsRequired = true };
+var deleteProjectOption = new Option<string?>("--project", "Project directory; defaults to the current project");
+var deleteColumnCommand = new Command("deletecolumnmigration", "Remove an entity property and generate a column-drop migration")
+{
+    deleteEntityOption, deletePropertyOption, deleteProjectOption
+};
+deleteColumnCommand.SetHandler(async context =>
+{
+    var projectDirectory = FindProjectDirectory(context.ParseResult.GetValueForOption(deleteProjectOption));
+    await GenerateMigrationSourceAsync(projectDirectory, FindEntitiesDirectory(projectDirectory),
+        Path.Combine(projectDirectory, "Generated"), "DeleteColumn",
+        context.ParseResult.GetValueForOption(deleteEntityOption)!, context.ParseResult.GetValueForOption(deletePropertyOption)!);
+});
+
 var codeFirstCommand = new Command("codefirst", "Code-first database commands")
 {
-    addMigrationCommand
+    addMigrationCommand, deleteColumnCommand
 };
 
 var migrationConnectionOption = new Option<string?>(new[] { "--connection", "-c" }, "SQL Server connection string; overrides application configuration");
@@ -149,18 +164,23 @@ static async Task GenerateMigrationSourceAsync(
     string projectDirectory,
     string entitiesFolder,
     string outputFolder,
-    string migrationName)
+    string migrationName,
+    string? deleteEntity = null,
+    string? deleteProperty = null)
 {
     ArgumentException.ThrowIfNullOrWhiteSpace(migrationName);
 
     var currentTables = EntityCodeGenerator.GetOrderedTablesByDependencies(entitiesFolder);
     var snapshotPath = Path.Combine(outputFolder, "DatabaseModelSnapshot.cs");
+    if (deleteEntity is not null && !File.Exists(snapshotPath))
+        throw new InvalidOperationException("A database model snapshot is required to delete a column.");
     var previousTables = File.Exists(snapshotPath)
         ? await LoadSnapshotExpressionsAsync(projectDirectory)
         : new List<DvlSqlCreateTableExpression>();
     var entityNamespace = GetEntityNamespace(entitiesFolder);
+    var plan = deleteEntity is null ? null : DeleteColumnMigration.Prepare(projectDirectory, entitiesFolder, deleteEntity, deleteProperty!, previousTables, currentTables);
     var codeBuilder = new DvlSqlMsCodeBuilder("_transaction");
-    var migrationBody = previousTables.GetMigrationCode(currentTables, codeBuilder);
+    var migrationBody = plan is null ? previousTables.GetMigrationCode(currentTables, codeBuilder) : DeleteColumnMigration.GenerateBody(plan, previousTables, currentTables, codeBuilder);
     var timestamp = DateTime.UtcNow;
     var className = $"Migration_{timestamp:yyyyMMddHHmmss}_{ToIdentifier(migrationName)}";
     var source = $$"""
@@ -201,11 +221,16 @@ static async Task GenerateMigrationSourceAsync(
 
     Directory.CreateDirectory(outputFolder);
     var outputPath = Path.Combine(outputFolder, $"{timestamp:yyyyMMddHHmmss}_{ToFileName(migrationName)}.cs");
-    await File.WriteAllTextAsync(outputPath, source);
-    Console.WriteLine($"  wrote {outputPath}");
-
     var snapshotSource = DvlSqlTableCreationCodeGenerator.Generate(currentTables, entityNamespace);
-    await File.WriteAllTextAsync(snapshotPath, $"{GetGeneratedFileHeader(timestamp)}{Environment.NewLine}{snapshotSource}");
+    var snapshotFile = $"{GetGeneratedFileHeader(timestamp)}{Environment.NewLine}{snapshotSource}";
+    if (plan is null)
+    {
+        await File.WriteAllTextAsync(outputPath, source);
+        await File.WriteAllTextAsync(snapshotPath, snapshotFile);
+    }
+    else
+        DeleteColumnMigration.Apply(plan, outputPath, source, snapshotPath, snapshotFile);
+    Console.WriteLine($"  wrote {outputPath}");
     Console.WriteLine($"  wrote {snapshotPath}");
 }
 

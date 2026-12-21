@@ -16,7 +16,19 @@ addMigration.SetHandler(async context =>
     await GenerateMigrationSourceAsync(projectDirectory, FindEntitiesDirectory(projectDirectory),
         Path.Combine(projectDirectory, "Generated"), context.ParseResult.GetValueForArgument(migrationNameArgument));
 });
-var codeFirst = new Command("codefirst", "Code-first database commands") { addMigration };
+var deleteEntityOption = new Option<string>(new[] { "--entityname", "-entityname" }, "Entity class name") { IsRequired = true };
+var deletePropertyOption = new Option<string>(new[] { "--propertyname", "-propertyname" }, "Property to remove") { IsRequired = true };
+var deleteProjectOption = new Option<string?>("--project", "Project directory; defaults to the current project");
+var deleteColumn = new Command("deletecolumnmigration", "Remove an entity property and generate a column-drop migration")
+    { deleteEntityOption, deletePropertyOption, deleteProjectOption };
+deleteColumn.SetHandler(async context =>
+{
+    var projectDirectory = FindProjectDirectory(context.ParseResult.GetValueForOption(deleteProjectOption));
+    await GenerateMigrationSourceAsync(projectDirectory, FindEntitiesDirectory(projectDirectory),
+        Path.Combine(projectDirectory, "Generated"), "DeleteColumn",
+        context.ParseResult.GetValueForOption(deleteEntityOption)!, context.ParseResult.GetValueForOption(deletePropertyOption)!);
+});
+var codeFirst = new Command("codefirst", "Code-first database commands") { addMigration, deleteColumn };
 
 var migrationConnectionOption = new Option<string?>(new[] { "--connection", "-c" }, "PostgreSQL connection string; overrides application configuration");
 var migrationConnectionNameOption = new Option<string?>("--connection-name", "Name in ConnectionStrings");
@@ -89,14 +101,19 @@ static string FindEntitiesDirectory(string projectDirectory)
     var entities = Path.Combine(projectDirectory, "Entities");
     return Directory.Exists(entities) ? entities : projectDirectory;
 }
-static async Task GenerateMigrationSourceAsync(string projectDirectory, string entitiesFolder, string outputFolder, string migrationName)
+static async Task GenerateMigrationSourceAsync(string projectDirectory, string entitiesFolder, string outputFolder, string migrationName,
+    string? deleteEntity = null, string? deleteProperty = null)
 {
     ArgumentException.ThrowIfNullOrWhiteSpace(migrationName);
     var currentTables = EntityCodeGenerator.GetOrderedTablesByDependencies(entitiesFolder);
     var snapshotPath = Path.Combine(outputFolder, "DatabaseModelSnapshot.cs");
+    if (deleteEntity is not null && !File.Exists(snapshotPath))
+        throw new InvalidOperationException("A database model snapshot is required to delete a column.");
     var previousTables = File.Exists(snapshotPath) ? await LoadSnapshotExpressionsAsync(projectDirectory) : new List<DvlSqlCreateTableExpression>();
     var entityNamespace = GetEntityNamespace(entitiesFolder);
-    var body = previousTables.GetMigrationCode(currentTables, new DvlSqlPostgreCodeBuilder("_transaction"));
+    var plan = deleteEntity is null ? null : DeleteColumnMigration.Prepare(projectDirectory, entitiesFolder, deleteEntity, deleteProperty!, previousTables, currentTables);
+    var builder = new DvlSqlPostgreCodeBuilder("_transaction");
+    var body = plan is null ? previousTables.GetMigrationCode(currentTables, builder) : DeleteColumnMigration.GenerateBody(plan, previousTables, currentTables, builder);
     var timestamp = DateTime.UtcNow;
     var className = $"Migration_{timestamp:yyyyMMddHHmmss}_{ToIdentifier(migrationName)}";
     var source = $$"""
@@ -136,10 +153,16 @@ static async Task GenerateMigrationSourceAsync(string projectDirectory, string e
                  """;
     Directory.CreateDirectory(outputFolder);
     var outputPath = Path.Combine(outputFolder, $"{timestamp:yyyyMMddHHmmss}_{ToFileName(migrationName)}.cs");
-    await File.WriteAllTextAsync(outputPath, source);
-    Console.WriteLine($"  wrote {outputPath}");
     var snapshot = DvlSqlTableCreationCodeGenerator.Generate(currentTables, entityNamespace);
-    await File.WriteAllTextAsync(snapshotPath, $"{Header(timestamp)}{Environment.NewLine}{snapshot}");
+    var snapshotSource = $"{Header(timestamp)}{Environment.NewLine}{snapshot}";
+    if (plan is null)
+    {
+        await File.WriteAllTextAsync(outputPath, source);
+        await File.WriteAllTextAsync(snapshotPath, snapshotSource);
+    }
+    else
+        DeleteColumnMigration.Apply(plan, outputPath, source, snapshotPath, snapshotSource);
+    Console.WriteLine($"  wrote {outputPath}");
     Console.WriteLine($"  wrote {snapshotPath}");
 }
 static async Task<List<DvlSqlCreateTableExpression>> LoadSnapshotExpressionsAsync(string projectDirectory)
