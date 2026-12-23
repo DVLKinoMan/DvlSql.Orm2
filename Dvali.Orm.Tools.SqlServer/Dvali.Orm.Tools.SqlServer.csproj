@@ -30,9 +30,9 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\DvlSql2\DvlSql\DvlSql.csproj" />
-      <ProjectReference Include="..\..\DvlSql2\DvlSql.Extensions\DvlSql.Extensions.csproj" />
-      <ProjectReference Include="..\..\DvlSql2\DvlSql.SqlServer\DvlSql.SqlServer.csproj" />
+      <PackageReference Include="DvlSql" Version="4.3.7" />
+      <PackageReference Include="DvlSql.Extensions" Version="4.3.7" />
+      <PackageReference Include="DvlSql.SqlServer" Version="4.3.7" />
       <ProjectReference Include="..\Dvali.Orm.SqlServer\Dvali.Orm.SqlServer.csproj" />
       <ProjectReference Include="..\DvlSql.Domain\DvlSql.Domain.csproj" />
     </ItemGroup>

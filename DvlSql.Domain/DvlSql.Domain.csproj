@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\DvlSql2\DvlSql\DvlSql.csproj" />
+    <PackageReference Include="DvlSql" Version="4.3.7" />
   </ItemGroup>
 
 </Project>

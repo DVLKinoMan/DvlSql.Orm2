@@ -9,9 +9,9 @@
     <ItemGroup>
       <ProjectReference Include="..\Dvali.Orm\Dvali.Orm.csproj" />
       <ProjectReference Include="..\DvlSql.Domain\DvlSql.Domain.csproj" />
-      <ProjectReference Include="..\..\DvlSql2\DvlSql\DvlSql.csproj" />
-      <ProjectReference Include="..\..\DvlSql2\DvlSql.Extensions\DvlSql.Extensions.csproj" />
-      <ProjectReference Include="..\..\DvlSql2\DvlSql.PostgreSql\DvlSql.PostgreSql.csproj" />
+      <PackageReference Include="DvlSql" Version="4.3.7" />
+      <PackageReference Include="DvlSql.Extensions" Version="4.3.7" />
+      <PackageReference Include="DvlSql.PostgreSql" Version="0.5.2" />
       <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.0" />
       <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
     </ItemGroup>
