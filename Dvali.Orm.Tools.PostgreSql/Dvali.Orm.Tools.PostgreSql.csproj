@@ -26,10 +26,10 @@
 
         <PackageReference Include="Npgsql" Version="9.0.3" />
         <PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
-
-            <ProjectReference Include="..\..\DvlSql2\DvlSql.PostgreSql\DvlSql.PostgreSql.csproj" />
-            <ProjectReference Include="..\..\DvlSql2\DvlSql.Extensions\DvlSql.Extensions.csproj" />
-            <ProjectReference Include="..\DvlSql.Domain\DvlSql.Domain.csproj" />
+        <PackageReference Include="DvlSql" Version="4.3.6" />
+        <PackageReference Include="DvlSql.Extensions" Version="4.3.6" />
+        <PackageReference Include="DvlSql.PostgreSql" Version="0.5.1" />
+        <ProjectReference Include="..\DvlSql.Domain\DvlSql.Domain.csproj" />
 
     </ItemGroup>
 

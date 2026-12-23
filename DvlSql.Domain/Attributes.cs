@@ -43,6 +43,19 @@ public class NameAttribute(string name) : Attribute
 }
 
 [AttributeUsage(AttributeTargets.Property)]
+public class SizeAttribute : Attribute
+{
+    public int Size { get; }
+
+    public SizeAttribute(int size)
+    {
+        if (size != -1 && size <= 0)
+            throw new ArgumentOutOfRangeException(nameof(size), "Size must be positive or -1 for an unlimited string.");
+        Size = size;
+    }
+}
+
+[AttributeUsage(AttributeTargets.Property)]
 public class IgnoreAttribute() : Attribute
 {
 }

@@ -13,10 +13,8 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="DvlSql" Version="4.3.6" />
         <PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
-      <Reference Include="DvlSql">
-        <HintPath>..\..\DvlSql2\DvlSql\bin\Release\net8.0\DvlSql.dll</HintPath>
-      </Reference>
     </ItemGroup>
 
 </Project>

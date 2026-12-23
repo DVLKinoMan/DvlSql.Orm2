@@ -19,6 +19,7 @@
         <PackageReference Include="xunit" Version="2.5.3"/>
         <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3"/>
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0-rc.1.25451.107" />
+        <PackageReference Include="DvlSql.Extensions" Version="4.3.6" />
     </ItemGroup>
 
     <ItemGroup>
@@ -31,7 +32,6 @@
       <ProjectReference Include="..\DvlSql.Domain\DvlSql.Domain.csproj" />
       <ProjectReference Include="..\Dvali.Orm.SqlServer.Api\Dvali.Orm.SqlServer.Api.csproj" />
       <ProjectReference Include="..\Dvali.Orm.SqlServer\Dvali.Orm.SqlServer.csproj" />
-      <ProjectReference Include="..\..\DvlSql2\DvlSql.Extensions\DvlSql.Extensions.csproj" />
     </ItemGroup>
 
 </Project>
