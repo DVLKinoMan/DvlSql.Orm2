@@ -1,4 +1,4 @@
-using Dvali.Orm.SqlServer.Api.TestApi.Entities;
+using Dvali.Orm.SqlServer.Api.TestApi.Persistence.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Dvali.Orm.SqlServer.Api.TestApi.Controllers;

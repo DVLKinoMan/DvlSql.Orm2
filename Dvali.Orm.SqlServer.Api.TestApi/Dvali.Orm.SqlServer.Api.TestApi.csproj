@@ -13,6 +13,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Dvali.Orm.SqlServer.Api\Dvali.Orm.SqlServer.Api.csproj" />
+      <ProjectReference Include="..\Dvali.Orm.SqlServer.Api.TestApi.Persistence\Dvali.Orm.SqlServer.Api.TestApi.Persistence.csproj" />
     </ItemGroup>
 
     <ItemGroup>

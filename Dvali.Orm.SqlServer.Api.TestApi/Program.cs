@@ -1,6 +1,6 @@
 using Dvali.Orm;
 using Dvali.Orm.SqlServer.Api;
-using Dvali.Orm.SqlServer.Api.TestApi;
+using Dvali.Orm.SqlServer.Api.TestApi.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
