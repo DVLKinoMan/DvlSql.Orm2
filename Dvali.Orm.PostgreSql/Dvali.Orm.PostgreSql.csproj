@@ -11,7 +11,7 @@
       <ProjectReference Include="..\DvlSql.Domain\DvlSql.Domain.csproj" />
       <PackageReference Include="DvlSql" Version="4.3.7" />
       <PackageReference Include="DvlSql.Extensions" Version="4.3.7" />
-      <PackageReference Include="DvlSql.PostgreSql" Version="0.5.2" />
+      <PackageReference Include="DvlSql.PostgreSql" Version="0.5.3" />
       <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.0" />
       <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
     </ItemGroup>

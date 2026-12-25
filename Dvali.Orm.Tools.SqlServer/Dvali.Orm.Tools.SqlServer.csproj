@@ -32,7 +32,7 @@
     <ItemGroup>
       <PackageReference Include="DvlSql" Version="4.3.7" />
       <PackageReference Include="DvlSql.Extensions" Version="4.3.7" />
-      <PackageReference Include="DvlSql.SqlServer" Version="4.3.7" />
+      <PackageReference Include="DvlSql.SqlServer" Version="4.3.8" />
       <ProjectReference Include="..\Dvali.Orm.SqlServer\Dvali.Orm.SqlServer.csproj" />
       <ProjectReference Include="..\DvlSql.Domain\DvlSql.Domain.csproj" />
     </ItemGroup>
