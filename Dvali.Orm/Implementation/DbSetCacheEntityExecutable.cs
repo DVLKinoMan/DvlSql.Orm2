@@ -1,4 +1,5 @@
 using System.Data;
+using DvlSql.Expressions;
 using Dvali.Orm.Extensions;
 using static Dvali.Orm.Extensions.DataReaders;
 
@@ -6,6 +7,27 @@ namespace Dvali.Orm.Implementation;
 
 internal partial class DbSetCache<TEntity>
 {
+    public override Task<List<TDto>> ToListAsync<TDto>(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CommandBehavior behavior = CommandBehavior.Default, CancellationToken token = default)
+    {
+        FullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return ToListAsync<TDto>(timeout, behavior, token);
+    }
+
+    public override Task<TDto> FirstOrDefaultAsync<TDto>(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default)
+    {
+        FullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return FirstOrDefaultAsync<TDto>(timeout, token);
+    }
+
+    public override Task<TDto> FirstAsync<TDto>(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default)
+    {
+        FullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return FirstAsync<TDto>(timeout, token);
+    }
+
     public override async Task<List<TDto>> ToListAsync<TDto>(int? timeout = null,
         CommandBehavior behavior = CommandBehavior.Default,
         CancellationToken token = default)

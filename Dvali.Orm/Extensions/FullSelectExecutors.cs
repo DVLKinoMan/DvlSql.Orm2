@@ -10,6 +10,13 @@ namespace Dvali.Orm.Extensions;
 
 internal static class FullSelectExecutors
 {
+    public static void AddExecutionWhere(this IFullSelectExpressionBuilder builder, DvlSqlBinaryExpression binaryExpression)
+    {
+        ArgumentNullException.ThrowIfNull(binaryExpression);
+        var existing = builder.GetFullSelect().Where?.InnerExpression;
+        builder.AddWhere(existing is null ? binaryExpression : existing & binaryExpression);
+    }
+
     public static async Task<TResult> ExecuteAsync<TResult>(this DvlSqlFullSelectExpression select, IDvlSql dvlSql,
         Func<ISelectExecutable, Task<TResult>> executer) =>
         await executer(@select.GetExecutable(dvlSql));

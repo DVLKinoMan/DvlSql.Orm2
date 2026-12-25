@@ -1,10 +1,10 @@
-﻿-Add firstOrDefaultAsync with func inside
+﻿-(Done)Add firstOrDefaultAsync with func inside
 -(fixed)When selecting entity with collection include collection is null, not empty
 -(note) When adding values if in include collection primary key has value it 
 treates as if already exists in database
 -(note) When adding values if in include entity primary key has value it 
 treates as if already exists in database
--When getting for entity list values are null instead of being empty and on dto it works
+-(fixed)When getting for entity list values are null instead of being empty and on dto it works
 -SoftDelete implementation
 -Dto needs nullable foreign key from entity to work
 -Add AnyAsync() method for dbcontext

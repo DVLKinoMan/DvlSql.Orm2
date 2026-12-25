@@ -94,6 +94,103 @@ public class GetWithIncludesTests(DbFixture dbFixture)
         Assert.Null(address3);
     }
 
+    [Fact]
+    public async Task ExecutionPredicatesFilterEntitiesAndPreserveExistingWhere()
+    {
+        var person = GetPerson();
+        person.PhoneNumbers = [];
+        await _dbFixture.CreateContext().Persons.Add(person).ExecuteAsync();
+
+        var first = await _dbFixture.CreateContext().Persons.As(out var p1)
+            .Include(p => p.PhoneNumbers)
+            .FirstAsync(p1.MemberExp(p => p.Id) == person.Id);
+        Assert.Equal(person.Id, first.Id);
+        Assert.NotNull(first.PhoneNumbers);
+        Assert.Empty(first.PhoneNumbers);
+
+        var missing = await _dbFixture.CreateContext().Persons.As(out var p2)
+            .FirstOrDefaultAsync(p2.MemberExp(p => p.Id) == -1);
+        Assert.Null(missing);
+
+        var conflicting = await _dbFixture.CreateContext().Persons.As(out var p3)
+            .Where(p3.MemberExp(p => p.Id) != person.Id)
+            .FirstOrDefaultAsync(p3.MemberExp(p => p.Id) == person.Id);
+        Assert.Null(conflicting);
+
+        var list = await _dbFixture.CreateContext().Persons.As(out var p4)
+            .Where(p4.MemberExp(p => p.Id) == person.Id)
+            .ToListAsync(p4.MemberExp(p => p.Id) == person.Id);
+        Assert.Equal(person.Id, Assert.Single(list)!.Id);
+
+        var empty = await _dbFixture.CreateContext().Persons.As(out var p5)
+            .ToListAsync(p5.MemberExp(p => p.Id) == -1);
+        Assert.Empty(empty);
+
+        var noMatchQuery = _dbFixture.CreateContext().Persons.As(out var p6);
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => noMatchQuery.FirstAsync(p6.MemberExp(p => p.Id) == -1));
+
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var cancelledQuery = _dbFixture.CreateContext().Persons.As(out var p7);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => cancelledQuery.ToListAsync(p7.MemberExp(p => p.Id) == person.Id, token: cancellation.Token));
+    }
+
+    [Fact]
+    public async Task ExecutionPredicatesFilterDtosAndProjections()
+    {
+        var person = GetPerson();
+        await _dbFixture.CreateContext().Persons.Add(person).ExecuteAsync();
+
+        var dto = await _dbFixture.CreateContext().Persons.As(out var p1)
+            .FirstOrDefaultAsync<PersonCommandDto>(p1.MemberExp(p => p.Id) == person.Id);
+        Assert.Equal(person.Id, Assert.IsType<PersonCommandDto>(dto).Id);
+
+        var firstDto = await _dbFixture.CreateContext().Persons.As(out var p2)
+            .FirstAsync<PersonCommandDto>(p2.MemberExp(p => p.Id) == person.Id);
+        Assert.Equal(person.Id, firstDto.Id);
+
+        var dtos = await _dbFixture.CreateContext().Persons.As(out var p3)
+            .ToListAsync<PersonCommandDto>(p3.MemberExp(p => p.Id) == person.Id);
+        Assert.Equal(person.Id, Assert.Single(dtos)!.Id);
+
+        var id = await _dbFixture.CreateContext().Persons.As(out var p4)
+            .Select(p4.MemberExp(p => p.Id))
+            .FirstAsync(p4.MemberExp(p => p.Id) == person.Id);
+        Assert.Equal(person.Id, id);
+
+        var grouped = await _dbFixture.CreateContext().Persons.As(out var p5)
+            .GroupBy(p5).SelectKey()
+            .ToListAsync(p5.MemberExp(p => p.Id) == person.Id);
+        Assert.Equal(person.Id, Assert.Single(grouped)!.Id);
+
+        var projectedMissing = await _dbFixture.CreateContext().Persons.As(out var p6)
+            .Select(p6.MemberExp(p => p.Name))
+            .FirstOrDefaultAsync(p6.MemberExp(p => p.Id) == -1);
+        Assert.Null(projectedMissing);
+
+        var projectedList = await _dbFixture.CreateContext().Persons.As(out var p7)
+            .Select(p7.MemberExp(p => p.Id))
+            .ToListAsync(p7.MemberExp(p => p.Id) == person.Id);
+        Assert.Equal(person.Id, Assert.Single(projectedList));
+
+        var groupedFirst = await _dbFixture.CreateContext().Persons.As(out var p8)
+            .GroupBy(p8).SelectKey()
+            .FirstAsync(p8.MemberExp(p => p.Id) == person.Id);
+        Assert.Equal(person.Id, groupedFirst.Id);
+
+        var groupedMissing = await _dbFixture.CreateContext().Persons.As(out var p9)
+            .GroupBy(p9).SelectKey()
+            .FirstOrDefaultAsync(p9.MemberExp(p => p.Id) == -1);
+        Assert.Null(groupedMissing);
+
+        var groupedDto = await _dbFixture.CreateContext().Persons.As(out var p10)
+            .GroupBy(p10).SelectKey()
+            .FirstOrDefaultAsync<PersonCommandDto>(p10.MemberExp(p => p.Id) == person.Id);
+        Assert.Equal(person.Id, Assert.IsType<PersonCommandDto>(groupedDto).Id);
+    }
+
     private Person GetPerson()
     {
         List<PhoneNumberHistory> phoneNumberHistories1 =

@@ -115,11 +115,21 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
         CommandBehavior behavior = CommandBehavior.Default,
         CancellationToken token = default) where TDto : DvlQueryDtoBase<T>;
 
+    public abstract Task<List<TDto?>> ToListAsync<TDto>(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CommandBehavior behavior = CommandBehavior.Default, CancellationToken token = default)
+        where TDto : DvlQueryDtoBase<T>;
+
     public abstract Task<TDto?> FirstOrDefaultAsync<TDto>(int? timeout = null, CancellationToken token = default)
         where TDto : DvlQueryDtoBase<T>;
 
+    public abstract Task<TDto?> FirstOrDefaultAsync<TDto>(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default) where TDto : DvlQueryDtoBase<T>;
+
     public abstract Task<TDto> FirstAsync<TDto>(int? timeout = null, CancellationToken token = default)
         where TDto : DvlQueryDtoBase<T>;
+
+    public abstract Task<TDto> FirstAsync<TDto>(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default) where TDto : DvlQueryDtoBase<T>;
 
     public abstract IEntityTakeable<T> Skip(int offsetRows, int? nextFetchRows = null);
 
@@ -127,11 +137,20 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
 
     public abstract Task<T?> FirstOrDefaultAsync(int? timeout = null, CancellationToken token = default);
 
+    public abstract Task<T?> FirstOrDefaultAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default);
+
     public abstract Task<T> FirstAsync(int? timeout = null, CancellationToken token = default);
+
+    public abstract Task<T> FirstAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default);
 
     public abstract Task<List<T?>> ToListAsync(int? timeout = null,
         CommandBehavior behavior = CommandBehavior.Default,
         CancellationToken token = default);
+
+    public abstract Task<List<T?>> ToListAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CommandBehavior behavior = CommandBehavior.Default, CancellationToken token = default);
 
     public abstract ISkipTakable<TResult> Select<TResult>(DvlSqlMemberExpression<TResult> result);
 

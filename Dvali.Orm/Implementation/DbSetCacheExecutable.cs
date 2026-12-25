@@ -107,6 +107,27 @@ internal partial class DbSetCache<TEntity>
         return result;
     }
 
+    public override Task<TEntity?> FirstOrDefaultAsync(DvlSqlBinaryExpression binaryExpression,
+        int? timeout = null, CancellationToken token = default)
+    {
+        FullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return FirstOrDefaultAsync(timeout, token);
+    }
+
+    public override Task<TEntity> FirstAsync(DvlSqlBinaryExpression binaryExpression,
+        int? timeout = null, CancellationToken token = default)
+    {
+        FullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return FirstAsync(timeout, token);
+    }
+
+    public override Task<List<TEntity?>> ToListAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CommandBehavior behavior = CommandBehavior.Default, CancellationToken token = default)
+    {
+        FullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return ToListAsync(timeout, behavior, token);
+    }
+
     public override async Task<TEntity> FirstAsync(int? timeout = null, CancellationToken token = default)
     {
         //Add selects for current entity because select was not called manually
@@ -220,6 +241,27 @@ internal class DbSetCacheExecutable<T>(
             await _secondaryIncludes.SetSecondaryIncludeResults(result, _dvlSql, timeout, token);
 
         return result;
+    }
+
+    public Task<T?> FirstOrDefaultAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default)
+    {
+        _fullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return FirstOrDefaultAsync(timeout, token);
+    }
+
+    public Task<T> FirstAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default)
+    {
+        _fullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return FirstAsync(timeout, token);
+    }
+
+    public Task<List<T?>> ToListAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CommandBehavior behavior = CommandBehavior.Default, CancellationToken token = default)
+    {
+        _fullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return ToListAsync(timeout, behavior, token);
     }
 
     public async Task<T> FirstAsync(int? timeout = null, CancellationToken token = default)
@@ -364,6 +406,27 @@ internal class DbSetCacheEntityExecutable<TEntity>(
         return result;
     }
 
+    public Task<TEntity?> FirstOrDefaultAsync(DvlSqlBinaryExpression binaryExpression,
+        int? timeout = null, CancellationToken token = default)
+    {
+        _fullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return FirstOrDefaultAsync(timeout, token);
+    }
+
+    public Task<TEntity> FirstAsync(DvlSqlBinaryExpression binaryExpression,
+        int? timeout = null, CancellationToken token = default)
+    {
+        _fullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return FirstAsync(timeout, token);
+    }
+
+    public Task<List<TEntity?>> ToListAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CommandBehavior behavior = CommandBehavior.Default, CancellationToken token = default)
+    {
+        _fullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return ToListAsync(timeout, behavior, token);
+    }
+
     public async Task<TEntity> FirstAsync(int? timeout = null, CancellationToken token = default)
     {
         var result = await _fullSelectExpressionBuilder.GetFullSelect().ExecuteAsync(_dvlSql,
@@ -409,6 +472,28 @@ internal class DbSetCacheEntityExecutable<TEntity>(
             exec => exec.FirstOrDefaultAsync<int>(cancellationToken: cancellationToken));
 
         return res;
+    }
+
+    public Task<List<TDto?>> ToListAsync<TDto>(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CommandBehavior behavior = CommandBehavior.Default, CancellationToken token = default)
+        where TDto : DvlQueryDtoBase<TEntity>
+    {
+        _fullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return ToListAsync<TDto>(timeout, behavior, token);
+    }
+
+    public Task<TDto?> FirstOrDefaultAsync<TDto>(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default) where TDto : DvlQueryDtoBase<TEntity>
+    {
+        _fullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return FirstOrDefaultAsync<TDto>(timeout, token);
+    }
+
+    public Task<TDto> FirstAsync<TDto>(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default) where TDto : DvlQueryDtoBase<TEntity>
+    {
+        _fullSelectExpressionBuilder.AddExecutionWhere(binaryExpression);
+        return FirstAsync<TDto>(timeout, token);
     }
 
     public async Task<List<TDto?>> ToListAsync<TDto>(int? timeout = null,
