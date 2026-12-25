@@ -35,7 +35,7 @@ public class AddRangeTests(DbFixture dbFixture)
             Assert.Null(savedPerson.Country);
             Assert.Null(savedPerson.Address);
             Assert.Null(savedPerson.IgnoredName);
-            Assert.Null(savedPerson.PhoneNumbers);
+            Assert.Empty(savedPerson.PhoneNumbers);
         });
     }
 
@@ -76,12 +76,12 @@ public class AddRangeTests(DbFixture dbFixture)
             Assert.Equal(savedPerson.Country.Density, person.Country.Density);
 
             Assert.Null(savedPerson.Country.Address);
-            Assert.Null(savedPerson.Country.Cities);
+            Assert.Empty(savedPerson.Country.Cities);
             Assert.Null(savedPerson.Country.AddressId);
 
             Assert.Null(savedPerson.Address);
             Assert.Null(savedPerson.IgnoredName);
-            Assert.Null(savedPerson.PhoneNumbers);
+            Assert.Empty(savedPerson.PhoneNumbers);
         });
     }
 
@@ -129,10 +129,10 @@ public class AddRangeTests(DbFixture dbFixture)
             Assert.Equal(savedPerson.Country.Address.Street, person.Country.Address.Street);
             Assert.Equal(savedPerson.Country.Address.Zip, person.Country.Address.Zip);
 
-            Assert.Null(savedPerson.Country.Cities);
+            Assert.Empty(savedPerson.Country.Cities);
             Assert.Null(savedPerson.Address);
             Assert.Null(savedPerson.IgnoredName);
-            Assert.Null(savedPerson.PhoneNumbers);
+            Assert.Empty(savedPerson.PhoneNumbers);
         });
     }
 
@@ -201,7 +201,7 @@ public class AddRangeTests(DbFixture dbFixture)
 
             Assert.Null(savedPerson.Address);
             Assert.Null(savedPerson.IgnoredName);
-            Assert.Null(savedPerson.PhoneNumbers);
+            Assert.Empty(savedPerson.PhoneNumbers);
         });
     }
 
@@ -412,7 +412,7 @@ public class AddRangeTests(DbFixture dbFixture)
 
                 if (expectedHistoryCount == 0)
                 {
-                    Assert.Null(s.PhoneNumberHistories);
+                    Assert.Empty(s.PhoneNumberHistories);
                 }
                 else
                 {

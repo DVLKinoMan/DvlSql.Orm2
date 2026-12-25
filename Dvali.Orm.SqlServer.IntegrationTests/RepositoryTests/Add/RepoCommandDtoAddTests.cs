@@ -73,7 +73,7 @@ public class RepoCommandDtoAddTests(DbFixture dbFixture)
         Assert.Equal(savedPerson.Country.Name, person.Country!.Name);
         Assert.Equal(savedPerson.Country.Density, person.Country.Density);
         Assert.Null(savedPerson.Country.Address);
-        Assert.Null(savedPerson.Country.Cities);
+        Assert.Empty(savedPerson.Country.Cities);
         // Assert.Null(savedPerson.Country.AddressId);
         Assert.Null(savedPerson.Address);
         // Assert.Null(savedPerson.IgnoredName);
@@ -110,7 +110,7 @@ public class RepoCommandDtoAddTests(DbFixture dbFixture)
         // Assert.Equal(savedPerson.Country.Address.State, person.Country!.Address.State);
         Assert.Equal(savedPerson.Country.Address.Street, person.Country!.Address.Street);
         // Assert.Equal(savedPerson.Country.Address.Zip, person.Country!.Address.Zip);
-        Assert.Null(savedPerson.Country.Cities);
+        Assert.Empty(savedPerson.Country.Cities);
         Assert.Null(savedPerson.Address);
         // Assert.Null(savedPerson.IgnoredName);
         Assert.True(savedPerson.PhoneNumbers.Count == 0);
@@ -319,7 +319,7 @@ public class RepoCommandDtoAddTests(DbFixture dbFixture)
         Assert.Equal(savedPerson.PhoneNumbers[0].Value, person.PhoneNumbers[0].Value);
         Assert.Null(savedPerson.PhoneNumbers[0].Person);
         Assert.Null(savedPerson.PhoneNumbers[0].Address);
-        Assert.Null(savedPerson.PhoneNumbers[0].PhoneNumberHistories);
+        Assert.Empty(savedPerson.PhoneNumbers[0].PhoneNumberHistories);
         Assert.Null(savedPerson.PhoneNumbers[0].AddressId);
 
         Assert.Equal(savedPerson.PhoneNumbers[1].Id, person.PhoneNumbers[1].Id);

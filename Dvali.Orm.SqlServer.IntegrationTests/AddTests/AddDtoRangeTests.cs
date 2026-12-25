@@ -78,7 +78,7 @@ public class AddDtoRangeTests(DbFixture dbFixture)
             Assert.Equal(savedPerson.Country.Density, person.Country.Density);
 
             Assert.Null(savedPerson.Country.Address);
-            Assert.Null(savedPerson.Country.Cities);
+            Assert.Empty(savedPerson.Country.Cities);
 
             Assert.Null(savedPerson.Address);
             Assert.NotNull(savedPerson.PhoneNumbers);
@@ -126,7 +126,7 @@ public class AddDtoRangeTests(DbFixture dbFixture)
             Assert.Equal(savedPerson.Country.Address!.City, person.Country!.Address!.City);
             Assert.Equal(savedPerson.Country.Address.Street, person.Country!.Address.Street);
 
-            Assert.Null(savedPerson.Country.Cities);
+            Assert.Empty(savedPerson.Country.Cities);
             Assert.Null(savedPerson.Address);
             Assert.NotNull(savedPerson.PhoneNumbers);
             Assert.True(savedPerson.PhoneNumbers!.Count == 0);
@@ -366,7 +366,7 @@ public class AddDtoRangeTests(DbFixture dbFixture)
                 Assert.Null(s.Person);
                 Assert.Null(s.Address);
                 Assert.Null(s.AddressId);
-                Assert.Null(s.PhoneNumberHistories); // DTO was created without histories
+                Assert.Empty(s.PhoneNumberHistories); // DTO was created without histories
             }
 
             // Phone 1

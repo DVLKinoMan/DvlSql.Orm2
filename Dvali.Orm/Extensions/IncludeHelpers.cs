@@ -113,6 +113,10 @@ internal static class IncludeHelpers
             List<object?> result,
             PropertyInfo type2Prop)
         {
+            if (include.PropertyInfo.PropertyType.IsIEnumerable())
+                foreach (var inst in instancesDict.Values.SelectMany(v => v).Distinct())
+                    include.PropertyInfo.SetValue(inst, CreateEmptyCollection(include.PropertyInfo));
+
             foreach (var gr in result.GroupBy(g => type2Prop.GetValue(g)!.ToString()!))
             {
                 if (include.PropertyInfo.PropertyType.IsIEnumerable())
@@ -254,6 +258,10 @@ internal static class IncludeHelpers
         {
             var dtoType2Prop = cache.GetDtoProperty(dtoPropRealType, type2Prop);
 
+            if (dtoProperty.PropertyType.IsIEnumerable())
+                foreach (var inst in instancesDict.Values.SelectMany(v => v).Distinct())
+                    dtoProperty.SetValue(inst, CreateEmptyCollection(dtoProperty));
+
             foreach (var gr in result.GroupBy(g => dtoType2Prop.GetValue(g)!.ToString()!))
             {
                 if (dtoProperty.PropertyType.IsIEnumerable())
@@ -270,6 +278,22 @@ internal static class IncludeHelpers
                 }
             }
         }
+    }
+
+    private static object CreateEmptyCollection(PropertyInfo propertyInfo)
+    {
+        var propertyType = propertyInfo.PropertyType;
+
+        if (!propertyType.IsInterface && !propertyType.IsAbstract)
+        {
+            var instance = Activator.CreateInstance(propertyType);
+            if (instance is IEnumerable)
+                return instance;
+        }
+
+        var listType = typeof(List<>).MakeGenericType(propertyInfo.GetRealType());
+        return Activator.CreateInstance(listType)
+               ?? throw new InvalidOperationException($"Could not create an empty collection for {propertyType}");
     }
 
     public static IEnumerable<PropertyInfo> GetOrderedIncludedPropertiesForRecord(params Include[] includes)

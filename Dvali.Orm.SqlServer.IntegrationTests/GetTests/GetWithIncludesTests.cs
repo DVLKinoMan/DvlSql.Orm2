@@ -36,6 +36,29 @@ public class GetWithIncludesTests(DbFixture dbFixture)
     }
 
     [Fact]
+    public async Task GetCollectionIncludeReturnsEmptyCollectionWhenNoRowsExist()
+    {
+        // Arrange
+        var context = _dbFixture.CreateContext();
+        var person = GetPerson();
+        person.PhoneNumbers = [];
+        await context.Persons.Add(person)
+            .Include(p => p.PhoneNumbers)
+            .ExecuteAsync();
+
+        // Action
+        var savedPerson = await context.Persons.As(out var p)
+            .Include(p => p.PhoneNumbers)
+            .Where(p.MemberExp(k => k.Id) == person.Id)
+            .FirstOrDefaultAsync();
+
+        // Assert
+        Assert.NotNull(savedPerson);
+        Assert.NotNull(savedPerson.PhoneNumbers);
+        Assert.Empty(savedPerson.PhoneNumbers);
+    }
+
+    [Fact]
     public async Task GetWithIncludesAndWrapper()
     {
         // Arrange
