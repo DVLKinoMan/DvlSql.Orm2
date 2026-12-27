@@ -1,8 +1,8 @@
 # Dvali.Orm.PostgreSql.Api
 
-Ready-made ASP.NET Core CRUD controllers for [Dvali.Orm.PostgreSql](../Dvali.Orm.PostgreSql/README.md). Derive a controller from a base class and you get endpoints for reading, filtering, adding, updating and removing.
+Ready-made ASP.NET Core CRUD controllers for [Dvali.Orm.PostgreSql](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.PostgreSql/README.md). Derive a controller from a base class and you get endpoints for reading, filtering, adding, updating and removing.
 
-Using SQL Server? See [Dvali.Orm.SqlServer.Api](../Dvali.Orm.SqlServer.Api/README.md).
+Using SQL Server? See [Dvali.Orm.SqlServer.Api](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.SqlServer.Api/README.md).
 
 **Contents:** [Installation](#installation) · [Quick start](#quick-start) · [Endpoints](#endpoints) · [Filters](#filters) · [Entity controllers](#entity-controllers) · [Security](#security) · [Limitations](#known-limitations)
 
@@ -14,24 +14,9 @@ dotnet add package Dvali.Orm.PostgreSql.Api
 
 This also installs `Dvali.Orm.PostgreSql`, `Dvali.Orm` and `DvlSql.Domain`.
 
-> [!NOTE]
-> The package is not on nuget.org yet. Until it is, build it from source and add it as a local package source:
-
-```shell
-git clone https://github.com/DVLKinoMan/DvlSql.Orm2.git
-cd DvlSql.Orm2
-dotnet pack DvlSql.Domain -c Release -o packages
-dotnet pack Dvali.Orm -c Release -o packages
-dotnet pack Dvali.Orm.PostgreSql -c Release -o packages
-dotnet pack Dvali.Orm.PostgreSql.Api -c Release -o packages
-dotnet nuget add source "<full path to>/DvlSql.Orm2/packages" --name dvali-local
-```
-
-Then run the `dotnet add package` command above in your own project.
-
 ## Quick start
 
-You need entities and a context first. See the [Dvali.Orm.PostgreSql quick start](../Dvali.Orm.PostgreSql/README.md#quick-start) for the `Person` entity and `AppDbContext` used here.
+You need entities and a context first. See the [Dvali.Orm.PostgreSql quick start](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.PostgreSql/README.md#quick-start) for the `Person` entity and `AppDbContext` used here.
 
 **1. Set the connection string**
 
@@ -44,7 +29,7 @@ dotnet user-secrets set "DvlContextOptions:ConnectionString" "Host=localhost;Por
 
 In other environments, set the `DvlContextOptions__ConnectionString` environment variable. The application fails at startup if the connection string is missing.
 
-If your tables were created with quoted, mixed-case names such as `"Persons"`, also set `DvlContextOptions:BracketsForNames` to `true`. See [name casing](../Dvali.Orm.PostgreSql/README.md#table-and-column-name-casing).
+If your tables were created with quoted, mixed-case names such as `"Persons"`, also set `DvlContextOptions:BracketsForNames` to `true`. See [name casing](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.PostgreSql/README.md#table-and-column-name-casing).
 
 **2. Register the services in `Program.cs`**
 
@@ -192,7 +177,7 @@ public class PersonEntitiesController(IDvlRepository<Person, int> repository)
 
 It has the same paths. `Get/ById` and `Get/List` also accept `"includes": ["Country"]` to load related entities. Write requests use `entity` or `entities` instead of `dto` or `dtos`.
 
-Its write endpoints don't work correctly yet, so use it only for reading. See below.
+Leave `includes` out of write requests: writes save only the entity itself, not its related entities.
 
 ## Security
 
@@ -200,7 +185,7 @@ The base controllers have no authentication or authorization, and they expose ev
 
 ## Known limitations
 
-- **`DvlControllerBase` write endpoints always return an error.** Without `includes`, the change is saved first and the error follows, so a client that retries can create duplicates. Use `DvlControllerDtoBase` for writes.
+- `DvlControllerBase` write endpoints return an error, and save nothing, when `includes` is set.
 - `DvlControllerBase` `Get/ByIds` fails when `includes` is set.
 - With `DvlControllerDtoBase`, `Add`, `Update` and `Remove` fail for DTOs derived from `DvlCommandDtoBaseIncludable`. Implement `IQueryIncludable` as in the quick start.
 - Writes also fail for DTOs that have navigation properties, such as `Country`. Use a DTO with only column properties for writing.

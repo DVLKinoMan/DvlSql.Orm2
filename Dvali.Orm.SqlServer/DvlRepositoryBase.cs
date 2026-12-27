@@ -19,9 +19,9 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
     public async Task<List<object>> AddAsync(DvlCommand<TEntity> command)
     {
         if (command.Includes.Count == 0)
-            await AddAsync(command.Entity);
-        
-        throw new NotImplementedException();
+            return await AddAsync(command.Entity);
+
+        throw new NotSupportedException("Includes are not supported for commands yet.");
     }
 
     public async Task<List<object>> AddAsync(TEntity entity,
@@ -42,9 +42,9 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
     public async Task<List<object>> AddRangeAsync(DvlRangeCommand<TEntity> command)
     {
         if (command.Includes.Count == 0)
-            await AddRangeAsync(command.Entities);
-        
-        throw new NotImplementedException();
+            return await AddRangeAsync(command.Entities);
+
+        throw new NotSupportedException("Includes are not supported for commands yet.");
     }
 
     public async Task<List<object>> AddRangeAsync(IEnumerable<TEntity> entities,
@@ -65,9 +65,9 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
     public async Task<List<object>> UpdateAsync(DvlCommand<TEntity> command)
     {
         if (command.Includes.Count == 0)
-            await UpdateAsync(command.Entity);
-        
-        throw new NotImplementedException();
+            return await UpdateAsync(command.Entity);
+
+        throw new NotSupportedException("Includes are not supported for commands yet.");
     }
 
     public async Task<List<object>> UpdateRangeAsync(IEnumerable<TEntity> entities)
@@ -80,9 +80,9 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
     public async Task<List<object>> UpdateRangeAsync(DvlRangeCommand<TEntity> command)
     {
         if (command.Includes.Count == 0)
-            await UpdateRangeAsync(command.Entities);
-        
-        throw new NotImplementedException();
+            return await UpdateRangeAsync(command.Entities);
+
+        throw new NotSupportedException("Includes are not supported for commands yet.");
     }
 
     public async Task<List<object>> RemoveAsync(TEntity entity)
@@ -95,9 +95,9 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
     public async Task<List<object>> RemoveAsync(DvlCommand<TEntity> command)
     {
         if (command.Includes.Count == 0)
-            await RemoveAsync(command.Entity);
-        
-        throw new NotImplementedException();
+            return await RemoveAsync(command.Entity);
+
+        throw new NotSupportedException("Includes are not supported for commands yet.");
     }
 
     public async Task<List<object>> RemoveRangeAsync(IEnumerable<TEntity> entities)
@@ -110,9 +110,9 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
     public async Task<List<object>> RemoveRangeAsync(DvlRangeCommand<TEntity> command)
     {
         if (command.Includes.Count == 0)
-            await RemoveRangeAsync(command.Entities);
-        
-        throw new NotImplementedException();
+            return await RemoveRangeAsync(command.Entities);
+
+        throw new NotSupportedException("Includes are not supported for commands yet.");
     }
 
     public async Task<List<TEntity>> GetByQueryListAsync(DvlQueryList query)

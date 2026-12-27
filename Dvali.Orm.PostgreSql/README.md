@@ -1,8 +1,8 @@
 # Dvali.Orm.PostgreSql
 
-PostgreSQL provider for [Dvali.Orm](../Dvali.Orm/README.md), a lightweight async ORM for .NET 8 with a typed, SQL-like query API.
+PostgreSQL provider for [Dvali.Orm](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm/README.md), a lightweight async ORM for .NET 8 with a typed, SQL-like query API.
 
-This page covers installation and setup. For the full query, write, DTO and repository guide, see the [Dvali.Orm README](../Dvali.Orm/README.md).
+This page covers installation and setup. For the full query, write, DTO and repository guide, see the [Dvali.Orm README](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm/README.md).
 
 ## Installation
 
@@ -11,20 +11,6 @@ dotnet add package Dvali.Orm.PostgreSql
 ```
 
 This also installs `Dvali.Orm` and `DvlSql.Domain`.
-
-> [!NOTE]
-> The package is not on nuget.org yet. Until it is, build it from source and add it as a local package source:
-
-```shell
-git clone https://github.com/DVLKinoMan/DvlSql.Orm2.git
-cd DvlSql.Orm2
-dotnet pack DvlSql.Domain -c Release -o packages
-dotnet pack Dvali.Orm -c Release -o packages
-dotnet pack Dvali.Orm.PostgreSql -c Release -o packages
-dotnet nuget add source "<full path to>/DvlSql.Orm2/packages" --name dvali-local
-```
-
-Then run the `dotnet add package` command above in your own project.
 
 ## Quick start
 
@@ -119,7 +105,7 @@ foreach (var person in adults)
     Console.WriteLine($"{person!.Name} ({person.Country?.Name})");
 ```
 
-The context is scoped. Use a new scope for each read on the same entity set, because [query state is kept between reads](../Dvali.Orm/README.md#querying).
+The context is scoped. Use a new scope for each read on the same entity set, because [query state is kept between reads](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm/README.md#querying).
 
 ## Table and column name casing
 
@@ -158,7 +144,7 @@ builder.Services.AddDvlSqlPostgreSql<AppDbContext>(options, typeof(Program).Asse
 
 You can then inject `AppDbContext`, or a repository such as `IDvlRepository<Person, int>`, into your controllers and services.
 
-For ready-made CRUD controllers, see [Dvali.Orm.PostgreSql.Api](../Dvali.Orm.PostgreSql.Api/README.md).
+For ready-made CRUD controllers, see [Dvali.Orm.PostgreSql.Api](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.PostgreSql.Api/README.md).
 
 ## Known limitations
 

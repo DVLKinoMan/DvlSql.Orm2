@@ -1,8 +1,8 @@
 # Dvali.Orm.SqlServer.Api
 
-Ready-made ASP.NET Core CRUD controllers for [Dvali.Orm.SqlServer](../Dvali.Orm.SqlServer/README.md). Derive a controller from a base class and you get endpoints for reading, filtering, adding, updating and removing.
+Ready-made ASP.NET Core CRUD controllers for [Dvali.Orm.SqlServer](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.SqlServer/README.md). Derive a controller from a base class and you get endpoints for reading, filtering, adding, updating and removing.
 
-Using PostgreSQL? See [Dvali.Orm.PostgreSql.Api](../Dvali.Orm.PostgreSql.Api/README.md).
+Using PostgreSQL? See [Dvali.Orm.PostgreSql.Api](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.PostgreSql.Api/README.md).
 
 **Contents:** [Installation](#installation) · [Quick start](#quick-start) · [Endpoints](#endpoints) · [Filters](#filters) · [Entity controllers](#entity-controllers) · [Security](#security) · [Limitations](#known-limitations)
 
@@ -14,24 +14,9 @@ dotnet add package Dvali.Orm.SqlServer.Api
 
 This also installs `Dvali.Orm.SqlServer`, `Dvali.Orm` and `DvlSql.Domain`.
 
-> [!NOTE]
-> The package is not on nuget.org yet. Until it is, build it from source and add it as a local package source:
-
-```shell
-git clone https://github.com/DVLKinoMan/DvlSql.Orm2.git
-cd DvlSql.Orm2
-dotnet pack DvlSql.Domain -c Release -o packages
-dotnet pack Dvali.Orm -c Release -o packages
-dotnet pack Dvali.Orm.SqlServer -c Release -o packages
-dotnet pack Dvali.Orm.SqlServer.Api -c Release -o packages
-dotnet nuget add source "<full path to>/DvlSql.Orm2/packages" --name dvali-local
-```
-
-Then run the `dotnet add package` command above in your own project.
-
 ## Quick start
 
-You need entities and a context first. See the [Dvali.Orm.SqlServer quick start](../Dvali.Orm.SqlServer/README.md#quick-start) for the `Person` entity and `AppDbContext` used here.
+You need entities and a context first. See the [Dvali.Orm.SqlServer quick start](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.SqlServer/README.md#quick-start) for the `Person` entity and `AppDbContext` used here.
 
 **1. Set the connection string**
 
@@ -190,7 +175,7 @@ public class PersonEntitiesController(IDvlRepository<Person, int> repository)
 
 It has the same paths. `Get/ById` and `Get/List` also accept `"includes": ["Country"]` to load related entities. Write requests use `entity` or `entities` instead of `dto` or `dtos`.
 
-Its write endpoints don't work correctly yet, so use it only for reading. See below.
+Leave `includes` out of write requests: writes save only the entity itself, not its related entities.
 
 ## Security
 
@@ -198,7 +183,7 @@ The base controllers have no authentication or authorization, and they expose ev
 
 ## Known limitations
 
-- **`DvlControllerBase` write endpoints always return an error.** Without `includes`, the change is saved first and the error follows, so a client that retries can create duplicates. Use `DvlControllerDtoBase` for writes.
+- `DvlControllerBase` write endpoints return an error, and save nothing, when `includes` is set.
 - `DvlControllerBase` `Get/ByIds` fails when `includes` is set.
 - With `DvlControllerDtoBase`, `Add`, `Update` and `Remove` fail for DTOs derived from `DvlCommandDtoBaseIncludable`. Implement `IQueryIncludable` as in the quick start. Related DTOs are then loaded on read but not saved on write.
 - The `orderBy` property of `Get/List` is accepted but not applied.

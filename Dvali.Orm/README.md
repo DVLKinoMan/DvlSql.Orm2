@@ -23,8 +23,6 @@ dotnet add package Dvali.Orm.SqlServer
 dotnet add package Dvali.Orm.PostgreSql
 ```
 
-If a provider is not on nuget.org yet, build it from source as described in the [SQL Server](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.SqlServer/README.md#installation) or [PostgreSQL](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.PostgreSql/README.md#installation) README.
-
 Reference `Dvali.Orm` directly only when a project needs the core types but no provider, such as a class library holding your context and DTOs.
 
 ## Define entities
@@ -366,5 +364,5 @@ Filters can be combined with `&`, `|` and `!`. Use `/` in a property path to fil
 
 - Query state is kept between reads on the same set in one context. See [Querying](#querying).
 - `DvlQueryList.OrderBy` is not applied yet.
-- The `IDvlRepository` write methods that take a `DvlCommand` or `DvlRangeCommand` throw `NotImplementedException`. Use the overloads that take entities.
+- The `IDvlRepository` write methods that take a `DvlCommand` or `DvlRangeCommand` throw an exception when `Includes` is set. In provider version 1.0.0 they always throw, even after saving; use 1.0.1 or later.
 - Writing DTOs that have navigation properties fails on PostgreSQL. See the [PostgreSQL README](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.PostgreSql/README.md#known-limitations).
