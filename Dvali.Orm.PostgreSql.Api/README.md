@@ -160,7 +160,7 @@ Paths are relative to the controller's route. All requests have a JSON body, inc
 { "filterType": "PatternString", "propertyPath": "Name", "exact": null, "pattern": "%nn%" }
 ```
 
-**Combining filters** with `And` or `Or`, which can be nested. Set `not` to `true` to negate the group:
+**Combining filters** with `And` or `Or`, which can be nested. Set `not` to `true` to negate the group. Single filters also accept `not`, which is optional there:
 
 ```json
 {

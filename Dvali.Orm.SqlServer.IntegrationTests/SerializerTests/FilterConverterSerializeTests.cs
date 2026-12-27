@@ -64,4 +64,40 @@ public class FilterConverterSerializeTests
         Assert.False(rangeFilter.IncludingEnds);
         Assert.Null(rangeFilter.Exact);
     }
+
+    public static TheoryData<IDvlFilter> SingleFilters => new()
+    {
+        new DvlExactMatchFilter<string>("Name") { Exact = "Ann" },
+        new DvlPatternStringFilter(null, "Geo%", "Country/Name"),
+        new DvlRangeFilter<int>("Age", st: 18)
+    };
+
+    [Theory]
+    [MemberData(nameof(SingleFilters))]
+    public void RoundTrip_SingleFilter_KeepsNegation(IDvlFilter filter)
+    {
+        foreach (var not in new[] { true, false })
+        {
+            filter.Not = not;
+
+            var json = JsonSerializer.Serialize(filter, _options);
+            var copy = JsonSerializer.Deserialize<IDvlFilter>(json, _options)!;
+
+            Assert.Equal(filter.GetType(), copy.GetType());
+            Assert.Equal(not, copy.Not);
+        }
+    }
+
+    [Fact]
+    public void RoundTrip_NegatedFilterInsideGroup_KeepsNegation()
+    {
+        var filter = !new DvlExactMatchFilter<string>("Name") { Exact = "Ann" } & new DvlRangeFilter<int>("Age", st: 18);
+
+        var json = JsonSerializer.Serialize(filter, _options);
+        var copy = Assert.IsType<DvlAndFilter>(JsonSerializer.Deserialize<IDvlFilter>(json, _options));
+
+        Assert.False(copy.Not);
+        Assert.True(copy.InnerFilters[0].Not);
+        Assert.False(copy.InnerFilters[1].Not);
+    }
 }

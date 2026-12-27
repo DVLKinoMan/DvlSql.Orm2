@@ -16,7 +16,7 @@ public class DvlFilterConverter : JsonConverter<IDvlFilter>
         var filterType = Enum.Parse<DvlFilterType>(
             root.GetProperty(options.PropertyNamingPolicy?.ConvertName(nameof(IDvlFilter.FilterType)) ?? nameof(IDvlFilter.FilterType)).GetString()!);
 
-        return filterType switch
+        IDvlFilter filter = filterType switch
         {
             DvlFilterType.And => DvlAndFilter.ReadJson(root, options),
             DvlFilterType.Or => DvlOrFilter.ReadJson(root, options),
@@ -25,7 +25,16 @@ public class DvlFilterConverter : JsonConverter<IDvlFilter>
             DvlFilterType.Range => ReadRange(root, options),
             _ => throw new JsonException("Unknown filter type")
         };
+
+        // And/Or filters read "Not" themselves. It is optional here, so JSON without it is still accepted
+        if (filter is DvlFilter && root.TryGetProperty(GetNotName(options), out var not))
+            filter.Not = not.GetBoolean();
+
+        return filter;
     }
+
+    private static string GetNotName(JsonSerializerOptions options) =>
+        options.PropertyNamingPolicy?.ConvertName(nameof(IDvlFilter.Not)) ?? nameof(IDvlFilter.Not);
 
     private IDvlFilter ReadExact(JsonElement root, JsonSerializerOptions options)
     {
@@ -71,6 +80,8 @@ public class DvlFilterConverter : JsonConverter<IDvlFilter>
         string filterTypeName =
             options.PropertyNamingPolicy?.ConvertName(nameof(IDvlFilter.FilterType)) ?? nameof(IDvlFilter.FilterType);
         writer.WriteString(filterTypeName, value.FilterType.ToString());
+        if (value is DvlFilter)
+            writer.WriteBoolean(GetNotName(options), value.Not);
         value.WriteJson(writer, options);
 
         writer.WriteEndObject();
