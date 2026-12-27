@@ -4,10 +4,6 @@ using Dvali.Orm.SqlServer.Api.TestApi.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// string ConnectionString = false
-//     ? "Server=localhost;User ID=sa;Password=xxxxxxxxxxx;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true"
-//     : "Server=xxxxxxxxxxxxxxx\\LOCALHOST;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true;Integrated Security=True;";
-
 // Add services to the container.
 // Learn more abou
 

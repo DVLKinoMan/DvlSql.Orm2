@@ -124,7 +124,7 @@ The context is scoped. Use a new scope for each read on the same entity set, bec
 
 ## ASP.NET Core
 
-Add the options to `appsettings.json`:
+Add the options to your configuration. This shows `appsettings.json`; keep real credentials out of source control by using [user secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets) or the `DvlContextOptions__ConnectionString` environment variable instead.
 
 ```json
 {
@@ -146,31 +146,19 @@ builder.Services.AddDvlSqlMS<AppDbContext>(options, typeof(Program).Assembly);
 
 You can then inject `AppDbContext`, or a repository such as `IDvlRepository<Person, int>`, into your controllers and services.
 
-## Migrations and scaffolding
-
-`Dvali.Orm.Tools.SqlServer` is a command-line tool, `dvali`, that creates migrations from your entities, or entities from an existing database.
-
-```shell
-# From the DvlSql.Orm2 folder, until the tool is on nuget.org
-dotnet pack Dvali.Orm.Tools.SqlServer -c Release -o packages
-
-dotnet tool install --global Dvali.Orm.Tools.SqlServer
-```
-
-Run these from your project folder:
-
-| Command | Description |
-|---|---|
-| `dvali codefirst addmigration <name>` | Creates a migration in `Generated/` from the classes in `Entities/` |
-| `dvali codefirst deletecolumnmigration --entityname <entity> --propertyname <property>` | Removes the property from the entity and creates a migration that drops its column |
-| `dvali run migrations` | Applies pending migrations |
-| `dvali dbfirst` | Generates entity classes in `Entities/` from the database |
-
-Put each entity in its own file, named after the class. **Review each generated migration before you apply it**, in particular its table names, string lengths and identity columns.
-
-`run migrations` and `dbfirst` read the connection string from `appsettings.json`, either `ConnectionStrings` or `DvlContextOptions:ConnectionString`. To override it, use `--connection "<connection string>"`, or `--connection-name <name>` to pick one of several. Run any command with `--help` for all options.
+For ready-made CRUD controllers, see [Dvali.Orm.SqlServer.Api](../Dvali.Orm.SqlServer.Api/README.md).
 
 ## SQL Server notes
 
 - `SELECT` queries read the main table `WITH (NOLOCK)`, so they can return uncommitted data.
-- The PostgreSQL tool uses the same `dvali` command name, so install only one of them globally.
+
+## Running the integration tests
+
+The tests in this repository need a SQL Server test database, which they write to. Its connection string is not in the repository. Set it once from the `DvlSql.Orm2` folder:
+
+```shell
+dotnet user-secrets set "DvlContextOptions:ConnectionString" "<connection string>" --project Dvali.Orm.SqlServer.IntegrationTests
+dotnet test
+```
+
+On a build server, set the `DvlContextOptions__ConnectionString` environment variable instead. `Dvali.Orm.SqlServer.Api.TestApi` shares this secret. `Dvali.Orm.Console` has its own; pass its name to `--project` to set it.

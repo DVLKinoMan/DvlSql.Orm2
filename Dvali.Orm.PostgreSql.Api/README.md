@@ -1,0 +1,207 @@
+# Dvali.Orm.PostgreSql.Api
+
+Ready-made ASP.NET Core CRUD controllers for [Dvali.Orm.PostgreSql](../Dvali.Orm.PostgreSql/README.md). Derive a controller from a base class and you get endpoints for reading, filtering, adding, updating and removing.
+
+Using SQL Server? See [Dvali.Orm.SqlServer.Api](../Dvali.Orm.SqlServer.Api/README.md).
+
+**Contents:** [Installation](#installation) · [Quick start](#quick-start) · [Endpoints](#endpoints) · [Filters](#filters) · [Entity controllers](#entity-controllers) · [Security](#security) · [Limitations](#known-limitations)
+
+## Installation
+
+```shell
+dotnet add package Dvali.Orm.PostgreSql.Api
+```
+
+This also installs `Dvali.Orm.PostgreSql`, `Dvali.Orm` and `DvlSql.Domain`.
+
+> [!NOTE]
+> The package is not on nuget.org yet. Until it is, build it from source and add it as a local package source:
+
+```shell
+git clone https://github.com/DVLKinoMan/DvlSql.Orm2.git
+cd DvlSql.Orm2
+dotnet pack DvlSql.Domain -c Release -o packages
+dotnet pack Dvali.Orm -c Release -o packages
+dotnet pack Dvali.Orm.PostgreSql -c Release -o packages
+dotnet pack Dvali.Orm.PostgreSql.Api -c Release -o packages
+dotnet nuget add source "<full path to>/DvlSql.Orm2/packages" --name dvali-local
+```
+
+Then run the `dotnet add package` command above in your own project.
+
+## Quick start
+
+You need entities and a context first. See the [Dvali.Orm.PostgreSql quick start](../Dvali.Orm.PostgreSql/README.md#quick-start) for the `Person` entity and `AppDbContext` used here.
+
+**1. Set the connection string**
+
+The package reads it from the `DvlContextOptions` configuration section. Keep it out of source control. For local development, use user secrets:
+
+```shell
+dotnet user-secrets init
+dotnet user-secrets set "DvlContextOptions:ConnectionString" "Host=localhost;Port=5432;Database=mydb;Username=postgres;Password=<password>"
+```
+
+In other environments, set the `DvlContextOptions__ConnectionString` environment variable. The application fails at startup if the connection string is missing.
+
+If your tables were created with quoted, mixed-case names such as `"Persons"`, also set `DvlContextOptions:BracketsForNames` to `true`. See [name casing](../Dvali.Orm.PostgreSql/README.md#table-and-column-name-casing).
+
+**2. Register the services in `Program.cs`**
+
+```csharp
+using Dvali.Orm.PostgreSql.Api;
+using MyApp;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDvlApiExtensions<AppDbContext>(
+    builder.Configuration,
+    typeof(AppDbContext).Assembly); // assemblies that contain your DTOs
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+```
+
+`AddDvlApiExtensions` registers the context and repositories, calls `AddControllers()`, and sets up camelCase JSON and filter conversion. You don't need to call `AddDvlSqlPostgreSql` as well. Another overload takes a `DvlSqlDbContextOptions` instead of the configuration.
+
+**3. Add a DTO and a controller**
+
+```csharp
+using Dvali.Orm;
+using Dvali.Orm.PostgreSql.Api;
+using DvlSql.Domain;
+using Microsoft.AspNetCore.Mvc;
+
+namespace MyApp;
+
+public class PersonDto : DvlCommandDtoBase<Person>, IQueryIncludable<Person>
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = null!;
+    public int Age { get; set; }
+
+    // Related entities to load in Get/ById and Get/ByIds, for example q => q.Include(p => p.Country!)
+    public static Func<IIncludable<Person>, IIncludable<Person>>? QueryIncludesFunc { get; } = q => q;
+
+    // Related entities to load in Get/List
+    public static Func<IIncludeGrouping<Person>, IIncludeGrouping<Person>>? QueryGroupedIncludesFunc { get; } = q => q;
+}
+
+[ApiController]
+[Route("persons")]
+public class PersonsController(ICommandDtoRepository<PersonDto, Person, int> repository)
+    : DvlControllerDtoBase<PersonDto, Person, int>(repository);
+```
+
+`IQueryIncludable<TEntity>` is required: `Get/ById` and `Get/ByIds` fail for a DTO that doesn't implement it.
+
+**4. Call it**
+
+```shell
+curl -X POST http://localhost:5000/persons/Add \
+  -H "Content-Type: application/json" \
+  -d '{ "dto": { "name": "Ann", "age": 30 } }'
+
+curl -X POST http://localhost:5000/persons/Get/ById \
+  -H "Content-Type: application/json" \
+  -d '{ "id": 1 }'
+```
+
+## Endpoints
+
+Paths are relative to the controller's route. All requests have a JSON body, including the `Get` and `Remove` ones.
+
+| Method and path | Body for `DvlControllerDtoBase` |
+|---|---|
+| `POST Get/ById` | `{ "id": 1 }` |
+| `POST Get/ByIds` | `{ "ids": [1, 2] }` |
+| `POST Get/List` | `{ "filter": { ... }, "pageIndex": 0, "pageSize": 20 }` |
+| `POST Add` | `{ "dto": { ... } }` |
+| `POST Add/Range` | `{ "dtos": [ { ... } ] }` |
+| `PUT Update` | `{ "dto": { "id": 1, ... } }` |
+| `PUT Update/Range` | `{ "dtos": [ { "id": 1, ... } ] }` |
+| `DELETE Remove` | `{ "dto": { "id": 1, ... } }` |
+| `DELETE Remove/Range` | `{ "dtos": [ { "id": 1, ... } ] }` |
+
+- The `Get` endpoints return the data. The others return `200 OK` with no body, so `Add` does not return the new ID.
+- `pageIndex` starts at 0. `pageSize` defaults to 20.
+- `Get/ById` returns an error, not `404`, when the row does not exist.
+
+## Filters
+
+`Get/List` requires a `filter`. Its `filterType` selects the kind of filter, and `propertyPath` names an entity property. Use `/` to reach a related entity, as in `"Country/Name"`. Include every property shown, using `null` for values you don't need.
+
+**Range.** Set `exact`, or `start`, `end` or both:
+
+```json
+{
+  "filterType": "Range",
+  "_type": "Int32",
+  "propertyPath": "Age",
+  "exact": null,
+  "start": 18,
+  "end": null,
+  "includingEnds": true
+}
+```
+
+`_type` is the .NET type of the property: `Int32`, `Int64`, `Double`, `Decimal`, `DateTime` or `Byte`.
+
+**Exact value.** `_type` can also be `String`, `Guid` or `Boolean`:
+
+```json
+{ "filterType": "ExactValue", "_type": "String", "propertyPath": "Name", "exact": "Ann" }
+```
+
+**Text pattern**, using SQL `LIKE` syntax:
+
+```json
+{ "filterType": "PatternString", "propertyPath": "Name", "exact": null, "pattern": "%nn%" }
+```
+
+**Combining filters** with `And` or `Or`, which can be nested. Set `not` to `true` to negate the group:
+
+```json
+{
+  "filter": {
+    "filterType": "And",
+    "not": false,
+    "innerFilters": [
+      { "filterType": "PatternString", "propertyPath": "Country/Name", "exact": null, "pattern": "Geo%" },
+      { "filterType": "ExactValue", "_type": "String", "propertyPath": "Name", "exact": "Ann" }
+    ]
+  },
+  "pageIndex": 0,
+  "pageSize": 20
+}
+```
+
+A .NET client can build filters with the `DvlSql.Domain` classes and serialize them with `DvlFilterConverter`.
+
+## Entity controllers
+
+`DvlControllerBase<TEntity, TId>` exposes entities directly, without a DTO:
+
+```csharp
+[ApiController]
+[Route("person-entities")]
+public class PersonEntitiesController(IDvlRepository<Person, int> repository)
+    : DvlControllerBase<Person, int>(repository);
+```
+
+It has the same paths. `Get/ById` and `Get/List` also accept `"includes": ["Country"]` to load related entities. Write requests use `entity` or `entities` instead of `dto` or `dtos`.
+
+Its write endpoints don't work correctly yet, so use it only for reading. See below.
+
+## Security
+
+The base controllers have no authentication or authorization, and they expose every read and write operation. Protect them before you deploy, for example with `[Authorize]` on your controller. Filters can reach any property of the entity and its related entities, including ones your DTO leaves out.
+
+## Known limitations
+
+- **`DvlControllerBase` write endpoints always return an error.** Without `includes`, the change is saved first and the error follows, so a client that retries can create duplicates. Use `DvlControllerDtoBase` for writes.
+- `DvlControllerBase` `Get/ByIds` fails when `includes` is set.
+- With `DvlControllerDtoBase`, `Add`, `Update` and `Remove` fail for DTOs derived from `DvlCommandDtoBaseIncludable`. Implement `IQueryIncludable` as in the quick start.
+- Writes also fail for DTOs that have navigation properties, such as `Country`. Use a DTO with only column properties for writing.
+- The `orderBy` property of `Get/List` is accepted but not applied.

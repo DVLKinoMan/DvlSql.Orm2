@@ -5,6 +5,7 @@ using Dvali.Orm.Console.Dtos;
 using Dvali.Orm.Console.Entities;
 using Dvali.Orm.Extensions;
 using Dvali.Orm.Implementation;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using static DvlSql.ExpressionHelpers;
@@ -12,7 +13,7 @@ using Dvali.Orm.SqlServer;
 using Microsoft.Extensions.Logging;
 
 // string connString =
-//     "Server=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx;User ID=xxxxxxx;Password=xxxxxxxx;Database=xxxxxxxx;TrustServerCertificate=True;MultipleActiveResultSets=true";
+//     "<connection string>";
 // var sql = new DvlSql.SqlServer.DvlSqlMs(connString);
 // var nameProvider = INameProvider.CreateDefault();
 // var context = new DbContext(new DvlSqlDbContextOptions(connString)
@@ -84,15 +85,17 @@ using Microsoft.Extensions.Logging;
 //     .Include(us => us.Cards).ThenInclude(c => c.User).ThenInclude(c => c.Cards)
 //     .ExecuteAsync();
 
-bool useFirst = true;
-string connString = useFirst
-    ? "Server=localhost;User ID=sa;Password=xxxxxxxxxxx;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true"
-    : "Server=xxxxxxxxxxxxxxx\\LOCALHOST;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true; Integrated Security=True;";
-
 // Build a generic host for DI + configuration
 using IHost host = Host.CreateDefaultBuilder(args)
+    // The connection string is kept out of source control: set it with user secrets or an environment variable
+    .ConfigureAppConfiguration(config => config.AddUserSecrets<App>(optional: true).AddEnvironmentVariables())
     .ConfigureServices((context, services) =>
     {
+        var key = $"{DvlSqlDbContextOptions.SectionName}:ConnectionString";
+        var connString = context.Configuration[key]
+                         ?? throw new InvalidOperationException(
+                             $"Set '{key}' with 'dotnet user-secrets' or an environment variable.");
+
         // Add DbContext (scoped by default)
         services.AddLogging(builder =>
         {

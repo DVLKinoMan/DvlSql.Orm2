@@ -9,10 +9,6 @@ namespace Dvali.Orm.SqlServer.IntegrationTests.Models;
 
 public class ApiFactory : WebApplicationFactory<Program>
 {
-    private const string ConnectionString = false
-        ? "Server=localhost;User ID=sa;Password=xxxxxxxxxxx;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true"
-        : "Server=xxxxxxxxxxxxxxx\\LOCALHOST;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true;Integrated Security=True;";
-
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureServices(services =>
@@ -25,7 +21,7 @@ public class ApiFactory : WebApplicationFactory<Program>
             });
 
             services.AddDvlSqlMS<DbContext>(
-                new DvlSqlDbContextOptions(ConnectionString),
+                new DvlSqlDbContextOptions(TestConfiguration.ConnectionString),
                 typeof(PersonCommandDto).Assembly);
         });
     }

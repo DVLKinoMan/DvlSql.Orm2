@@ -6,10 +6,6 @@ namespace Dvali.Orm.SqlServer.IntegrationTests.Models;
 
 public class DbFixture : IDisposable
 {
-    private const string ConnectionString = false
-        ? "Server=localhost;User ID=sa;Password=xxxxxxxxxxx;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true"
-        : "Server=xxxxxxxxxxxxxxx\\LOCALHOST;Database=TestDatabase;TrustServerCertificate=True;MultipleActiveResultSets=true;Integrated Security=True;";
-
     private readonly IHost _host;
 
     public DbFixture()
@@ -25,7 +21,7 @@ public class DbFixture : IDisposable
                 });
 
                 services.AddDvlSqlMS<DbContext>(
-                    new DvlSqlDbContextOptions(ConnectionString),
+                    new DvlSqlDbContextOptions(TestConfiguration.ConnectionString),
                     typeof(PersonCommandDto).Assembly);
             })
             .Build();

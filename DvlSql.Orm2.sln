@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dvali.Orm.SqlServer.Api.Tes
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dvali.Orm.SqlServer.Api.TestApi.Persistence", "Dvali.Orm.SqlServer.Api.TestApi.Persistence\Dvali.Orm.SqlServer.Api.TestApi.Persistence.csproj", "{238B312F-745A-4776-AFFD-A4A3BD71E0EC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dvali.Orm.PostgreSql.Api", "Dvali.Orm.PostgreSql.Api\Dvali.Orm.PostgreSql.Api.csproj", "{4DFE1012-8F4C-4092-80C7-1D911D70C0D7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -139,6 +141,18 @@ Global
 		{238B312F-745A-4776-AFFD-A4A3BD71E0EC}.Release|x64.Build.0 = Release|Any CPU
 		{238B312F-745A-4776-AFFD-A4A3BD71E0EC}.Release|x86.ActiveCfg = Release|Any CPU
 		{238B312F-745A-4776-AFFD-A4A3BD71E0EC}.Release|x86.Build.0 = Release|Any CPU
+		{4DFE1012-8F4C-4092-80C7-1D911D70C0D7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4DFE1012-8F4C-4092-80C7-1D911D70C0D7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4DFE1012-8F4C-4092-80C7-1D911D70C0D7}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4DFE1012-8F4C-4092-80C7-1D911D70C0D7}.Debug|x64.Build.0 = Debug|Any CPU
+		{4DFE1012-8F4C-4092-80C7-1D911D70C0D7}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4DFE1012-8F4C-4092-80C7-1D911D70C0D7}.Debug|x86.Build.0 = Debug|Any CPU
+		{4DFE1012-8F4C-4092-80C7-1D911D70C0D7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4DFE1012-8F4C-4092-80C7-1D911D70C0D7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4DFE1012-8F4C-4092-80C7-1D911D70C0D7}.Release|x64.ActiveCfg = Release|Any CPU
+		{4DFE1012-8F4C-4092-80C7-1D911D70C0D7}.Release|x64.Build.0 = Release|Any CPU
+		{4DFE1012-8F4C-4092-80C7-1D911D70C0D7}.Release|x86.ActiveCfg = Release|Any CPU
+		{4DFE1012-8F4C-4092-80C7-1D911D70C0D7}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

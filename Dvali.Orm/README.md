@@ -9,6 +9,8 @@ This package is the database-independent core: the context, sets, query builder,
 | SQL Server | [Dvali.Orm.SqlServer](../Dvali.Orm.SqlServer/README.md) | `AddDvlSqlMS<TContext>` |
 | PostgreSQL | [Dvali.Orm.PostgreSql](../Dvali.Orm.PostgreSql/README.md) | `AddDvlSqlPostgreSql<TContext>` |
 
+For ready-made ASP.NET Core CRUD controllers, add [Dvali.Orm.SqlServer.Api](../Dvali.Orm.SqlServer.Api/README.md) or [Dvali.Orm.PostgreSql.Api](../Dvali.Orm.PostgreSql.Api/README.md).
+
 **Contents:** [Installation](#installation) · [Entities](#define-entities) · [Context](#define-a-context) · [Querying](#querying) · [Writing](#adding-updating-and-removing) · [Transactions](#transactions) · [DTOs](#dtos) · [Repositories](#repositories) · [Options](#options) · [Limitations](#known-limitations)
 
 ## Installation
