@@ -16,6 +16,8 @@ This also installs `Dvali.Orm` and `DvlSql.Domain`.
 
 **1. Create the tables**
 
+Run this SQL yourself, or let the [Dvali.Orm.Tools.SqlServer](https://www.nuget.org/packages/Dvali.Orm.Tools.SqlServer) command-line tool (`dvali`) create tables from your entities.
+
 ```sql
 CREATE TABLE Countries (
     Id   INT IDENTITY PRIMARY KEY,

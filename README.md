@@ -7,6 +7,7 @@ A lightweight, async ORM for .NET 8 with a typed, SQL-like query API, for **SQL 
 - Reading and writing through DTOs
 - Generic repositories, ready to inject
 - Optional ASP.NET Core CRUD controllers with JSON filters
+- Optional [command-line tools](#command-line-tools) for migrations and code generation
 
 ## Example
 
@@ -45,6 +46,35 @@ Then see the [full guide](Dvali.Orm/README.md) for querying, writing, transactio
 | [DvlSql.Domain](DvlSql.Domain/README.md) | Entity and DTO base classes, attributes and filters. Installed with a provider | [1.0.0](https://www.nuget.org/packages/DvlSql.Domain) |
 
 Most projects need only one package: a provider, or an API package, which includes its provider.
+
+## Command-line tools
+
+Two optional .NET global tools create entities, tables and controllers for you:
+
+| Tool | Database | Command |
+|---|---|---|
+| [Dvali.Orm.Tools.SqlServer](https://www.nuget.org/packages/Dvali.Orm.Tools.SqlServer) | SQL Server | `dvali` |
+| [Dvali.Orm.Tools.PostgreSql](https://www.nuget.org/packages/Dvali.Orm.Tools.PostgreSql) | PostgreSQL | `dvali-pg` |
+
+Install the one for your database:
+
+```shell
+dotnet tool install --global Dvali.Orm.Tools.SqlServer
+# or
+dotnet tool install --global Dvali.Orm.Tools.PostgreSql
+```
+
+Then run it from your project folder. For PostgreSQL, use `dvali-pg` instead of `dvali`:
+
+| Command | What it does |
+|---|---|
+| `dvali database-first` | Creates entity classes and a context from an existing database |
+| `dvali code-first add-migration InitialCreate` | Creates a migration from your entity classes |
+| `dvali run migrations` | Applies pending migrations to the database |
+| `dvali add-controllers` | Creates a CRUD controller for each entity |
+| `dvali add-dto-controllers` | Creates a DTO and a DTO controller for each entity |
+
+The commands that use a database read the connection string from `appsettings.json` or an environment variable. See each tool's NuGet page for all options.
 
 ## Building and testing
 
