@@ -6,10 +6,10 @@ This package is the database-independent core: the context, sets, query builder,
 
 | Database | Package | Registration method |
 |---|---|---|
-| SQL Server | [Dvali.Orm.SqlServer](../Dvali.Orm.SqlServer/README.md) | `AddDvlSqlMS<TContext>` |
-| PostgreSQL | [Dvali.Orm.PostgreSql](../Dvali.Orm.PostgreSql/README.md) | `AddDvlSqlPostgreSql<TContext>` |
+| SQL Server | [Dvali.Orm.SqlServer](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.SqlServer/README.md) | `AddDvlSqlMS<TContext>` |
+| PostgreSQL | [Dvali.Orm.PostgreSql](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.PostgreSql/README.md) | `AddDvlSqlPostgreSql<TContext>` |
 
-For ready-made ASP.NET Core CRUD controllers, add [Dvali.Orm.SqlServer.Api](../Dvali.Orm.SqlServer.Api/README.md) or [Dvali.Orm.PostgreSql.Api](../Dvali.Orm.PostgreSql.Api/README.md).
+For ready-made ASP.NET Core CRUD controllers, add [Dvali.Orm.SqlServer.Api](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.SqlServer.Api/README.md) or [Dvali.Orm.PostgreSql.Api](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.PostgreSql.Api/README.md).
 
 **Contents:** [Installation](#installation) · [Entities](#define-entities) · [Context](#define-a-context) · [Querying](#querying) · [Writing](#adding-updating-and-removing) · [Transactions](#transactions) · [DTOs](#dtos) · [Repositories](#repositories) · [Options](#options) · [Limitations](#known-limitations)
 
@@ -23,8 +23,7 @@ dotnet add package Dvali.Orm.SqlServer
 dotnet add package Dvali.Orm.PostgreSql
 ```
 
-> [!NOTE]
-> The packages are not on nuget.org yet. Until they are, follow the "build from source" steps in the [SQL Server](../Dvali.Orm.SqlServer/README.md#installation) or [PostgreSQL](../Dvali.Orm.PostgreSql/README.md#installation) README first.
+If a provider is not on nuget.org yet, build it from source as described in the [SQL Server](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.SqlServer/README.md#installation) or [PostgreSQL](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.PostgreSql/README.md#installation) README.
 
 Reference `Dvali.Orm` directly only when a project needs the core types but no provider, such as a class library holding your context and DTOs.
 
@@ -100,8 +99,7 @@ Register the context with your provider's method; see its README. Table and DTO 
 
 Call `As(out var x)` to get an alias, then build conditions from it with `MemberExp`.
 
-> [!IMPORTANT]
-> A context keeps one query builder per entity set and does not reset it after a query runs. A second read on the same set would inherit clauses such as `ORDER BY`, joins and paging from the first. Use a new DI scope, and so a new context, for each read on the same set. In the examples below, `db` is a fresh context each time.
+> **Important:** A context keeps one query builder per entity set and does not reset it after a query runs. A second read on the same set would inherit clauses such as `ORDER BY`, joins and paging from the first. Use a new DI scope, and so a new context, for each read on the same set. In the examples below, `db` is a fresh context each time.
 
 ### Filter, sort and page
 
@@ -369,4 +367,4 @@ Filters can be combined with `&`, `|` and `!`. Use `/` in a property path to fil
 - Query state is kept between reads on the same set in one context. See [Querying](#querying).
 - `DvlQueryList.OrderBy` is not applied yet.
 - The `IDvlRepository` write methods that take a `DvlCommand` or `DvlRangeCommand` throw `NotImplementedException`. Use the overloads that take entities.
-- Writing DTOs that have navigation properties fails on PostgreSQL. See the [PostgreSQL README](../Dvali.Orm.PostgreSql/README.md#known-limitations).
+- Writing DTOs that have navigation properties fails on PostgreSQL. See the [PostgreSQL README](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.PostgreSql/README.md#known-limitations).

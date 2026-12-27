@@ -4,10 +4,23 @@
         <TargetFramework>net8.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <PackageId>Dvali.Orm</PackageId>
+        <Title>Dvali.Orm</Title>
+        <Version>1.0.0</Version>
+        <Authors>Daviti Dvali</Authors>
+        <Description>Core of Dvali.Orm, a lightweight async ORM for .NET with a typed, SQL-like query API. Use it with a SQL Server or PostgreSQL provider.</Description>
+        <PackageTags>orm, sql, dsl, Linq, SqlServer, PostgreSql</PackageTags>
+        <PackageProjectUrl>https://github.com/DVLKinoMan/DvlSql.Orm2</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/DVLKinoMan/DvlSql.Orm2</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageLicenseFile>license.txt</PackageLicenseFile>
+        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="DvlSql" Version="4.3.12" />
+        <PackageReference Include="DvlSql.Domain" Version="1.0.0" />
         <PackageReference Include="DvlSql.Extensions" Version="4.3.12" />
         <PackageReference Include="Microsoft.Extensions.Options" Version="9.0.0" />
     </ItemGroup>
@@ -17,7 +30,8 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\DvlSql.Domain\DvlSql.Domain.csproj" />
+      <None Include="README.md" Pack="true" PackagePath="\" />
+      <None Include="license.txt" Pack="true" PackagePath="\" />
     </ItemGroup>
 
 </Project>
