@@ -191,6 +191,77 @@ public class GetWithIncludesTests(DbFixture dbFixture)
         Assert.Equal(person.Id, Assert.IsType<PersonCommandDto>(groupedDto).Id);
     }
 
+    [Fact]
+    public async Task AnyAndAll()
+    {
+        var person = GetPerson();
+        await _dbFixture.CreateContext().Persons.Add(person).ExecuteAsync();
+
+        var query = _dbFixture.CreateContext().Persons.As(out var p)
+            .Where(p.MemberExp(k => k.Id) == person.Id);
+
+        Assert.True(await query.AnyAsync());
+        Assert.True(await query.AnyAsync(p.MemberExp(k => k.Name) == person.Name));
+        Assert.False(await query.AnyAsync(p.MemberExp(k => k.Id) == -1));
+        Assert.False(await query.AllAsync(p.MemberExp(k => k.Id) == -1));
+        Assert.False(await query.AllAsync(
+            (p.MemberExp(k => k.Name) == person.Name) & (p.MemberExp(k => k.Id) == -1)));
+        Assert.True(await query.AllAsync(
+            (p.MemberExp(k => k.Name) == person.Name) | (p.MemberExp(k => k.Id) == -1)));
+
+        var predicate = (p.MemberExp(k => k.Id) == person.Id) & (p.MemberExp(k => k.Name) == person.Name);
+        Assert.True(await query.AllAsync(predicate));
+        Assert.False(predicate.Not);
+        Assert.True(await query.AnyAsync(predicate));
+
+        var withOr = _dbFixture.CreateContext().Persons.As(out var o)
+            .Where((o.MemberExp(k => k.Id) == person.Id) | (o.MemberExp(k => k.Id) == -1));
+        Assert.False(await withOr.AnyAsync(o.MemberExp(k => k.Id) == -1));
+        Assert.True(await withOr.AllAsync(o.MemberExp(k => k.Name) == person.Name));
+
+        var allPersons = _dbFixture.CreateContext().Persons.As(out var all);
+        Assert.True(await allPersons.AnyAsync(all.MemberExp(k => k.Id) == person.Id));
+        Assert.False(await allPersons.AllAsync(all.MemberExp(k => k.Id) == -1));
+
+        var empty = _dbFixture.CreateContext().Persons.As(out var e)
+            .Where(e.MemberExp(k => k.Id) == -1);
+        Assert.False(await empty.AnyAsync());
+        Assert.True(await empty.AllAsync(e.MemberExp(k => k.Id) == person.Id));
+    }
+
+    [Fact]
+    public async Task AnyAndAllOnProjectedGroupedAndPagedQueries()
+    {
+        var person = GetPerson();
+        await _dbFixture.CreateContext().Persons.Add(person).ExecuteAsync();
+
+        var projected = _dbFixture.CreateContext().Persons.As(out var p1)
+            .Select(p1.MemberExp(p => p.Id));
+        Assert.True(await projected.AnyAsync(p1.MemberExp(p => p.Id) == person.Id));
+        Assert.False(await projected.AllAsync(p1.MemberExp(p => p.Id) == -1));
+
+        var grouped = _dbFixture.CreateContext().Persons.As(out var p2)
+            .GroupBy(p2).SelectKey();
+        Assert.True(await grouped.AnyAsync(p2.MemberExp(p => p.Id) == person.Id));
+        Assert.False(await grouped.AllAsync(p2.MemberExp(p => p.Id) == -1));
+
+        var notSkipped = _dbFixture.CreateContext().Persons.As(out var p3)
+            .Where(p3.MemberExp(p => p.Id) == person.Id)
+            .Skip(0);
+        Assert.True(await notSkipped.AnyAsync());
+
+        var skipped = _dbFixture.CreateContext().Persons.As(out var p4)
+            .Where(p4.MemberExp(p => p.Id) == person.Id)
+            .Skip(1);
+        Assert.False(await skipped.AnyAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => skipped.AnyAsync(p4.MemberExp(p => p.Id) == person.Id));
+
+        var taken = _dbFixture.CreateContext().Persons.As(out var p5).Take(1);
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => taken.AllAsync(p5.MemberExp(p => p.Id) == person.Id));
+    }
+
     private Person GetPerson()
     {
         List<PhoneNumberHistory> phoneNumberHistories1 =

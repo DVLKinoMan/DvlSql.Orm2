@@ -21,6 +21,14 @@ public interface IExecutable<T> : ICountable
 
     Task<List<T?>> ToListAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
         CommandBehavior behavior = CommandBehavior.Default, CancellationToken token = default);
+
+    Task<bool> AnyAsync(int? timeout = null, CancellationToken token = default);
+
+    Task<bool> AnyAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default);
+
+    Task<bool> AllAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default);
 }
 
 public interface IEntityExecutable<T> : IExecutable<T>

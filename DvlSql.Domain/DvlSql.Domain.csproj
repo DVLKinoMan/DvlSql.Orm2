@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="DvlSql" Version="4.3.7" />
+    <PackageReference Include="DvlSql" Version="4.3.12" />
   </ItemGroup>
 
 </Project>

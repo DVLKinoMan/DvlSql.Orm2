@@ -7,7 +7,7 @@ treates as if already exists in database
 -(fixed)When getting for entity list values are null instead of being empty and on dto it works
 -SoftDelete implementation
 -Dto needs nullable foreign key from entity to work
--Add AnyAsync() method for dbcontext
+-(Done)Add AnyAsync() method for dbcontext
 -Select with includes with entitywrapper demands the actual first entity to have alias
 -Add all expression in expressionhelpers and in repositorybase DvlContainsCollectionFilter
 -InExp with nullable values problems on test RemoveWihCollectionIncludes countryIds and addressIds

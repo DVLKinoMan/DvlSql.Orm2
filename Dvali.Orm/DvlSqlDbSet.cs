@@ -135,6 +135,14 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
 
     public abstract Task<int> CountAsync(CancellationToken token = default);
 
+    public abstract Task<bool> AnyAsync(int? timeout = null, CancellationToken token = default);
+
+    public abstract Task<bool> AnyAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default);
+
+    public abstract Task<bool> AllAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default);
+
     public abstract Task<T?> FirstOrDefaultAsync(int? timeout = null, CancellationToken token = default);
 
     public abstract Task<T?> FirstOrDefaultAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,

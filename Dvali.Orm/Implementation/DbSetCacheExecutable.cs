@@ -81,6 +81,17 @@ internal partial class DbSetCache<TEntity>
         return res;
     }
 
+    public override Task<bool> AnyAsync(int? timeout = null, CancellationToken token = default) =>
+        FullSelectExpressionBuilder.GetFullSelect().AnyAsync(DvlSql, timeout, token);
+
+    public override Task<bool> AnyAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default) =>
+        FullSelectExpressionBuilder.GetFullSelect().AnyAsync(DvlSql, binaryExpression, timeout, token);
+
+    public override Task<bool> AllAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default) =>
+        FullSelectExpressionBuilder.GetFullSelect().AllAsync(DvlSql, binaryExpression, timeout, token);
+
     public override async Task<TEntity?> FirstOrDefaultAsync(int? timeout = null, CancellationToken token = default)
     {
         //Add selects for current entity because select was not called manually
@@ -309,6 +320,17 @@ internal class DbSetCacheExecutable<T>(
 
         return res;
     }
+
+    public Task<bool> AnyAsync(int? timeout = null, CancellationToken token = default) =>
+        _fullSelectExpressionBuilder.GetFullSelect().AnyAsync(_dvlSql, timeout, token);
+
+    public Task<bool> AnyAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default) =>
+        _fullSelectExpressionBuilder.GetFullSelect().AnyAsync(_dvlSql, binaryExpression, timeout, token);
+
+    public Task<bool> AllAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default) =>
+        _fullSelectExpressionBuilder.GetFullSelect().AllAsync(_dvlSql, binaryExpression, timeout, token);
 }
 
 internal class DbSetCacheEntityExecutable<TEntity>(
@@ -473,6 +495,17 @@ internal class DbSetCacheEntityExecutable<TEntity>(
 
         return res;
     }
+
+    public Task<bool> AnyAsync(int? timeout = null, CancellationToken token = default) =>
+        _fullSelectExpressionBuilder.GetFullSelect().AnyAsync(_dvlSql, timeout, token);
+
+    public Task<bool> AnyAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default) =>
+        _fullSelectExpressionBuilder.GetFullSelect().AnyAsync(_dvlSql, binaryExpression, timeout, token);
+
+    public Task<bool> AllAsync(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
+        CancellationToken token = default) =>
+        _fullSelectExpressionBuilder.GetFullSelect().AllAsync(_dvlSql, binaryExpression, timeout, token);
 
     public Task<List<TDto?>> ToListAsync<TDto>(DvlSqlBinaryExpression binaryExpression, int? timeout = null,
         CommandBehavior behavior = CommandBehavior.Default, CancellationToken token = default)

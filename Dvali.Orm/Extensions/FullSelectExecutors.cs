@@ -2,6 +2,7 @@
 // using System.Exts;
 // using System.Reflection;
 
+using System.Data;
 using DvlSql.Expressions;
 
 // using static DvlSql.ExpressionHelpers;
@@ -21,7 +22,47 @@ internal static class FullSelectExecutors
         Func<ISelectExecutable, Task<TResult>> executer) =>
         await executer(@select.GetExecutable(dvlSql));
 
-    public static ISelectExecutable GetExecutable(this DvlSqlFullSelectExpression select, IDvlSql dvlSql)
+    public static async Task<bool> AnyAsync(this DvlSqlFullSelectExpression select, IDvlSql dvlSql,
+        int? timeout, CancellationToken token)
+    {
+        if (select.Skip is null)
+            return await select.ExecuteAsync(dvlSql, exec => exec.AnyAsync(timeout, token));
+
+        // exec.AnyAsync adds TOP, which SQL Server doesn't allow together with OFFSET
+        var rows = await select.GetExecutable(dvlSql, fetchNextRows: 1)
+            .ToListAsync(static _ => true, timeout, CommandBehavior.Default, token);
+        return rows.Count != 0;
+    }
+
+    public static Task<bool> AnyAsync(this DvlSqlFullSelectExpression select, IDvlSql dvlSql,
+        DvlSqlBinaryExpression binaryExpression, int? timeout, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(binaryExpression);
+        if (select.Skip is not null || select.Select.Top is not null)
+            throw new InvalidOperationException("AnyAsync/AllAsync with a predicate can't be used after Skip or Take.");
+
+        return select.ExecuteAsync(dvlSql, exec => exec.AnyAsync(binaryExpression, timeout, token));
+    }
+
+    public static async Task<bool> AllAsync(this DvlSqlFullSelectExpression select, IDvlSql dvlSql,
+        DvlSqlBinaryExpression binaryExpression, int? timeout, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(binaryExpression);
+
+        // ! negates the predicate in place, so it has to be negated back for the caller
+        var negated = !binaryExpression;
+        try
+        {
+            return !await select.AnyAsync(dvlSql, negated, timeout, token);
+        }
+        finally
+        {
+            _ = !negated;
+        }
+    }
+
+    public static ISelectExecutable GetExecutable(this DvlSqlFullSelectExpression select, IDvlSql dvlSql,
+        int? fetchNextRows = null)
     {
         var selector = select.From switch
         {
@@ -83,7 +124,7 @@ internal static class FullSelectExecutors
 
         ISelectExecutable selectExecutable = orderer;
         if (select.Skip is not null)
-            selectExecutable = orderer.Skip(select.Skip.OffsetRows, select.Skip.FetchNextRows);
+            selectExecutable = orderer.Skip(select.Skip.OffsetRows, fetchNextRows ?? select.Skip.FetchNextRows);
 
         return selectExecutable;
 

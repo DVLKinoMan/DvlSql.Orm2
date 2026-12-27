@@ -26,9 +26,9 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="DvlSql" Version="4.3.7" />
-      <PackageReference Include="DvlSql.Extensions" Version="4.3.7" />
-      <PackageReference Include="DvlSql.SqlServer" Version="4.3.8" />
+      <PackageReference Include="DvlSql" Version="4.3.12" />
+      <PackageReference Include="DvlSql.Extensions" Version="4.3.12" />
+      <PackageReference Include="DvlSql.SqlServer" Version="4.3.12" />
       <ProjectReference Include="..\Dvali.Orm.SqlServer\Dvali.Orm.SqlServer.csproj" />
     </ItemGroup>
 
