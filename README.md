@@ -244,7 +244,7 @@ dvali database-first --schema-name dbo
 
 `--schema-name` is required: only the tables of that schema are used. To skip some of them, list them after `--ignore-table`, for example `--ignore-table Logs AuditEntries`.
 
-This creates a class for each table in the `Entities` folder of `MyShop.Data`, with its foreign keys and related lists, and a `DbContext.cs`. Integer and GUID primary key columns must be called `Id`.
+This creates a class for each table in the `Entities` folder of `MyShop.Data`, with its foreign keys and related lists, and a `DbContext.cs`. Classes and files have singular names: the table `Persons` becomes the class `Person` in `Person.cs`. Integer and GUID primary key columns must be called `Id`.
 
 **3. Register everything in `MyShop/Program.cs`**
 
