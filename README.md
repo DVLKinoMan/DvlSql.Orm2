@@ -239,8 +239,10 @@ Do steps 1 and 2 of the [code-first example](#example-code-first-with-sql-server
 
 ```shell
 cd MyShop.Data
-dvali database-first
+dvali database-first --schema-name dbo
 ```
+
+`--schema-name` is required: only the tables of that schema are used. To skip some of them, list them after `--ignore-table`, for example `--ignore-table Logs AuditEntries`.
 
 This creates a class for each table in the `Entities` folder of `MyShop.Data`, with its foreign keys and related lists, and a `DbContext.cs`. Integer and GUID primary key columns must be called `Id`.
 
@@ -256,11 +258,11 @@ cd ../MyShop
 dotnet run --urls http://localhost:5000
 ```
 
-Call the endpoints as in the code-first example. You don't need `dvali run migrations`, because the tables already exist. When the database changes, run `dvali database-first` in `MyShop.Data` again. It overwrites the generated entities and `DbContext.cs`, so keep your own code out of them.
+Call the endpoints as in the code-first example. You don't need `dvali run migrations`, because the tables already exist. When the database changes, run `dvali database-first --schema-name dbo` in `MyShop.Data` again. It overwrites the generated entities and `DbContext.cs`, so keep your own code out of them.
 
-## Optional parameters
+## Parameters
 
-Run the commands in the folder of the project with your entities. Add these parameters when your setup differs from the examples:
+Run the commands in the folder of the project with your entities. Except for `--schema-name`, which `database-first` always needs, add these parameters when your setup differs from the examples:
 
 | Parameter | Commands | Use it to |
 |---|---|---|
@@ -269,7 +271,8 @@ Run the commands in the folder of the project with your entities. Add these para
 | `--connection` | `run migrations`, `database-first` | Give the connection string directly |
 | `--connection-name` | `run migrations`, `database-first` | Choose one of several entries in `ConnectionStrings` |
 | `--output`, `--namespace` | `database-first` | Change the folder and namespace of the entities |
-| `--ignore-schema`, `--ignore-table` | `database-first` | Skip schemas or tables |
+| `--schema-name` | `database-first` | Choose the schema whose tables are used. Required, for example `dbo` or `public` |
+| `--ignore-table` | `database-first` | Skip one or more tables: `--ignore-table Logs AuditEntries` |
 
 Run any command with `--help` to see all of its parameters.
 
@@ -316,7 +319,7 @@ Then run it from the folder of the project with your entities. For PostgreSQL, u
 
 | Command | What it does |
 |---|---|
-| `dvali database-first` | Creates entity classes and a context from an existing database |
+| `dvali database-first --schema-name dbo` | Creates entity classes and a context from an existing database |
 | `dvali code-first add-migration InitialCreate` | Creates a migration from your entity classes |
 | `dvali run migrations` | Applies pending migrations to the database |
 | `dvali add-controllers` | Creates a CRUD controller for each entity |
