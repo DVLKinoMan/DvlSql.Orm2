@@ -6,7 +6,7 @@
         <Nullable>enable</Nullable>
         <PackageId>Dvali.Orm</PackageId>
         <Title>Dvali.Orm</Title>
-        <Version>1.0.0</Version>
+        <Version>1.2.0</Version>
         <Authors>Daviti Dvali</Authors>
         <Description>Core of Dvali.Orm, a lightweight async ORM for .NET with a typed, SQL-like query API. Use it with a SQL Server or PostgreSQL provider.</Description>
         <PackageTags>orm, sql, dsl, Linq, SqlServer, PostgreSql</PackageTags>
@@ -20,7 +20,7 @@
 
     <ItemGroup>
         <PackageReference Include="DvlSql" Version="4.3.12" />
-        <PackageReference Include="DvlSql.Domain" Version="1.0.0" />
+        <PackageReference Include="DvlSql.Domain" Version="1.1.0" />
         <PackageReference Include="DvlSql.Extensions" Version="4.3.12" />
         <PackageReference Include="Microsoft.Extensions.Options" Version="9.0.0" />
     </ItemGroup>

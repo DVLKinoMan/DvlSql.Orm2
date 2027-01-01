@@ -120,13 +120,11 @@ public class DvlRepositoryBase<TEntity>(DvlSqlDbContext context, IOrmFilterVisit
         var binaryExp = query.Filter.Accept(ormFilterVisitor);
 
         return query.Includes.Count != 0
-            ? await ormFilterVisitor.GetExecutable(binaryExp, query.Includes)
-                // .OrderBy(new memberexpression query.OrderBy)
+            ? await ormFilterVisitor.GetOrderedExecutable(query.OrderBy, v => v.GetExecutable(binaryExp, query.Includes))
                 .Skip(query.PageIndex * query.PageSize)
                 .Take(query.PageSize)
                 .ToListAsync()
-            : await ormFilterVisitor.GetExecutable(binaryExp)
-                // .OrderBy(new memberexpression query.OrderBy)
+            : await ormFilterVisitor.GetOrderedExecutable(query.OrderBy, v => v.GetExecutable(binaryExp))
                 .Skip(query.PageIndex * query.PageSize)
                 .Take(query.PageSize)
                 .ToListAsync();
@@ -179,12 +177,20 @@ public class DvlRepositoryBase<T, TId>(DvlSqlDbContext context, IOrmFilterVisito
 
     public async Task<List<T?>> GetByQueryIdsAsync(DvlQueryByIds<TId> query)
     {
+        if (query.Ids.Count == 0)
+            return [];
+
         if (query.Includes.Count == 0)
             return await GetByIdsAsync(query.Ids);
 
         var filter = new DvlContainsCollectionFilter<TId>()
-            { Values = query.Ids, PropertyPath = EntityRelationshipHelper.GetPrimaryKeyProperty<T>().Name };
-        var queryList = new DvlQueryList { Filter = filter, Includes = query.Includes, PageSize = 1, PageIndex = 0 };
+        {
+            ChooseFrom = query.Ids,
+            Values = query.Ids,
+            PropertyPath = EntityRelationshipHelper.GetPrimaryKeyProperty<T>().Name
+        };
+        var queryList = new DvlQueryList
+            { Filter = filter, Includes = query.Includes, PageSize = query.Ids.Count, PageIndex = 0 };
 
         return await GetByQueryListAsync(queryList);
     }

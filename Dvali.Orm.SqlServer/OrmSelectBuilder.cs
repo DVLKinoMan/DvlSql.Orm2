@@ -11,7 +11,7 @@ internal enum DvlFilterOperator
     Or
 }
 
-internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
+internal partial class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
     where TEntity : DvlSqlEntityBase
 {
     private readonly Dictionary<Type, IReadOnlyDictionary<string, PropertyInfo>> _dictCache = [];
@@ -333,16 +333,19 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
 
     private DvlEntityWrapper AddJoin(DvlFilter filter)
     {
-        if (filter.PropertyNames.Length < 2)
-        {
-            _filterProps[filter] = _rootDict[filter.PropertyNames[0]];
-            return _entityWrapper.GetStruct();
-        }
+        var (entityWrapper, property) = AddJoin(filter.PropertyNames);
+        _filterProps[filter] = property;
+
+        return entityWrapper;
+    }
+
+    private (DvlEntityWrapper EntityWrapper, PropertyInfo Property) AddJoin(string[] propertyNames)
+    {
+        if (propertyNames.Length < 2)
+            return (_entityWrapper.GetStruct(), GetProperty(_rootDict, propertyNames[0]));
 
         // first hop from TEntity
-        if (!_rootDict.TryGetValue(filter.PropertyNames[0], out var outer))
-            throw new InvalidOperationException(
-                $"Property with the name: {filter.PropertyNames[0]} was not found");
+        var outer = GetProperty(_rootDict, propertyNames[0]);
 
         var entityWrapper = (DvlEntityWrapper)ReflectionHelpers.CallGenericMethod(this,
             nameof(AddGenericJoin),
@@ -354,14 +357,10 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
             _propertyWrappersDict,
             _wrappersDict)!;
 
-        for (int i = 1; i < filter.PropertyNames.Length - 1; i++)
+        for (int i = 1; i < propertyNames.Length - 1; i++)
         {
             var outerType = outer.GetRealType();
-            var dict = GetDict(outerType, _dictCache);
-
-            if (!dict.TryGetValue(filter.PropertyNames[i], out var inner))
-                throw new InvalidOperationException(
-                    $"Property with the name: {filter.PropertyNames[i]} was not found");
+            var inner = GetProperty(GetDict(outerType, _dictCache), propertyNames[i]);
 
             entityWrapper = (DvlEntityWrapper)ReflectionHelpers.CallGenericMethod(this,
                 nameof(AddGenericJoin),
@@ -378,10 +377,13 @@ internal class OrmSelectBuilder<TEntity> : IOrmFilterVisitor<TEntity>
             outer = inner;
         }
 
-        _filterProps[filter] = GetDict(outer.GetRealType(), _dictCache)[filter.PropertyNames[^1]];
-
-        return entityWrapper;
+        return (entityWrapper, GetProperty(GetDict(outer.GetRealType(), _dictCache), propertyNames[^1]));
     }
+
+    private static PropertyInfo GetProperty(IReadOnlyDictionary<string, PropertyInfo> properties, string name) =>
+        properties.TryGetValue(name, out var property)
+            ? property
+            : throw new InvalidOperationException($"Property with the name: {name} was not found");
 
     private DvlEntityWrapper AddGenericJoin<TSelect, TOuter, TInner>(
         IDvlQueryableWithoutAlias<TSelect> select,

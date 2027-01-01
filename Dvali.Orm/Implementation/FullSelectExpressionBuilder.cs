@@ -392,6 +392,11 @@ internal class FullSelectExpressionBuilder(
             : memberExpression.MemberName;
     }
 
+    public void ClearOrdering()
+    {
+        _fullSelect.OrderBy = null;
+    }
+
     public void ReverseOrdering(string orderByIsNullExceptionMessage = "OrderBy is null.")
     {
         if (_fullSelect.OrderBy is null)

@@ -110,6 +110,8 @@ List<Person?> adults = await db.Persons.As(out var p)
     .ToListAsync();
 ```
 
+`ClearOrdering()` removes the ordering added so far.
+
 Combine conditions with `&`, `|` and `!` (not `&&` and `||`). Other helpers on the alias are `InExp`, `IsNullExp`, `IsNotNullExp`, `IsTrueExp` and `IsFalseExp`:
 
 ```csharp
@@ -342,6 +344,7 @@ public class PersonService(IDvlRepository<Person, int> people)
         {
             Filter = new DvlRangeFilter<int>("Age", st: 18)
                      & new DvlPatternStringFilter(null, $"%{name}%", "Name"),
+            OrderBy = [new DvlOrderBy("Country/Name", DvlOrderDirection.Desc), new DvlOrderBy("Age")],
             PageIndex = pageIndex,
             PageSize = 20
         });
@@ -349,6 +352,8 @@ public class PersonService(IDvlRepository<Person, int> people)
 ```
 
 Filters can be combined with `&`, `|` and `!`. Use `/` in a property path to filter on a related entity, for example `"Country/Name"`.
+
+`OrderBy` is a list of `DvlOrderBy` records with the same kind of property path and a direction, `Asc` (default) or `Desc`. The primary key is always added last so that paging is stable. When a path goes through a collection, the smallest related value is used for ascending order and the largest for descending.
 
 ## Options
 
@@ -363,6 +368,6 @@ Filters can be combined with `&`, `|` and `!`. Use `/` in a property path to fil
 ## Known limitations
 
 - Query state is kept between reads on the same set in one context. See [Querying](#querying).
-- `DvlQueryList.OrderBy` is not applied yet.
+- `DvlQueryList.OrderBy`, and `GetByQueryIdsAsync` with `Includes`, need provider version 1.1.0 or later. Older providers ignore `OrderBy` and throw an exception for `GetByQueryIdsAsync` with `Includes`.
 - The `IDvlRepository` write methods that take a `DvlCommand` or `DvlRangeCommand` throw an exception when `Includes` is set. In provider version 1.0.0 they always throw, even after saving; use 1.0.1 or later.
 - Writing DTOs that have navigation properties fails on PostgreSQL. See the [PostgreSQL README](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.PostgreSql/README.md#known-limitations).

@@ -289,12 +289,12 @@ Then see the [full guide](Dvali.Orm/README.md) for querying, writing, transactio
 
 | Package | Description | NuGet |
 |---|---|---|
-| [Dvali.Orm.SqlServer](Dvali.Orm.SqlServer/README.md) | SQL Server provider | [1.0.1](https://www.nuget.org/packages/Dvali.Orm.SqlServer) |
-| [Dvali.Orm.PostgreSql](Dvali.Orm.PostgreSql/README.md) | PostgreSQL provider | [1.0.1](https://www.nuget.org/packages/Dvali.Orm.PostgreSql) |
-| [Dvali.Orm.SqlServer.Api](Dvali.Orm.SqlServer.Api/README.md) | CRUD controllers for SQL Server | [1.0.1](https://www.nuget.org/packages/Dvali.Orm.SqlServer.Api) |
-| [Dvali.Orm.PostgreSql.Api](Dvali.Orm.PostgreSql.Api/README.md) | CRUD controllers for PostgreSQL | [1.0.1](https://www.nuget.org/packages/Dvali.Orm.PostgreSql.Api) |
-| [Dvali.Orm](Dvali.Orm/README.md) | Database-independent core. Installed with a provider | [1.0.0](https://www.nuget.org/packages/Dvali.Orm) |
-| [DvlSql.Domain](DvlSql.Domain/README.md) | Entity and DTO base classes, attributes and filters. Installed with a provider | [1.0.0](https://www.nuget.org/packages/DvlSql.Domain) |
+| [Dvali.Orm.SqlServer](Dvali.Orm.SqlServer/README.md) | SQL Server provider | [1.2.0](https://www.nuget.org/packages/Dvali.Orm.SqlServer) |
+| [Dvali.Orm.PostgreSql](Dvali.Orm.PostgreSql/README.md) | PostgreSQL provider | [1.2.0](https://www.nuget.org/packages/Dvali.Orm.PostgreSql) |
+| [Dvali.Orm.SqlServer.Api](Dvali.Orm.SqlServer.Api/README.md) | CRUD controllers for SQL Server | [1.2.0](https://www.nuget.org/packages/Dvali.Orm.SqlServer.Api) |
+| [Dvali.Orm.PostgreSql.Api](Dvali.Orm.PostgreSql.Api/README.md) | CRUD controllers for PostgreSQL | [1.2.0](https://www.nuget.org/packages/Dvali.Orm.PostgreSql.Api) |
+| [Dvali.Orm](Dvali.Orm/README.md) | Database-independent core. Installed with a provider | [1.2.0](https://www.nuget.org/packages/Dvali.Orm) |
+| [DvlSql.Domain](DvlSql.Domain/README.md) | Entity and DTO base classes, attributes and filters. Installed with a provider | [1.1.0](https://www.nuget.org/packages/DvlSql.Domain) |
 
 Most projects need only one package: a provider, or an API package, which includes its provider.
 

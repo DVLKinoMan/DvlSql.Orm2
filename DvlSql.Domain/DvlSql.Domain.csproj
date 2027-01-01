@@ -8,7 +8,7 @@
     <GeneratePackageOnBuild Condition="'$(_IsPacking)' != 'true'">true</GeneratePackageOnBuild>
     <PackageId>DvlSql.Domain</PackageId>
     <Title>DvlSql.Domain</Title>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>Daviti Dvali</Authors>
     <Description>Entity and DTO base classes, mapping attributes and serializable filters for the Dvali.Orm packages.</Description>
     <PackageTags>dsl, sql, orm, Linq</PackageTags>

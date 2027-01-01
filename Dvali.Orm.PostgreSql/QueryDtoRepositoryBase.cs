@@ -15,8 +15,7 @@ public class QueryDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context, IOrm
         var binaryExp = query.Filter.Accept(ormFilterVisitor);
 
         if (query.Includes.Count != 0)
-            return await ormFilterVisitor.GetExecutable(binaryExp, query.Includes)
-                // .OrderBy(new memberexpression query.OrderBy)
+            return await ormFilterVisitor.GetOrderedExecutable(query.OrderBy, v => v.GetExecutable(binaryExp, query.Includes))
                 .Skip(query.PageIndex * query.PageSize)
                 .Take(query.PageSize)
                 .ToListAsync<TDto>();
@@ -38,14 +37,13 @@ public class QueryDtoRepositoryBase<TDto, TEntity>(DvlSqlDbContext context, IOrm
 
             var includeFunc = (Func<IIncludeGrouping<TEntity>, IIncludeGrouping<TEntity>>)prop.GetValue(null)!;
 
-            return await ormFilterVisitor.GetExecutable(binaryExp, includeFunc)
+            return await ormFilterVisitor.GetOrderedExecutable(query.OrderBy, v => v.GetExecutable(binaryExp, includeFunc))
                 .Skip(query.PageIndex * query.PageSize)
                 .Take(query.PageSize)
                 .ToListAsync<TDto>();
         }
 
-        return await ormFilterVisitor.GetExecutable(binaryExp)
-            // .OrderBy(new memberexpression query.OrderBy)
+        return await ormFilterVisitor.GetOrderedExecutable(query.OrderBy, v => v.GetExecutable(binaryExp))
             .Skip(query.PageIndex * query.PageSize)
             .Take(query.PageSize)
             .ToListAsync<TDto>();

@@ -6,7 +6,7 @@
         <Nullable>enable</Nullable>
         <PackageId>Dvali.Orm.PostgreSql.Api</PackageId>
         <Title>Dvali.Orm.PostgreSql.Api</Title>
-        <Version>1.0.1</Version>
+        <Version>1.2.0</Version>
         <Authors>Daviti Dvali</Authors>
         <Description>Ready-made ASP.NET Core CRUD controllers for Dvali.Orm with PostgreSQL.</Description>
         <PackageTags>orm, sql, dsl, Linq, PostgreSql, Postgres, aspnetcore, api, crud</PackageTags>
@@ -24,7 +24,7 @@
     </ItemGroup>
     
     <ItemGroup>
-      <PackageReference Include="Dvali.Orm.PostgreSql" Version="1.0.1" />
+      <PackageReference Include="Dvali.Orm.PostgreSql" Version="1.2.0" />
     </ItemGroup>
 
     <ItemGroup>

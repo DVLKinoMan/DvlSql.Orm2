@@ -351,6 +351,12 @@ internal class DbSetCacheEntityExecutable<TEntity>(
     private readonly Include[] _secondaryIncludes = secondaryIncludes ?? [];
     private bool _reverseOrdering = false;
 
+    public IEntitySkipTakable<TEntity> ClearOrdering()
+    {
+        _fullSelectExpressionBuilder.ClearOrdering();
+        return this;
+    }
+
     public IEntitySkipTakable<TEntity> OrderBy<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
         bool nullValuesFirst = false)
     {

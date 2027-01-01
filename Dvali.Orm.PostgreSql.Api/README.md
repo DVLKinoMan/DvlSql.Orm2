@@ -4,7 +4,7 @@ Ready-made ASP.NET Core CRUD controllers for [Dvali.Orm.PostgreSql](https://gith
 
 Using SQL Server? See [Dvali.Orm.SqlServer.Api](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.SqlServer.Api/README.md).
 
-**Contents:** [Installation](#installation) · [Quick start](#quick-start) · [Endpoints](#endpoints) · [Filters](#filters) · [Entity controllers](#entity-controllers) · [Security](#security) · [Limitations](#known-limitations)
+**Contents:** [Installation](#installation) · [Quick start](#quick-start) · [Endpoints](#endpoints) · [Filters](#filters) · [Ordering](#ordering) · [Entity controllers](#entity-controllers) · [Security](#security) · [Limitations](#known-limitations)
 
 ## Installation
 
@@ -101,7 +101,7 @@ Paths are relative to the controller's route. All requests have a JSON body, inc
 |---|---|
 | `POST Get/ById` | `{ "id": 1 }` |
 | `POST Get/ByIds` | `{ "ids": [1, 2] }` |
-| `POST Get/List` | `{ "filter": { ... }, "pageIndex": 0, "pageSize": 20 }` |
+| `POST Get/List` | `{ "filter": { ... }, "orderBy": [ ... ], "pageIndex": 0, "pageSize": 20 }` |
 | `POST Add` | `{ "dto": { ... } }` |
 | `POST Add/Range` | `{ "dtos": [ { ... } ] }` |
 | `PUT Update` | `{ "dto": { "id": 1, ... } }` |
@@ -164,6 +164,21 @@ Paths are relative to the controller's route. All requests have a JSON body, inc
 
 A .NET client can build filters with the `DvlSql.Domain` classes and serialize them with `DvlFilterConverter`.
 
+## Ordering
+
+`orderBy` of `Get/List` is an optional list of columns. `columnName` is a property path like in filters, and `direction` is `Asc` (default) or `Desc`:
+
+```json
+"orderBy": [
+  { "columnName": "Country/Name", "direction": "Desc" },
+  { "columnName": "Age" }
+]
+```
+
+The primary key is always added last, so paging is stable and a request without `orderBy` is ordered by the primary key. When a path goes through a collection, the smallest related value is used for ascending order and the largest for descending. An unknown property returns an error.
+
+Before version 1.2.0 `orderBy` was a string and was not applied.
+
 ## Entity controllers
 
 `DvlControllerBase<TEntity, TId>` exposes entities directly, without a DTO:
@@ -175,18 +190,16 @@ public class PersonEntitiesController(IDvlRepository<Person, int> repository)
     : DvlControllerBase<Person, int>(repository);
 ```
 
-It has the same paths. `Get/ById` and `Get/List` also accept `"includes": ["Country"]` to load related entities. Write requests use `entity` or `entities` instead of `dto` or `dtos`.
+It has the same paths. The `Get` endpoints also accept `"includes": ["Country"]` to load related entities. Write requests use `entity` or `entities` instead of `dto` or `dtos`.
 
 Leave `includes` out of write requests: writes save only the entity itself, not its related entities.
 
 ## Security
 
-The base controllers have no authentication or authorization, and they expose every read and write operation. Protect them before you deploy, for example with `[Authorize]` on your controller. Filters can reach any property of the entity and its related entities, including ones your DTO leaves out.
+The base controllers have no authentication or authorization, and they expose every read and write operation. Protect them before you deploy, for example with `[Authorize]` on your controller. Filters and ordering can reach any property of the entity and its related entities, including ones your DTO leaves out.
 
 ## Known limitations
 
 - `DvlControllerBase` write endpoints return an error, and save nothing, when `includes` is set.
-- `DvlControllerBase` `Get/ByIds` fails when `includes` is set.
 - With `DvlControllerDtoBase`, `Add`, `Update` and `Remove` fail for DTOs derived from `DvlCommandDtoBaseIncludable`. Implement `IQueryIncludable` as in the quick start.
 - Writes also fail for DTOs that have navigation properties, such as `Country`. Use a DTO with only column properties for writing.
-- The `orderBy` property of `Get/List` is accepted but not applied.

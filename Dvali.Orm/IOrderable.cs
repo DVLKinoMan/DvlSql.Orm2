@@ -18,6 +18,11 @@ public interface IOrderable<T>
 public interface IEntityOrderable<T>
     where T : DvlSqlEntityBase
 {
+    /// <summary>
+    /// Removes the ordering added so far, including the one kept from a previous read on the same set.
+    /// </summary>
+    IEntitySkipTakable<T> ClearOrdering();
+
     IEntitySkipTakable<T> OrderBy<TKey>(DvlSqlMemberExpression<TKey> memberExpression, bool nullValuesFirst = false);
 
     IEntitySkipTakable<T> OrderByDescending<TKey>(DvlSqlMemberExpression<TKey> memberExpression,

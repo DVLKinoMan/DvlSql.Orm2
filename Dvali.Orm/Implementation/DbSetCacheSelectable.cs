@@ -123,6 +123,12 @@ internal partial class DbSetCache<TEntity>
             FullSelectExpressionBuilder, resultIncludes, collectionIncludes);
     }
 
+    public override IEntitySkipTakable<TEntity> ClearOrdering()
+    {
+        FullSelectExpressionBuilder.ClearOrdering();
+        return this;
+    }
+
     public override IEntitySkipTakable<TEntity> OrderBy<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
         bool nullValuesFirst = false)
     {

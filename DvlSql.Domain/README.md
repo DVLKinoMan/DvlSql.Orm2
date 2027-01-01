@@ -58,6 +58,7 @@ var query = new DvlQueryList
 {
     Filter = new DvlRangeFilter<int>("Age", st: 18)
              & new DvlPatternStringFilter(null, "Geo%", "Country/Name"),
+    OrderBy = [new DvlOrderBy("Country/Name", DvlOrderDirection.Desc), new DvlOrderBy("Age")],
     PageIndex = 0,
     PageSize = 20
 };
@@ -74,3 +75,5 @@ var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
 string json = JsonSerializer.Serialize(query, options);
 DvlQueryList? copy = JsonSerializer.Deserialize<DvlQueryList>(json, options);
 ```
+
+In JSON the ordering looks like `"orderBy": [{ "columnName": "Country/Name", "direction": "Desc" }]`. `direction` can be left out for ascending order.

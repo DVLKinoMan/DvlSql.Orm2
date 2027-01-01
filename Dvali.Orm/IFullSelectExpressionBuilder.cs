@@ -83,6 +83,8 @@ public interface IFullSelectExpressionBuilder
     void AddOrderByDescending<TKey>(DvlSqlGroupBySelectableExpression<TKey> memberExpression,
         bool nullValuesLast = true);
 
+    void ClearOrdering();
+
     void ReverseOrdering(string orderByIsNullExceptionMessage = "OrderBy is null.");
 
     // bool AddInclude(PropertyInfo propertyInfo, DvlEntityWrapper entityWrapper);

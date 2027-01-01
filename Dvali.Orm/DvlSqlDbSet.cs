@@ -183,6 +183,8 @@ public abstract class DvlSqlDbSet<T>(IDvlSql sql)
         DvlSqlMemberExpression<TResult4> result4,
         DvlSqlMemberExpression<TResult5> result5);
 
+    public abstract IEntitySkipTakable<T> ClearOrdering();
+
     public abstract IEntitySkipTakable<T> OrderByDescending<TKey>(DvlSqlMemberExpression<TKey> memberExpression,
         bool nullValuesLast = true);
 

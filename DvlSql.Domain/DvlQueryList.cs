@@ -7,7 +7,10 @@ public class DvlQueryList
     public int PageIndex { get; set; } = 0;
     public int PageSize { get; set; } = 20;
 
-    public string OrderBy { get; set; } = "Id";
+    /// <summary>
+    /// Ordering of the result. The primary key is always added last, so an empty list orders by the primary key.
+    /// </summary>
+    public List<DvlOrderBy> OrderBy { get; set; } = [];
 
     public List<string> Includes { get; set; } = [];
 }
