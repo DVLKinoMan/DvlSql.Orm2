@@ -9,6 +9,7 @@ public class PersonDto : DvlCommandDtoBase<Person>
 {
     public string Name { get; set; }
     public int Age { get; set; }
+    public string? ImageUrl { get; set; }
     public Guid? PersonDetailId { get; set; }
     public int? CountryId { get; set; }
     public int? AddressId { get; set; }

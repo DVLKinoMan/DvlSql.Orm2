@@ -6,6 +6,10 @@ public class Person : DvlSqlEntityBase<int>
     // public int PersonId { get; set; }
     public string Name { get; set; }
     public int Age { get; set; }
+    /// <summary>
+    /// Address of the photo, or the photo itself as a data URL
+    /// </summary>
+    public string? ImageUrl { get; set; }
     [ForeignKey(typeof(PersonDetail))]
     public Guid? PersonDetailId { get; set; }
     [ForeignKey(typeof(Country))]
