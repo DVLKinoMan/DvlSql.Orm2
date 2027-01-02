@@ -152,7 +152,7 @@ internal class InsertExpressionBuilder<T>(
 
         return await dvlSql
             .InsertInto<TTuple>(_dvlSqlCache.GetTableName<T>(), dvlSqlTypes)
-            .Output(AsList(r => r[primaryKeyPropName]), $"{_nameProvider.InsertedName}{primaryKeyPropName}")
+            .Output(AsList(r => r[0]), $"{_nameProvider.InsertedName}{primaryKeyPropName}")
             .Select(FullSelectExp(SelectExp(colNames.Select(col => $"{@as}.{col}").ToArray()),
                 from,
                 orderBy: OrderByExp(($"{@as}.{indexCol}", Ordering.ASC))))

@@ -10,6 +10,7 @@ public static class ExpressionHelpers
         value switch
         {
             int val => ConstantExp(val),
+            long val => ConstantExp(val),
             Guid val => ConstantExp(val),
             string val => ConstantExp(val),
             double val => ConstantExp(val),
@@ -17,4 +18,17 @@ public static class ExpressionHelpers
             DateTime val => ConstantExp(val),
             _ => throw new NotImplementedException($"Type is not implemented {value.GetType().Name}")
         };
+
+    /// <summary>
+    /// Gets the constant for a key that was converted to a string. PostgreSQL does not compare other types with text.
+    /// </summary>
+    internal static DvlSqlExpression GetKeyConstantExp(string key, Type keyType)
+    {
+        keyType = Nullable.GetUnderlyingType(keyType) ?? keyType;
+        return GetConstantExp(
+            keyType == typeof(int) ? int.Parse(key)
+            : keyType == typeof(long) ? long.Parse(key)
+            : keyType == typeof(Guid) ? Guid.Parse(key)
+            : key);
+    }
 }

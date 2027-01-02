@@ -32,7 +32,10 @@
     <ItemGroup>
       <ProjectReference Include="..\DvlSql.Domain\DvlSql.Domain.csproj" />
       <ProjectReference Include="..\Dvali.Orm.SqlServer.Api\Dvali.Orm.SqlServer.Api.csproj" />
+      <ProjectReference Include="..\Dvali.Orm.Authorization\Dvali.Orm.Authorization.csproj" />
       <ProjectReference Include="..\Dvali.Orm.SqlServer\Dvali.Orm.SqlServer.csproj" />
+      <!-- Tests the source instead of the published package -->
+      <ProjectReference Include="..\Dvali.Orm\Dvali.Orm.csproj" />
     </ItemGroup>
 
 </Project>

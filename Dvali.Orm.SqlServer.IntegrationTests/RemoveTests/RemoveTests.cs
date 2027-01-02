@@ -3,7 +3,7 @@ using System.Diagnostics.Metrics;
 
 namespace Dvali.Orm.SqlServer.IntegrationTests.RemoveTests;
 
-[Collection("DbCollection")]
+[Collection("DbCollection"), Trait("Category", "Database")]
 public class RemoveTests(DbFixture dbFixture)
 {
     private readonly DbFixture _dbFixture = dbFixture;

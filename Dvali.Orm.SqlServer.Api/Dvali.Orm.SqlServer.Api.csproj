@@ -6,7 +6,7 @@
         <Nullable>enable</Nullable>
         <PackageId>Dvali.Orm.SqlServer.Api</PackageId>
         <Title>Dvali.Orm.SqlServer.Api</Title>
-        <Version>1.2.0</Version>
+        <Version>1.3.0</Version>
         <Authors>Daviti Dvali</Authors>
         <Description>Ready-made ASP.NET Core CRUD controllers for Dvali.Orm with SQL Server.</Description>
         <PackageTags>orm, sql, dsl, Linq, SqlServer, MSSQL, aspnetcore, api, crud</PackageTags>

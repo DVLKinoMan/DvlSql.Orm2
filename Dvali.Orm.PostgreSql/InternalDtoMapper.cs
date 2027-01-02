@@ -66,7 +66,7 @@ internal class InternalDtoMapper(IDvlSqlCache cache) : IDtoMapper
 
                 var dtoPropValuesList = dtoPropValue.ConvertToConcreteNullableList(dtoPropRealType);
                 var entityPropValuesEnumerable = (IEnumerable?)ReflectionHelpers.CallGenericMethod(this,
-                    (string)nameof(MapToEntity),
+                    (string)nameof(MapToEntities),
                     m => m.GetParameters()[0].ParameterType.IsGenericType &&
                          m.GetParameters()[0].ParameterType.GetGenericTypeDefinition() == typeof(List<>),
                     [dtoPropRealType, entityPropRealType],
@@ -96,7 +96,7 @@ internal class InternalDtoMapper(IDvlSqlCache cache) : IDtoMapper
         else
         {
             var entityPropValuesEnumerable = (IEnumerable?)ReflectionHelpers.CallGenericMethod(this,
-                (string)nameof(MapToEntity),
+                (string)nameof(MapToEntities),
                 m => m.GetParameters()[0].ParameterType.IsGenericType &&
                      m.GetParameters()[0].ParameterType.GetGenericTypeDefinition() == typeof(List<>),
                 [dtoPropRealType, entityPropRealType],

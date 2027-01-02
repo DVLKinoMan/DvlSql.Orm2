@@ -88,6 +88,9 @@ internal class FullSelectExpressionBuilder(
             yield return $"{exp.MemberName}.{_nameProvider.GetPrimitiveMemberName(propertyInfo)}";
     }
 
+    // Unlike brackets, double quotes work in both SQL Server and PostgreSQL
+    private static string WithAlias(string column, string alias) => $"{column} AS \"{alias}\"";
+
     private IEnumerable<string> GetMemberNames<T, TDto>(DvlSqlMemberExpression<T> exp)
         where T : DvlSqlEntityBase
         where TDto : DvlQueryDtoBase<T>
@@ -100,7 +103,7 @@ internal class FullSelectExpressionBuilder(
 
         foreach (var dtoPropertyInfo in PropertyHelpers.PrimitiveProperties<TDto>())
             if (cache.TryGetEntityProperty(typeof(TDto), dtoPropertyInfo, out var entityPropertyInfo))
-                yield return AsExp($"{exp.MemberName}.{_nameProvider.GetPrimitiveMemberName(entityPropertyInfo)}",
+                yield return WithAlias($"{exp.MemberName}.{_nameProvider.GetPrimitiveMemberName(entityPropertyInfo)}",
                     dtoPropertyInfo.GetPropertyName() ?? dtoPropertyInfo.Name);
     }
 
@@ -153,7 +156,7 @@ internal class FullSelectExpressionBuilder(
         //todo maybe don't need nameprovider here
         foreach (var dtoPropertyInfo in dtoPropertyRealType.PrimitiveProperties())
             if (cache.TryGetEntityProperty(dtoPropertyRealType, dtoPropertyInfo, out var entityPropertyInfo))
-                yield return AsExp(_nameProvider.GetName(include.Entity, entityPropertyInfo),
+                yield return WithAlias(_nameProvider.GetName(include.Entity, entityPropertyInfo),
                     dtoPropertyInfo.GetPropertyName() ?? dtoPropertyInfo.Name);
 
         foreach (var nextInclude in include.NextIncludes.Where(inc => !inc.IsRoot))

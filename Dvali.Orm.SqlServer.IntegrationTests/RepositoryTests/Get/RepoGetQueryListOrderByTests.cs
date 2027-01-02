@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Dvali.Orm.SqlServer.IntegrationTests.RepositoryTests.Get;
 
-[Collection("DbCollection")]
+[Collection("DbCollection"), Trait("Category", "Database")]
 public class RepoGetQueryListOrderByTests(DbFixture dbFixture)
 {
     // Rows of one test are found by this prefix, because the database is shared

@@ -31,7 +31,7 @@ public class PersonDtosController(ICommandDtoRepository<PersonReadDto, Person, i
 /// <summary>
 /// Read endpoints of the base controllers, called over HTTP
 /// </summary>
-[Collection("DbCollection")]
+[Collection("DbCollection"), Trait("Category", "Database")]
 public class ControllerReadTests(DbFixture dbFixture) : IAsyncLifetime
 {
     private readonly string _prefix = Guid.NewGuid().ToString("N");

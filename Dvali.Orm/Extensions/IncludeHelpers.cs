@@ -102,7 +102,8 @@ internal static class IncludeHelpers
             builder.AddSelect(include);
             builder.AddWhere(
                 InExp(nameProvider.GetName(include.Entity, type2Prop),
-                    instancesPrimaryKeys.Select(ExpressionHelpers.GetConstantExp).ToArray()));
+                    instancesPrimaryKeys
+                        .Select(key => ExpressionHelpers.GetKeyConstantExp(key, type2Prop.PropertyType)).ToArray()));
 
             var list = await executeFuncAsync(builder);
 
@@ -244,7 +245,8 @@ internal static class IncludeHelpers
             builder.AddSelectForDto(dtoPropRealType, include);
             builder.AddWhere(
                 InExp(nameProvider.GetName(include.Entity, type2Prop),
-                    instancesPrimaryKeys.Select(ExpressionHelpers.GetConstantExp).ToArray()));
+                    instancesPrimaryKeys
+                        .Select(key => ExpressionHelpers.GetKeyConstantExp(key, type2Prop.PropertyType)).ToArray()));
 
             var list = await executeFuncAsync(builder);
 

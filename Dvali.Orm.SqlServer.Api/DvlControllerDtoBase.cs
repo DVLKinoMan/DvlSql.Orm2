@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Dvali.Orm.SqlServer.Api;
 
+[DvlEndpointSelection(ExposeAllByDefault = true)]
 public class DvlControllerDtoBase<TDto, TEntity, TId>(
     ICommandDtoRepository<TDto, TEntity, TId> repository
 ) : ControllerBase
@@ -10,6 +11,7 @@ public class DvlControllerDtoBase<TDto, TEntity, TId>(
     where TEntity : DvlSqlEntityBase<TId>
 {
     [HttpPost("Get/ById")]
+    [DvlEndpoint(DvlEndpointKind.View)]
     public async Task<IActionResult> GetByIdAsync([FromBody] DvlQueryDtoById<TId> query)
     {
         var entity = await repository.GetByQueryIdAsync(query);
@@ -17,6 +19,7 @@ public class DvlControllerDtoBase<TDto, TEntity, TId>(
     }
 
     [HttpPost("Get/ByIds")]
+    [DvlEndpoint(DvlEndpointKind.View)]
     public async Task<IActionResult> GetByIdsAsync([FromBody] DvlQueryDtoByIds<TId> query)
     {
         var entities = await repository.GetByQueryIdsAsync(query);
@@ -24,6 +27,7 @@ public class DvlControllerDtoBase<TDto, TEntity, TId>(
     }
 
     [HttpPost("Get/List")]
+    [DvlEndpoint(DvlEndpointKind.View)]
     public async Task<IActionResult> GetListAsync([FromBody] DvlQueryList query)
     {
         var entities = await repository.GetByQueryListAsync(query);
@@ -31,6 +35,7 @@ public class DvlControllerDtoBase<TDto, TEntity, TId>(
     }
 
     [HttpPost("Add")]
+    [DvlEndpoint(DvlEndpointKind.Add)]
     public async Task<IActionResult> AddAsync([FromBody] DvlCommandDto<TDto, TEntity> command)
     {
         await repository.AddAsync(command);
@@ -38,6 +43,7 @@ public class DvlControllerDtoBase<TDto, TEntity, TId>(
     }
 
     [HttpPost("Add/Range")]
+    [DvlEndpoint(DvlEndpointKind.Add)]
     public async Task<IActionResult> AddRangeAsync([FromBody] DvlRangeCommandDto<TDto, TEntity> command)
     {
         await repository.AddRangeAsync(command);
@@ -45,6 +51,7 @@ public class DvlControllerDtoBase<TDto, TEntity, TId>(
     }
 
     [HttpPut("Update")]
+    [DvlEndpoint(DvlEndpointKind.Edit)]
     public async Task<IActionResult> UpdateAsync([FromBody] DvlCommandDto<TDto, TEntity> command)
     {
         await repository.UpdateAsync(command);
@@ -52,6 +59,7 @@ public class DvlControllerDtoBase<TDto, TEntity, TId>(
     }
 
     [HttpPut("Update/Range")]
+    [DvlEndpoint(DvlEndpointKind.Edit)]
     public async Task<IActionResult> UpdateRangeAsync([FromBody] DvlRangeCommandDto<TDto, TEntity> command)
     {
         await repository.UpdateRangeAsync(command);
@@ -59,6 +67,7 @@ public class DvlControllerDtoBase<TDto, TEntity, TId>(
     }
 
     [HttpDelete("Remove")]
+    [DvlEndpoint(DvlEndpointKind.Delete)]
     public async Task<IActionResult> DeleteAsync([FromBody] DvlCommandDto<TDto, TEntity> command)
     {
         await repository.RemoveAsync(command);
@@ -66,6 +75,7 @@ public class DvlControllerDtoBase<TDto, TEntity, TId>(
     }
 
     [HttpDelete("Remove/Range")]
+    [DvlEndpoint(DvlEndpointKind.Delete)]
     public async Task<IActionResult> DeleteRangeAsync([FromBody] DvlRangeCommandDto<TDto, TEntity> command)
     {
         await repository.RemoveRangeAsync(command);

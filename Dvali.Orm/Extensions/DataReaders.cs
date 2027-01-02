@@ -85,6 +85,10 @@ public static class DataReaders
         var instance = Activator.CreateInstance(objectType);
         bool anyPropertySet = false;
         var nameProperties = objectType.GetPrimitivePropertyNamesDictionary();
+        // PostgreSQL returns unquoted names in lowercase
+        var namePropertiesIgnoringCase = new Dictionary<string, PropertyInfo>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, property) in nameProperties)
+            namePropertiesIgnoringCase.TryAdd(name, property);
         int currIndex = startIndex;
         var alreadySettedProperties = new HashSet<string>();
 
@@ -95,7 +99,8 @@ public static class DataReaders
             if (alreadySettedProperties.Contains(fieldName))
                 break;
 
-            if (nameProperties.TryGetValue(fieldName, out var prop) &&
+            if ((nameProperties.TryGetValue(fieldName, out var prop) ||
+                 namePropertiesIgnoringCase.TryGetValue(fieldName, out prop)) &&
                 // prop.PropertyType.Namespace == "System" &&
                 //!prop.PropertyType.IsGenericType(typeof(ICollection<>)) &&
                 r[currIndex] != DBNull.Value)

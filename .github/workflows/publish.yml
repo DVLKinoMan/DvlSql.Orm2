@@ -1,0 +1,53 @@
+name: Publish NuGet packages
+
+# Publishes every package whose <Version> is not on nuget.org yet. Other pushes only run the tests.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency: publish
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/master'
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write # For signing in to nuget.org without a stored API key
+    env:
+      RestoreAdditionalProjectSources: ${{ github.workspace }}/artifacts/publish
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Pack new versions
+        shell: pwsh
+        run: ./.github/pack.ps1
+
+      - name: Build everything
+        run: dotnet build DvlSql.Orm2.sln -clp:ErrorsOnly
+
+      - name: Test
+        run: dotnet test Dvali.Orm.SqlServer.IntegrationTests --no-build --filter "Category!=Database"
+
+      - name: Check for new versions
+        id: new
+        shell: pwsh
+        run: '"found=$(Test-Path artifacts/publish/*.nupkg)".ToLower() >> $env:GITHUB_OUTPUT'
+
+      - name: Sign in to nuget.org
+        if: steps.new.outputs.found == 'true'
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: DVL # nuget.org user name
+
+      - name: Publish
+        if: steps.new.outputs.found == 'true'
+        shell: pwsh
+        # On Windows, this command finds *.nupkg only when the path has backslashes
+        run: dotnet nuget push "artifacts\publish\*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate

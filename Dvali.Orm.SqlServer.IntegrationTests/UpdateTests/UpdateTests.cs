@@ -1,6 +1,6 @@
 namespace Dvali.Orm.SqlServer.IntegrationTests.UpdateTests;
 
-[Collection("DbCollection")]
+[Collection("DbCollection"), Trait("Category", "Database")]
 public class UpdateTests(DbFixture dbFixture)
 {
     private readonly DbFixture _dbFixture = dbFixture;

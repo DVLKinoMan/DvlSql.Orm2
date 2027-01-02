@@ -81,7 +81,6 @@ internal class InternalCache(DvlSqlDbContextOptions options) : IDvlSqlCache
 
             _dtoPropertyToEntityProperties[dtoType].TryAdd(dtoNotPrimitiveProperty, entityNotPrimitiveProp);
             _entityPropertyToDtoProperties[dtoType].TryAdd(entityNotPrimitiveProp, dtoNotPrimitiveProperty);
-            entityPrimitiveProperties.Add(entityNotPrimitiveProp);
         }
     }
 

@@ -1,6 +1,6 @@
 namespace Dvali.Orm.SqlServer.IntegrationTests.GetTests;
 
-[Collection("DbCollection")]
+[Collection("DbCollection"), Trait("Category", "Database")]
 public class GetWithIncludesTests(DbFixture dbFixture)
 {
     private readonly DbFixture _dbFixture = dbFixture;

@@ -16,7 +16,7 @@ public class PersonDetailsController(IDvlRepository<PersonDetail, Guid> reposito
 /// <summary>
 /// Write endpoints of DvlControllerBase, called over HTTP
 /// </summary>
-[Collection("DbCollection")]
+[Collection("DbCollection"), Trait("Category", "Database")]
 public class EntityControllerWriteTests(DbFixture dbFixture) : IAsyncLifetime
 {
     private readonly string _name = Guid.NewGuid().ToString("N");

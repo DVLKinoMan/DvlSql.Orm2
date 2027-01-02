@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 
 namespace Dvali.Orm.SqlServer.IntegrationTests.ApiTests;
 
+[Trait("Category", "Database")]
 public class PersonControllerTests : IntegrationTestBase
 {
     public PersonControllerTests(ApiFactory factory) : base(factory)

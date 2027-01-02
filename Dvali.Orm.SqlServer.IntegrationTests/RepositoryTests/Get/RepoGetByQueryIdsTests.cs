@@ -1,6 +1,6 @@
 namespace Dvali.Orm.SqlServer.IntegrationTests.RepositoryTests.Get;
 
-[Collection("DbCollection")]
+[Collection("DbCollection"), Trait("Category", "Database")]
 public class RepoGetByQueryIdsTests(DbFixture dbFixture)
 {
     [Fact]

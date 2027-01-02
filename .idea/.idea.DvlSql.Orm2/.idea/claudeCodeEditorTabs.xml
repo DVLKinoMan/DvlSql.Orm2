@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ClaudeCodeEditorTabs">
+    <option name="activeSessionId" value="569348ec-724e-407b-98f2-fc7c0f9e1889" />
+    <option name="openSessionIds">
+      <list>
+        <option value="7fcebf7e-f2af-47b1-ba18-28c015c1af9e" />
+        <option value="37778f9c-5050-472e-9a05-288f6acb7976" />
+        <option value="4800ddfc-17c9-417c-b6bc-1f608b26f109" />
+        <option value="d7bf9cd5-df78-4fe4-a6ff-eb2470a2f1f9" />
+        <option value="569348ec-724e-407b-98f2-fc7c0f9e1889" />
+      </list>
+    </option>
+    <option name="sessionPaths">
+      <map>
+        <entry key="37778f9c-5050-472e-9a05-288f6acb7976" value="/sessions/662d2c97-66d1-4936-a321-8f1ccb306c8a" />
+        <entry key="4800ddfc-17c9-417c-b6bc-1f608b26f109" value="/sessions/7d21251e-5f0a-4a19-a800-2642a4f479ac" />
+        <entry key="569348ec-724e-407b-98f2-fc7c0f9e1889" value="/sessions/15093ead-69d7-49db-a43e-d19f3169d093" />
+        <entry key="7fcebf7e-f2af-47b1-ba18-28c015c1af9e" value="/sessions/662d2c97-66d1-4936-a321-8f1ccb306c8a" />
+        <entry key="d7bf9cd5-df78-4fe4-a6ff-eb2470a2f1f9" value="/sessions/376daedc-fd32-4d64-b697-b8103e36e13c" />
+      </map>
+    </option>
+    <option name="sessionTitles">
+      <map>
+        <entry key="37778f9c-5050-472e-9a05-288f6acb7976" value="Dvali.Orm README files" />
+        <entry key="4800ddfc-17c9-417c-b6bc-1f608b26f109" value="Tools.sqlserver and Tools.postgresql schema-name o" />
+        <entry key="569348ec-724e-407b-98f2-fc7c0f9e1889" value="DvlControllerBase role authorization" />
+        <entry key="7fcebf7e-f2af-47b1-ba18-28c015c1af9e" value="Dvali.Orm README files" />
+        <entry key="d7bf9cd5-df78-4fe4-a6ff-eb2470a2f1f9" value="DvlQueryList OrderBy" />
+        <entry key="fadb8674-7a69-47a5-b161-c1f349f190b7" value="localhost:51790/sessions/new?workingDir=C%3A%2FUsers%2Fdvali%2Fsource%2Frepos%2FDvlSql.Orm2&amp;panelId=fadb8674-7a69-47a5-b161-c1f349f190b7&amp;viewId=20aaefe5-863f-4a37-aea6-bbbb3b17e951&amp;theme=dark&amp;pair=9S1nS9Ekeg4o5twXK0aAEwg-HpaOmch5" />
+      </map>
+    </option>
+  </component>
+</project>

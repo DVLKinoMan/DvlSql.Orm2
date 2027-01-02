@@ -197,7 +197,7 @@ curl -X POST http://localhost:5000/Customer/Get/ById \
   -d '{ "id": 1, "includes": ["Orders"] }'
 ```
 
-See [all endpoints and filters](Dvali.Orm.SqlServer.Api/README.md#endpoints). The controllers have no authentication, so [protect them](Dvali.Orm.SqlServer.Api/README.md#security) before you deploy.
+See [all endpoints and filters](Dvali.Orm.SqlServer.Api/README.md#endpoints). The controllers have no authentication, so [choose endpoints and roles](Dvali.Orm.SqlServer.Api/README.md#choosing-endpoints-and-roles) before you deploy.
 
 You can also use the context directly in your own code:
 
@@ -290,10 +290,11 @@ Then see the [full guide](Dvali.Orm/README.md) for querying, writing, transactio
 | Package | Description | NuGet |
 |---|---|---|
 | [Dvali.Orm.SqlServer](Dvali.Orm.SqlServer/README.md) | SQL Server provider | [1.2.0](https://www.nuget.org/packages/Dvali.Orm.SqlServer) |
-| [Dvali.Orm.PostgreSql](Dvali.Orm.PostgreSql/README.md) | PostgreSQL provider | [1.2.0](https://www.nuget.org/packages/Dvali.Orm.PostgreSql) |
-| [Dvali.Orm.SqlServer.Api](Dvali.Orm.SqlServer.Api/README.md) | CRUD controllers for SQL Server | [1.2.0](https://www.nuget.org/packages/Dvali.Orm.SqlServer.Api) |
-| [Dvali.Orm.PostgreSql.Api](Dvali.Orm.PostgreSql.Api/README.md) | CRUD controllers for PostgreSQL | [1.2.0](https://www.nuget.org/packages/Dvali.Orm.PostgreSql.Api) |
-| [Dvali.Orm](Dvali.Orm/README.md) | Database-independent core. Installed with a provider | [1.2.0](https://www.nuget.org/packages/Dvali.Orm) |
+| [Dvali.Orm.PostgreSql](Dvali.Orm.PostgreSql/README.md) | PostgreSQL provider | [1.2.1](https://www.nuget.org/packages/Dvali.Orm.PostgreSql) |
+| [Dvali.Orm.SqlServer.Api](Dvali.Orm.SqlServer.Api/README.md) | CRUD controllers for SQL Server | [1.3.0](https://www.nuget.org/packages/Dvali.Orm.SqlServer.Api) |
+| [Dvali.Orm.PostgreSql.Api](Dvali.Orm.PostgreSql.Api/README.md) | CRUD controllers for PostgreSQL | [1.3.0](https://www.nuget.org/packages/Dvali.Orm.PostgreSql.Api) |
+| [Dvali.Orm.Authorization](Dvali.Orm.Authorization/README.md) | Registration, login, password reset and role endpoints for both databases | [1.0.0](https://www.nuget.org/packages/Dvali.Orm.Authorization) |
+| [Dvali.Orm](Dvali.Orm/README.md) | Database-independent core. Installed with a provider | [1.2.1](https://www.nuget.org/packages/Dvali.Orm) |
 | [DvlSql.Domain](DvlSql.Domain/README.md) | Entity and DTO base classes, attributes and filters. Installed with a provider | [1.1.0](https://www.nuget.org/packages/DvlSql.Domain) |
 
 Most projects need only one package: a provider, or an API package, which includes its provider.
@@ -340,6 +341,12 @@ dotnet build
 The integration tests write to a SQL Server test database. Set its connection string before you run `dotnet test`; see [Running the integration tests](Dvali.Orm.SqlServer/README.md#running-the-integration-tests).
 
 Never commit connection strings. Use user secrets or environment variables.
+
+## Publishing
+
+Every push to `master` builds the solution and runs the tests, then publishes each package whose `<Version>` is not on nuget.org yet. To release a package, raise its `<Version>` and push. When another package should use the new version, also raise its `PackageReference` and its own `<Version>`. This can be in the same push.
+
+If a package needs a DvlSql version that was published just now, the workflow waits up to 20 minutes for it. Tests that need a database have `[Trait("Category", "Database")]` and do not run on GitHub, so run them before you push.
 
 ## Repository layout
 

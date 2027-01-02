@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <PackageId>Dvali.Orm.Authorization</PackageId>
+        <Title>Dvali.Orm.Authorization</Title>
+        <Version>1.0.0</Version>
+        <Authors>Daviti Dvali</Authors>
+        <Description>Registration, login and password reset endpoints with roles and JWT for ASP.NET Core, stored with Dvali.Orm in SQL Server or PostgreSQL.</Description>
+        <PackageTags>orm, sql, SqlServer, PostgreSql, aspnetcore, authorization, authentication, jwt, roles</PackageTags>
+        <PackageProjectUrl>https://github.com/DVLKinoMan/DvlSql.Orm2</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/DVLKinoMan/DvlSql.Orm2</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageLicenseFile>license.txt</PackageLicenseFile>
+        <!-- Create the package on every build, but let dotnet pack compile first -->
+        <GeneratePackageOnBuild Condition="'$(_IsPacking)' != 'true'">true</GeneratePackageOnBuild>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Dvali.Orm" Version="1.2.0" />
+      <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.23" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Include="README.md" Pack="true" PackagePath="\" />
+      <None Include="license.txt" Pack="true" PackagePath="\" />
+    </ItemGroup>
+
+</Project>

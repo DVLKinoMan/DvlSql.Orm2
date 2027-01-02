@@ -1,6 +1,6 @@
 namespace Dvali.Orm.SqlServer.IntegrationTests.AddTests;
 
-[Collection("DbCollection")]
+[Collection("DbCollection"), Trait("Category", "Database")]
 public class AddDtoRangeTests(DbFixture dbFixture)
 {
     private readonly Fixture _fixture = new CustomAutoFixture();

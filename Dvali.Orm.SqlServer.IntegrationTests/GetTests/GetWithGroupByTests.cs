@@ -1,6 +1,6 @@
 namespace Dvali.Orm.SqlServer.IntegrationTests.GetTests;
 
-[Collection("DbCollection")]
+[Collection("DbCollection"), Trait("Category", "Database")]
 public class GetWithGroupByTests(DbFixture dbFixture)
 {
     private readonly DbFixture _dbFixture = dbFixture;

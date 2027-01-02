@@ -1,6 +1,6 @@
 namespace Dvali.Orm.SqlServer.IntegrationTests.RepositoryTests.Remove;
 
-[Collection("DbCollection")]
+[Collection("DbCollection"), Trait("Category", "Database")]
 public class RepoCommandDtoRemoveTests(DbFixture dbFixture)
 {
     private readonly DbFixture _dbFixture = dbFixture;

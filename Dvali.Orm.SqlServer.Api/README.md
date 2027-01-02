@@ -4,7 +4,7 @@ Ready-made ASP.NET Core CRUD controllers for [Dvali.Orm.SqlServer](https://githu
 
 Using PostgreSQL? See [Dvali.Orm.PostgreSql.Api](https://github.com/DVLKinoMan/DvlSql.Orm2/blob/master/Dvali.Orm.PostgreSql.Api/README.md).
 
-**Contents:** [Installation](#installation) · [Quick start](#quick-start) · [Endpoints](#endpoints) · [Filters](#filters) · [Ordering](#ordering) · [Entity controllers](#entity-controllers) · [Security](#security) · [Limitations](#known-limitations)
+**Contents:** [Installation](#installation) · [Quick start](#quick-start) · [Endpoints](#endpoints) · [Filters](#filters) · [Ordering](#ordering) · [Entity controllers](#entity-controllers) · [Choosing endpoints and roles](#choosing-endpoints-and-roles) · [Security](#security) · [Limitations](#known-limitations)
 
 ## Installation
 
@@ -192,9 +192,52 @@ It has the same paths. The `Get` endpoints also accept `"includes": ["Country"]`
 
 Leave `includes` out of write requests: writes save only the entity itself, not its related entities.
 
+## Choosing endpoints and roles
+
+`DvlControllerBase` and `DvlControllerDtoBase` expose every endpoint to everyone. To choose the endpoints, and who can call them, derive from `DvlEndpointsControllerBase` or `DvlEndpointsControllerDtoBase` instead and list the interfaces you want. Endpoints without an interface don't exist: they return `404` or `405`.
+
+| Endpoints | No role needed | Role needed | Default role | Property to change the roles |
+|---|---|---|---|---|
+| `Get/ById`, `Get/ByIds`, `Get/List` | `IDvlViewEndpoints` | `IDvlAuthorizedViewEndpoints` | `Viewing` | `ViewRoles` |
+| `Add`, `Add/Range` | `IDvlAddEndpoints` | `IDvlAuthorizedAddEndpoints` | `Adding` | `AddRoles` |
+| `Update`, `Update/Range` | `IDvlEditEndpoints` | `IDvlAuthorizedEditEndpoints` | `Editing` | `EditRoles` |
+| `Remove`, `Remove/Range` | `IDvlDeleteEndpoints` | `IDvlAuthorizedDeleteEndpoints` | `Deleting` | `DeleteRoles` |
+
+In this controller, viewing needs the `Viewing` role, editing needs no role, deleting needs `Admin` or `Manager`, and adding is not available:
+
+```csharp
+[ApiController]
+[Route("persons")]
+public class PersonsController(ICommandDtoRepository<PersonDto, Person, int> repository)
+    : DvlEndpointsControllerDtoBase<PersonDto, Person, int>(repository),
+        IDvlAuthorizedViewEndpoints, IDvlEditEndpoints, IDvlAuthorizedDeleteEndpoints
+{
+    public static string DeleteRoles => "Admin,Manager";
+}
+```
+
+The role property must be `public static string`, in the same class that lists the interface. Otherwise the default role applies.
+
+Your application decides who the user is and which roles they have, so set up authentication in `Program.cs`, for example with JWT bearer tokens:
+
+```csharp
+builder.Services.AddAuthentication().AddJwtBearer(); // package Microsoft.AspNetCore.Authentication.JwtBearer
+
+var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+```
+
+- Requests without a signed-in user get `401`. Users without the role get `403`.
+- "No role needed" means anyone can call the endpoint. To require a signed-in user without a specific role, also put `[Authorize]` on the controller.
+- `[AllowAnonymous]` on the controller turns the role checks off.
+- Actions you write yourself are not affected. Protect them with `[Authorize]`.
+- The interfaces also work on `DvlControllerBase` and `DvlControllerDtoBase`. Once you list one, only the listed endpoints are exposed.
+
 ## Security
 
-The base controllers have no authentication or authorization, and they expose every read and write operation. Protect them before you deploy, for example with `[Authorize]` on your controller. Filters and ordering can reach any property of the entity and its related entities, including ones your DTO leaves out.
+`DvlControllerBase` and `DvlControllerDtoBase` have no authentication or authorization, and they expose every read and write operation. Before you deploy, [choose endpoints and roles](#choosing-endpoints-and-roles) or put `[Authorize]` on your controller. Filters and ordering can reach any property of the entity and its related entities, including ones your DTO leaves out.
 
 ## Known limitations
 
